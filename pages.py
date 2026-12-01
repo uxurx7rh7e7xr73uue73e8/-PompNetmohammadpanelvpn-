@@ -508,7 +508,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <form id="setup-form" class="pomp-setup-form" hidden>
         <h3><i class="ti ti-shield-lock"></i> ساخت رمز دائمی پنل</h3>
-        <p>این مرحله فقط یک‌بار برای نصب تازه نمایش داده می‌شود. رمز اولیه نصب را از فایل خصوصی INITIAL_ADMIN_CREDENTIALS.txt در فضای ذخیره‌سازی سرور وارد کنید؛ سپس نام کاربری و رمز دائمی خود را بسازید. رمز اولیه پس از ثبت موفق حذف می‌شود.</p>
+        <p>این مرحله فقط یک‌بار برای نصب تازه نمایش داده می‌شود. رمز اولیه نصب را از متغیر محرمانه POMP_SETUP_PASSWORD (اگر تنظیم کرده‌اید) یا فایل خصوصی INITIAL_ADMIN_CREDENTIALS.txt در فضای ذخیره‌سازی سرور وارد کنید؛ سپس نام کاربری و رمز دائمی خود را بسازید. رمز اولیه پس از ثبت موفق حذف می‌شود.</p>
         <div class="field-group"><label class="field-label" for="bootstrap-password">رمز اولیه نصب</label><div class="input-wrapper"><input type="password" id="bootstrap-password" required autocomplete="one-time-code"></div></div>
         <div class="field-group"><label class="field-label" for="setup-username">نام کاربری مدیر</label><div class="input-wrapper"><input type="text" id="setup-username" value="" minlength="3" maxlength="64" required autocomplete="username"></div></div>
         <div class="field-group"><label class="field-label" for="setup-password">رمز دائمی جدید (حداقل ۱۲ نویسه)</label><div class="input-wrapper"><input type="password" id="setup-password" minlength="12" required autocomplete="new-password"></div></div>
