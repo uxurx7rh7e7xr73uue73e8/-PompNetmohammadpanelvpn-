@@ -15,6 +15,14 @@ class PanelSmokeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.client = TestClient(app)
 
+    def test_admin_bootstrap_uses_configured_or_generated_private_password(self):
+        from main import AUTH, INITIAL_ADMIN_PASSWORD, ADMIN_USERNAME, verify_password
+
+        self.assertEqual(ADMIN_USERNAME, os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990"))
+        self.assertTrue(INITIAL_ADMIN_PASSWORD)
+        self.assertTrue(verify_password(INITIAL_ADMIN_PASSWORD, AUTH["password_hash"]))
+        self.assertGreaterEqual(len(INITIAL_ADMIN_PASSWORD), 12)
+
     def test_health_endpoint(self):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
