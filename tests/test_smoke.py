@@ -48,6 +48,10 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("POMP NET MOHAMMAD", response.text)
         self.assertIn("کدنویسی شده توسط", response.text)
         self.assertIn("آقا محمد", response.text)
+        self.assertIn('id="welcome-screen"', response.text)
+        self.assertIn('id="enter-panel-btn"', response.text)
+        self.assertIn('id="setup-form"', response.text)
+        self.assertIn("/api/auth/initialize", response.text)
         self.assertIn('id="username" value=""', response.text)
         self.assertNotIn('value="ADMIN_tanel9990"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
@@ -56,6 +60,9 @@ class PanelSmokeTests(unittest.TestCase):
         from pages import LOGIN_HTML
 
         self.assertIn("محمد پمپ نت", LOGIN_HTML)
+        self.assertIn('id="welcome-screen"', LOGIN_HTML)
+        self.assertIn('id="enter-panel-btn"', LOGIN_HTML)
+        self.assertIn('id="setup-form"', LOGIN_HTML)
         self.assertIn('id="username" value=""', LOGIN_HTML)
         self.assertNotIn('value="ADMIN_tanel9990"', LOGIN_HTML)
         self.assertIn("دسترسی اختصاصی مدیر", LOGIN_HTML)
@@ -212,6 +219,27 @@ class PanelSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertIn("/sub/{uuid}", paths)
         self.assertIn("/portal/{uuid}", paths)
+
+    def test_password_protected_group_subscription_opens_portal_in_browser(self):
+        from main import SUBS, hash_password
+        key = "sub-group-browser-portal-test"
+        original = SUBS.get("ci-group-browser-portal")
+        SUBS["ci-group-browser-portal"] = {
+            "uuid_key": key, "name": "POMP NET TEST", "link_ids": [],
+            "password_hash": hash_password("CI-Group-Password-123"),
+        }
+        try:
+            browser = self.client.get(f"/sub-group/{key}", headers={"accept": "text/html"}, follow_redirects=False)
+            self.assertEqual(browser.status_code, 307)
+            self.assertEqual(browser.headers.get("location"), f"/p/{key}")
+            portal = self.client.get(f"/p/{key}")
+            self.assertEqual(portal.status_code, 200)
+            self.assertIn("POMP NET", portal.text)
+        finally:
+            if original is None:
+                SUBS.pop("ci-group-browser-portal", None)
+            else:
+                SUBS["ci-group-browser-portal"] = original
 
     def test_browser_subscription_link_opens_branded_portal_but_client_gets_profile(self):
         uid = "sub-browser-portal-test"
