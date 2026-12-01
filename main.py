@@ -295,11 +295,11 @@ async def startup():
         if not ADMIN_PASSWORD:
             DATA_DIR.mkdir(parents=True, exist_ok=True)
             credential_text = (
-                "POMP NET MOHAMMAD — FIRST DEPLOY ADMIN CREDENTIALS\\n"
-                f"Username: {ADMIN_USERNAME}\\n"
-                f"Password: {INITIAL_ADMIN_PASSWORD}\\n"
-                "Change this password after your first login.\\n"
-                "Keep this file private; do not share or commit it.\\n"
+                "POMP NET MOHAMMAD — FIRST DEPLOY ADMIN CREDENTIALS\n"
+                f"Username: {ADMIN_USERNAME}\n"
+                f"Password: {INITIAL_ADMIN_PASSWORD}\n"
+                "Change this password after your first login.\n"
+                "Keep this file private; do not share or commit it.\n"
             )
             fd = os.open(str(INITIAL_CREDENTIALS_FILE), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(fd, "w", encoding="utf-8") as credential_file:
