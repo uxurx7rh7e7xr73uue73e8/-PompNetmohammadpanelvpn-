@@ -41,7 +41,10 @@ Caddy گواهی TLS را خودکار دریافت می‌کند و WebSocket �
 | `ADMIN_PASSWORD` | اختیاری؛ رمز محرمانه حداقل ۱۲ کاراکتری |
 | `DATA_DIR` | در Railway مقدار `/data` |
 | `SECRET_KEY` | رشته تصادفی محرمانه و ثابت بین Deployها |
-| `PORT` | پورت داخلی وب؛ Railway مقدار معتبر را تزریق می‌کند؛ در نصب محلی `8080` |\n| `PANEL_DOMAIN` | دامنه عمومی نصب؛ برای ساخت لینک‌های اشتراک و اعتبارسنجی Host |\n| `ALLOWED_PUBLIC_HOSTS` | اختیاری؛ فهرست hostnameهای مجاز با کاما |\n| `TRUST_PROXY_HEADERS` | پیش‌فرض `false`؛ فقط اگر reverse proxy مورداعتماد هدرهای Forwarded را بازنویسی می‌کند، `true` کنید |
+| `PORT` | پورت داخلی وب؛ Railway مقدار معتبر را تزریق می‌کند؛ در نصب محلی `8080` |
+| `PANEL_DOMAIN` | دامنه عمومی نصب؛ برای ساخت لینک‌های اشتراک و اعتبارسنجی Host |
+| `ALLOWED_PUBLIC_HOSTS` | اختیاری؛ فهرست hostnameهای مجاز با کاما |
+| `TRUST_PROXY_HEADERS` | پیش‌فرض `false`؛ فقط اگر reverse proxy مورداعتماد هدرهای Forwarded را بازنویسی می‌کند، `true` کنید |
 | `TELEGRAM_BOT_TOKEN` | اختیاری؛ توکن ربات |
 | `TELEGRAM_ADMIN_IDS` | اختیاری؛ شناسه عددی مدیران، جداشده با کاما |
 
@@ -127,7 +130,8 @@ POMP_SUPPORT_CARD_NUMBER=0000000000000000
 - Volume پایدار را روی `/data` متصل کنید؛ فایل state، کلید و رمز اولیه در این مسیر قرار می‌گیرند.
 - فایل `INITIAL_ADMIN_CREDENTIALS.txt` محرمانه است؛ آن را commit یا منتشر نکنید.
 - رمز مدیر را پس از ورود اولیه تغییر دهید.
-- `SECRET_KEY` و در صورت استفاده `TELEGRAM_BOT_TOKEN` را فقط در Secrets/Variables نگهداری کنید. اگر توکن را از پنل تنظیم می‌کنید، فایل خصوصی `/data/telegram_bot_token.txt` روی Volume ذخیره می‌شود.\n- هدرهای `X-Forwarded-For` و `X-Forwarded-Host` فقط زمانی مورد اعتماد هستند که `TRUST_PROXY_HEADERS=true` را برای reverse proxy قابل اعتماد تنظیم کرده باشید؛ در غیر این صورت مقدار آن‌ها نادیده گرفته می‌شود.
+- `SECRET_KEY` و در صورت استفاده `TELEGRAM_BOT_TOKEN` را فقط در Secrets/Variables نگهداری کنید. اگر توکن را از پنل تنظیم می‌کنید، فایل خصوصی `/data/telegram_bot_token.txt` روی Volume ذخیره می‌شود.
+- هدرهای `X-Forwarded-For` و `X-Forwarded-Host` فقط زمانی مورد اعتماد هستند که `TRUST_PROXY_HEADERS=true` را برای reverse proxy قابل اعتماد تنظیم کرده باشید؛ در غیر این صورت مقدار آن‌ها نادیده گرفته می‌شود.
 - فعال‌کردن حالت Demo روی سرویس اصلی، داده‌ها را جدا نمی‌کند؛ برای Demo از سرویس و Volume مستقل استفاده کنید.
 
 ## ۷) شفافیت وضعیت
