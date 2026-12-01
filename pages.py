@@ -451,6 +451,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     .pomp-login-art img{display:block;width:100%;height:auto;max-height:180px;object-fit:cover}
     .glass-card{backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
 .pomp-owner-credit{margin:0 auto 13px;padding:9px 13px;max-width:560px;text-align:center;border:1px solid rgba(139,53,255,.28);border-radius:12px;background:linear-gradient(100deg,rgba(139,53,255,.10),rgba(9,7,17,.62));color:#cdb5f4;font-size:11px;line-height:1.9;box-shadow:0 0 22px rgba(139,53,255,.07);animation:ownerGlow 7s ease-in-out infinite alternate}.pomp-owner-credit strong{color:#fff;font-weight:800}@keyframes ownerGlow{from{border-color:rgba(139,53,255,.18);box-shadow:0 0 12px rgba(139,53,255,.04)}to{border-color:rgba(189,140,255,.42);box-shadow:0 0 22px rgba(139,53,255,.12)}}@media(prefers-reduced-motion:reduce){.pomp-owner-credit{animation:none!important}}
+    [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -744,7 +745,6 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         ? 'اولین ورود است؛ روی دکمه ورود بزن و رمز دائمی پنل را بساز.'
         : 'حساب مدیر آماده است؛ برای ورود نام کاربری و رمز همیشگی را وارد کن.';
     }).catch(()=>{});
-    </script>
   </script>
 </body>
 </html>"""
