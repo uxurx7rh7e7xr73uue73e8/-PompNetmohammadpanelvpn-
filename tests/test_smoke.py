@@ -203,6 +203,42 @@ class PanelSmokeTests(unittest.TestCase):
         finally:
             app.dependency_overrides.pop(require_auth, None)
 
+    def test_news_api_is_locked_to_admin_and_public_feed_is_read_only(self):
+        from main import app
+        paths = {route.path for route in app.routes}
+        self.assertIn('/api/admin/news', paths)
+        self.assertIn('/api/admin/news/{news_id}', paths)
+        # No admin cookie: every mutation/list endpoint must reject the caller.
+        self.assertEqual(self.client.get('/api/admin/news').status_code, 401)
+        self.assertEqual(self.client.post('/api/admin/news', json={'title':'Public injection','content':'This must not be accepted'}).status_code, 401)
+        self.assertEqual(self.client.patch('/api/admin/news/not-real', json={'title':'Injected'}).status_code, 401)
+        self.assertEqual(self.client.delete('/api/admin/news/not-real').status_code, 401)
+        # The representative session is separate and cannot authorize admin news writes.
+        from main import require_rep_auth
+        app.dependency_overrides[require_rep_auth] = lambda: {'id':'rep-ci','permissions':['profile','news']}
+        try:
+            self.assertEqual(self.client.post('/api/admin/news', json={'title':'Representative injection','content':'Must be blocked'}).status_code, 401)
+        finally:
+            app.dependency_overrides.pop(require_rep_auth, None)
+
+    def test_support_card_info_is_public_read_only_but_writes_require_admin(self):
+        from main import app, require_auth
+        public = self.client.get('/api/support-info')
+        self.assertEqual(public.status_code, 200)
+        self.assertIn('cardholder', public.json())
+        self.assertEqual(self.client.post('/api/admin/support-card', json={'card_number':'1234567812345678'}).status_code, 401)
+        app.dependency_overrides[require_auth] = lambda: 'ci-admin'
+        try:
+            saved = self.client.post('/api/admin/support-card', json={'card_number':'1234567812345678'})
+            self.assertEqual(saved.status_code, 200)
+            visible = self.client.get('/api/support-info')
+            self.assertEqual(visible.status_code, 200)
+            self.assertEqual(visible.json()['card_number'], '1234567812345678')
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+            from main import SUPPORT_CARD_FILE
+            SUPPORT_CARD_FILE.unlink(missing_ok=True)
+
     def test_news_management_routes_are_registered_and_protected(self):
         from main import app, require_auth
         paths = {route.path for route in app.routes}
