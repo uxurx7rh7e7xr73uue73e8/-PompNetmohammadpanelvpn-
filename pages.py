@@ -22,10 +22,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     :root, [data-theme="dark"] {
       --bg: #07070a;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(225, 29, 72, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(159, 18, 57, 0.14), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(139, 53, 255, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(91, 33, 182, 0.14), transparent 60%);
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-glow: rgba(225, 29, 72, 0.4);
+      --card-border-glow: rgba(139, 53, 255, 0.4);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
@@ -40,7 +40,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     [data-theme="light"] {
       --bg: #f8fafc;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(225, 29, 72, 0.06), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(139, 53, 255, 0.06), transparent 60%);
       --card-bg: rgba(255, 255, 255, 0.84);
       --card-border: rgba(114, 9, 183, 0.14);
       --card-border-glow: rgba(114, 9, 183, 0.35);
