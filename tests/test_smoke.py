@@ -7,7 +7,9 @@ os.environ.setdefault("SECRET_KEY", "ci-only-secret-key-never-use-in-production"
 os.environ.setdefault("DATA_DIR", "/tmp/pompnet-ci-data")
 
 from fastapi.testclient import TestClient
-from main import app, PROTOCOLS, generate_config_link, generate_config_label, LINKS
+from main import (app, PROTOCOLS, generate_config_link, generate_config_label, LINKS,
+                  is_link_allowed, generate_clash_meta_yaml, generate_singbox_json, IRAN_TZ)
+from datetime import datetime, timedelta
 
 
 class PanelSmokeTests(unittest.TestCase):
@@ -87,6 +89,29 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("/xhttp-siz10/{mode}/{uuid}/{session_id}", paths)
         self.assertIn("/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}", paths)
         self.assertIn("/xhttp-siz10/stream-up/{uuid}/{session_id}", paths)
+
+
+    def test_expiry_volume_and_disabled_state_are_enforced(self):
+        base = {"active": True, "expires_at": None, "limit_bytes": 100, "used_bytes": 99}
+        self.assertTrue(is_link_allowed(base))
+        self.assertFalse(is_link_allowed({**base, "used_bytes": 100}))
+        self.assertFalse(is_link_allowed({**base, "active": False}))
+        expired_at = (datetime.now(IRAN_TZ) - timedelta(days=1)).isoformat()
+        self.assertFalse(is_link_allowed({**base, "expires_at": expired_at}))
+
+    def test_clash_and_singbox_exports_cover_all_supported_protocols(self):
+        uid = "12345678-1234-5678-1234-567812345678"
+        entries = [
+            (uid, {"label": f"POMP-{protocol}", "protocol": protocol, "port": 443,
+                   "fingerprint": "chrome", "clean_ip": ""})
+            for protocol in PROTOCOLS
+        ]
+        clash = generate_clash_meta_yaml(entries, "panel.example.com")
+        singbox = generate_singbox_json(entries, "panel.example.com")
+        for protocol in PROTOCOLS:
+            self.assertIn(f"POMP-{protocol}", clash)
+            self.assertIn(f"POMP-{protocol}", str(singbox))
+        self.assertEqual(len(singbox["outbounds"]) - 3, len(PROTOCOLS))
 
     def test_protocol_links_use_public_tls_port_and_expected_transport(self):
         from urllib.parse import parse_qs, urlsplit
