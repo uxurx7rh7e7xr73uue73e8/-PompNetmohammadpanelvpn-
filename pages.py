@@ -1634,7 +1634,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   <div class="topbar">
     <div><div class="tb-title"><i class="ti ti-layout-dashboard"></i> داشبورد</div><div class="tb-sub" id="last-upd">در حال بارگذاری...</div></div>
     <div class="tb-right">
-      <span class="badge bg-green"><span class="dot dg pulse"></span> فعال</span>
+      <span class="badge bg-green"><span class="dot dg pulse"></span> وب‌پنل</span>
       <span class="badge bg-blue" id="uptime-badge">—</span>
       <button class="btn btn-p btn-sm" onclick="refreshAll()"><i class="ti ti-refresh"></i> رفرش</button>
     </div>
@@ -2092,7 +2092,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div><div class="srv-tile-text"><div class="srv-tile-label">تلگرام و پشتیبانی</div><div class="srv-tile-val">@NovaTunneli</div></div></a>
     <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div><div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@mohammad_panel_pomp_net</div></div></a>
     <a class="srv-tile" href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-whatsapp"></i></div><div class="srv-tile-text"><div class="srv-tile-label">گروه واتساپ</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div></a>
-    <a class="srv-tile" href="https://github.com/uxurx7xr73e7xr73uue73e8" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div><div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب</div><div class="srv-tile-val">مخزن رسمی پروژه</div></div></a>
+    <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div><div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب</div><div class="srv-tile-val">مخزن رسمی پروژه</div></div></a>
   </div>
 </section>
 <section class="pg" id="pg-inbounds">
@@ -2323,6 +2323,13 @@ async function fetchStats(){
       const labels=Object.keys(d.hourly).sort(),vals=labels.map(k=>+(d.hourly[k]/1024**2).toFixed(2));
       [ch1,ch3].forEach(c=>{if(!c)return;c.data.labels=labels;c.data.datasets[0].data=vals;c.update()});
       if(vals.length){const avg=vals.reduce((a,b)=>a+b,0)/vals.length,peak=Math.max(...vals);document.getElementById('t-avg').innerHTML=avg.toFixed(2)+'<span class="m-unit">MB</span>';document.getElementById('t-peak').innerHTML=peak.toFixed(2)+'<span class="m-unit">MB</span>';}
+    }
+    if(ch2&&d.protocol_counts){
+      const labelsMap={'vless-ws':'VLESS / WS','trojan-ws':'Trojan / WS','xhttp-packet-up':'XHTTP packet-up','xhttp-stream-up':'XHTTP stream-up'};
+      const entries=Object.entries(d.protocol_counts);
+      ch2.data.labels=entries.length?entries.map(([key])=>labelsMap[key]||key):['بدون کانفیگ'];
+      ch2.data.datasets[0].data=entries.length?entries.map(([,value])=>value):[0];
+      ch2.update();
     }
     renderErrs(d.recent_errors||[]);
   }catch(e){console.error(e)}
@@ -2836,9 +2843,9 @@ function initCharts(){
 
   ch2=new Chart(document.getElementById('ch2'),{
     type:'doughnut',
-    data:{labels:['VLESS/WS','XHTTP Ultra','HTTP Proxy'],datasets:[{
-      data:[55,35,10],
-      backgroundColor:['#8B35FF','#10B981','#8B5CF6'],
+    data:{labels:['بدون کانفیگ'],datasets:[{
+      data:[0],
+      backgroundColor:['#8B35FF','#B78AFF','#6D28D9','#A78BFA'],
       borderColor:getComputedStyle(document.documentElement).getPropertyValue('--card')||'#0d1b2e',
       borderWidth:4,hoverOffset:10,borderRadius:6,spacing:3
     }]},
@@ -2869,7 +2876,9 @@ async function refreshRuntimeCapabilities(){
       ['UDP خام روی 443',d.udp_443?'پشتیبانی‌شده':'پشتیبانی نشده']
     ];
     box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
-  }catch(e){box.textContent='وضعیت قابلیت‌ها قابل دریافت نیست.'}
+    const inbound=document.getElementById('runtime-inbound-details');
+    if(inbound)inbound.innerHTML=rows.slice(0,3).map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
+  }catch(e){box.textContent='وضعیت قابلیت‌ها قابل دریافت نیست.';const inbound=document.getElementById('runtime-inbound-details');if(inbound)inbound.textContent='وضعیت مسیرها قابل دریافت نیست.'}
 }
 async function refreshRuntimeHealth(){
   const label=document.getElementById('runtime-health-label');
