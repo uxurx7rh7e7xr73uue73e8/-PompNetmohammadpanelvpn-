@@ -42,4 +42,6 @@ jobs:
           test -f pages.py
           test -f Procfile
           test -f railway.json
+          test -f Dockerfile
+          test -f docker-entrypoint.sh
           test -f assets/pompnet-login.svg
