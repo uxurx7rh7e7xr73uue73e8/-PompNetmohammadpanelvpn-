@@ -2293,7 +2293,7 @@ async function loadSupportCard(){
     document.getElementById('support-card-holder').textContent=d.cardholder||'آقای محمدی';
     window._pompSupportCardRaw=d.configured?d.card_number:'';
     const input=document.getElementById('support-card-input');if(input)input.value=d.configured?d.card_number:'';
-    if(d.configured){number.textContent=d.card_number_formatted||d.card_number.replace(/(\\d{4})(?=\\d)/g,'$1-');state.textContent='شماره کارت از فضای ذخیره‌سازی خصوصی سرویس دریافت شد.';copy.disabled=false;}
+    if(d.configured){number.textContent=d.card_number_formatted;state.textContent='شماره کارت از فضای ذخیره‌سازی خصوصی سرویس دریافت شد.';copy.disabled=false;}
     else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='مدیر می‌تواند شماره کارت را از فرم تنظیم محرمانه همین بخش ثبت کند.';}
   }catch(e){number.textContent='دریافت اطلاعات ناموفق بود';state.textContent='اتصال به سرویس را بررسی کنید.';}
 }
