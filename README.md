@@ -49,7 +49,7 @@ Railway به‌طور خودکار مقدار `PORT` را در اختیار سر
 - Instagram: [POMP NET MOHAMMAD](https://www.instagram.com/mohammad_panel_pomp_net?knvt=MW9sZTNyNHMxcGQ3ag==)
 - YouTube: [POMP NET MOHAMMAD](https://youtube.com/@pompnetmohammad_m?si=M0M4RXEhIkfuOTfI)
 
-## ساختار مخزن
+## ساختار کامل مخزن
 ```
 .
 ├── main.py
@@ -63,13 +63,17 @@ Railway به‌طور خودکار مقدار `PORT` را در اختیار سر
 ├── railway.json
 ├── assets/
 │   └── pompnet-login.svg
+├── tests/
+│   └── test_smoke.py
+├── .github/workflows/
+│   └── ci.yml
 ├── LICENSE
 ├── SECURITY.md
 ├── SECURITY_AUDIT_FA.md
+├── DEPLOYMENT_FA.md
 ├── DEBUG_REPORT_FA.md
 ├── CHANGELOG_FIXES_FA.md
-├── POMP_NET_CHANGELOG.md
-└── SHA256SUMS
+└── POMP_NET_CHANGELOG.md
 ```
 
 ## امنیت و مجوز
