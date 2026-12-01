@@ -40,6 +40,7 @@ from main import (
     set_link_active,
     set_link_sub,
     vless_link_for_link,
+    generate_config_label,
 )
 
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -815,7 +816,7 @@ async def _handle_callback(cb: dict):
         wdata = pending["data"]
 
         if data == "w:skip:label" and step == "label":
-            wdata["label"] = f"کانفیگ POMP NET MOHAMMAD {len(LINKS)+1}"
+            wdata["label"] = generate_config_label()
             pending["step"] = "protocol"
             await _edit(chat_id, message_id, _wizard_prompt("protocol", wdata), _wizard_protocol_kb())
             return
@@ -911,7 +912,7 @@ async def _handle_callback(cb: dict):
             try:
                 expires_days = float(wdata.get("expires_days", 0) or 0)
                 expires_at = (datetime.now() + timedelta(days=expires_days)).isoformat() if expires_days > 0 else None
-                label_val = (wdata.get("label") or f"کانفیگ POMP NET MOHAMMAD {len(LINKS)+1}").strip()
+                label_val = (wdata.get("label") or generate_config_label()).strip()
                 uid, link = await make_link(
                     label=label_val,
                     limit_bytes=int(wdata.get("limit_bytes", 0) or 0),
