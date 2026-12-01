@@ -57,7 +57,7 @@ fi
 info "Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y --no-install-recommends git curl unzip ca-certificates python3 python3-venv python3-dev build-essential nginx certbot openssl sudo
+apt-get install -y --no-install-recommends git curl unzip ca-certificates python3 python3-venv python3-dev build-essential nginx certbot openssl sudo acl
 
 info "Installing official Xray Core binary"
 ARCH="$(uname -m)"
@@ -76,10 +76,10 @@ install -m 0755 "$TMP_DIR/xray" /usr/local/bin/xray
 info "Creating isolated POMP NET service accounts"
 getent group pompnet-xray >/dev/null || groupadd --system pompnet-xray
 id xray >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin xray
-id pompnet >/dev/null 2>&1 || useradd --system --home-dir "$APP_DIR" --create-home --shell /usr/sbin/nologin pompnet
+id pompnet >/dev/null 2>&1 || useradd --system --home-dir "$APP_DIR" --no-create-home --shell /usr/sbin/nologin pompnet
 usermod -aG pompnet-xray xray
 usermod -aG pompnet-xray pompnet
-install -d -o root -g pompnet-xray -m 2770 "$XRAY_DIR"
+install -d -o root -g pompnet-xray -m 2770 "$XRAY_DIR"\nsetfacl -m u:www-data:--x "$XRAY_DIR"
 install -d -o pompnet -g pompnet -m 0750 "$DATA_DIR"
 install -d -o root -g root -m 0755 "$ENV_DIR"
 install -d -o root -g root -m 0755 /var/www/certbot
@@ -132,7 +132,7 @@ Wants=network-online.target
 Type=simple
 User=pompnet
 Group=pompnet-xray
-SupplementaryGroups=pompnet
+SupplementaryGroups=pompnet www-data
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$ENV_FILE
 ExecStart=$APP_DIR/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
