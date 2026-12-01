@@ -520,8 +520,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
   </div>
 
   <script>
-    let currentLang = localStorage.getItem('technamooz_lang') || 'en';
-    let currentTheme = localStorage.getItem('technamooz_theme') || 'dark';
+    let currentLang = localStorage.getItem('pompnet_lang') || 'en';
+    let currentTheme = localStorage.getItem('pompnet_theme') || 'dark';
 
     const translations = {
       en: {
@@ -553,7 +553,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('technamooz_theme', theme);
+      localStorage.setItem('pompnet_theme', theme);
     }
 
     function toggleTheme() {
@@ -562,7 +562,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     function applyLanguage(lang) {
       currentLang = lang;
-      localStorage.setItem('technamooz_lang', lang);
+      localStorage.setItem('pompnet_lang', lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
 
@@ -1296,7 +1296,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   vertical-align: middle;
   margin-left: 4px;
 }
-.technamooz-social-card {
+.pompnet-social-card {
   background: var(--card);
   border: 1px solid var(--card-b);
   border-radius: 16px;
@@ -1307,7 +1307,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   box-shadow: 0 8px 30px rgba(0,0,0,0.25);
   transition: border-color 0.25s;
 }
-.technamooz-social-card:hover { border-color: var(--accent); }
+.pompnet-social-card:hover { border-color: var(--accent); }
 .tsc-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 .tsc-left { display: flex; align-items: center; gap: 12px; }
 .tsc-logo { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--card-bh); box-shadow: 0 0 16px var(--accent-d); }
@@ -1935,17 +1935,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@PompNett</div></div>
       </a>
-      <a class="srv-tile" href="https://x.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@PompNett</div></div>
+      <a class="srv-tile" href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn?s=cl&p=a&iam=2" target="_blank" style="text-decoration:none;cursor:pointer">
+        <div class="srv-tile-icon"><i class="ti ti-brand-whatsapp"></i></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">گروه واتساپ</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
-      <a class="srv-tile" href="https://github.com/آقا محمد" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">سازنده</div><div class="srv-tile-val">آقا محمد</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب رسمی</div><div class="srv-tile-val">آقا محمد</div></div>
       </a>
-      <a class="srv-tile" href="https://technamooz.ir" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">@NovaTunneli</div></div>
+      <a class="srv-tile" href="https://t.me/pompnet" target="_blank" style="text-decoration:none;cursor:pointer">
+        <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">کانال رسمی تلگرام</div><div class="srv-tile-val">@pompnet</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
@@ -1960,7 +1960,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </section>
 </main>
 <script>
-let isDark=localStorage.getItem('technamooz-theme')!=='light';
+let isDark=localStorage.getItem('pompnet-theme')!=='light';
 function applyTheme(dark){
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   const icon=dark?'ti-sun':'ti-moon',label=dark?'تم روشن':'تم تاریک';
@@ -1968,7 +1968,7 @@ function applyTheme(dark){
   document.getElementById('theme-label').textContent=label;
   const mobI=document.getElementById('theme-mob-icon');if(mobI)mobI.className='ti '+icon;
 }
-function toggleTheme(){isDark=!isDark;localStorage.setItem('technamooz-theme',isDark?'dark':'light');applyTheme(isDark)}
+function toggleTheme(){isDark=!isDark;localStorage.setItem('pompnet-theme',isDark?'dark':'light');applyTheme(isDark)}
 applyTheme(isDark);
 function toast(msg,type=''){
   const t=document.getElementById('toast');
@@ -1992,12 +1992,12 @@ function protoBadge(p){
   const v=m[p]||m['vless-ws'];
   return `<span class="proto-chip ${v[1]}">${v[0]}</span>`;
 }
-let currentLang=localStorage.getItem('technamooz-lang')||'en';
+let currentLang=localStorage.getItem('pompnet-lang')||'en';
 const I18N={
-'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','وب‌سایت رسمی':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
+'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','کانال رسمی تلگرام':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','گروه واتساپ':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
 };
 function translatePage(lang){document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0&&el.childNodes.length===1){const raw=el.textContent.trim();if(!el.dataset.i18nOriginal)el.dataset.i18nOriginal=raw;const original=el.dataset.i18nOriginal;el.textContent=lang==='en'?(I18N[original]||original):original;}})}
-function applyLanguage(lang){currentLang=lang;localStorage.setItem('technamooz-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
+function applyLanguage(lang){currentLang=lang;localStorage.setItem('pompnet-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
 function toggleLanguage(){applyLanguage(currentLang==='en'?'fa':'en');toast(currentLang==='en'?'English mode enabled':'حالت فارسی فعال شد');}
 applyLanguage(currentLang);
 
@@ -2040,7 +2040,7 @@ async function downloadBackup(){
     const r=await authF('/api/backup');
     if(!r.ok)throw new Error('backup failed');
     const blob=await r.blob(), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='technamooz-backup.json';a.click();URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(blob);a.download='pompnet-backup.json';a.click();URL.revokeObjectURL(a.href);
     toast('فایل پشتیبان دانلود شد','ok');
   }catch(e){toast('دانلود پشتیبان ناموفق بود','err')}
 }
@@ -2048,7 +2048,7 @@ async function exportActiveLinks(){
   try{
     const r=await authF('/api/links/export'), d=await r.json();
     const blob=new Blob([(d.links||[]).join('\\n')+'\\n'],{type:'text/plain;charset=utf-8'}), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='technamooz-active-links.txt';a.click();URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(blob);a.download='pompnet-active-links.txt';a.click();URL.revokeObjectURL(a.href);
     toast(`${d.count||0} لینک export شد`,'ok');
   }catch(e){toast('Export لینک‌ها ناموفق بود','err')}
 }
@@ -2950,12 +2950,12 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 const UUID_KEY='{uuid_key}';
 let savedPw='';
 
-let isDark=localStorage.getItem('technamooz-pub-theme')!=='light';
+let isDark=localStorage.getItem('pompnet-pub-theme')!=='light';
 function applyTheme(dark){{
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   document.getElementById('theme-icon').className='ti '+(dark?'ti-sun':'ti-moon');
 }}
-function toggleTheme(){{isDark=!isDark;localStorage.setItem('technamooz-pub-theme',isDark?'dark':'light');applyTheme(isDark)}}
+function toggleTheme(){{isDark=!isDark;localStorage.setItem('pompnet-pub-theme',isDark?'dark':'light');applyTheme(isDark)}}
 applyTheme(isDark);
 
 function toast(msg,type=''){{
@@ -3039,9 +3039,9 @@ function renderContent(d){{
   const baseSubUrl = d.sub_url || (window.location.protocol + '//' + window.location.host + '/sub-group/' + UUID_KEY);
   const subUrl = baseSubUrl + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : '');
 
-  window._technamoozSubUrl  = subUrl;
-  window._technamoozSubName = d.name;
-  window._technamoozLinks   = d.links.map(l => ({{
+  window._pompnetSubUrl  = subUrl;
+  window._pompnetSubName = d.name;
+  window._pompnetLinks   = d.links.map(l => ({{
     vless : l.vless_link,
     sub   : l.sub_url + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : ''),
     label : l.label,
@@ -3056,11 +3056,11 @@ function renderContent(d){{
       <div class="sub-sub-box">
         <span class="sub-sub-url">${{esc(subUrl)}}</span>
         <button class="btn btn-pur" style="padding:7px 12px;font-size:10.5px"
-          onclick="navigator.clipboard.writeText(window._technamoozSubUrl).then(()=>toast('لینک ساب کپی شد ✓','ok'))">
+          onclick="navigator.clipboard.writeText(window._pompnetSubUrl).then(()=>toast('لینک ساب کپی شد ✓','ok'))">
           <i class="ti ti-copy"></i> کپی لینک ساب
         </button>
         <button class="btn btn-g" style="padding:7px 12px;font-size:10.5px"
-          onclick="showQR(window._technamoozSubName + ' — کل گروه', window._technamoozSubUrl)">
+          onclick="showQR(window._pompnetSubName + ' — کل گروه', window._pompnetSubUrl)">
           <i class="ti ti-qrcode"></i> QR کل
         </button>
       </div>
@@ -3129,11 +3129,11 @@ function renderContent(d){{
               </div>
               <div class="cfg-actions">
                 <button class="btn btn-p"
-                  onclick="navigator.clipboard.writeText(window._technamoozLinks[${{i}}].vless).then(()=>toast('لینک کپی شد ✓','ok'))">
+                  onclick="navigator.clipboard.writeText(window._pompnetLinks[${{i}}].vless).then(()=>toast('لینک کپی شد ✓','ok'))">
                   <i class="ti ti-copy"></i> کپی لینک
                 </button>
                 <button class="btn btn-g"
-                  onclick="showQR(window._technamoozLinks[${{i}}].label, window._technamoozLinks[${{i}}].vless)">
+                  onclick="showQR(window._pompnetLinks[${{i}}].label, window._pompnetLinks[${{i}}].vless)">
                   <i class="ti ti-qrcode"></i> QR
                 </button>
               </div>
@@ -3147,7 +3147,7 @@ function renderContent(d){{
 }}
 
 function copyAllConfigs(){{
-  const links=window._technamoozLinks||[];
+  const links=window._pompnetLinks||[];
   if(!links.length){{toast('کانفیگی برای کپی نیست','');return}}
   const text=links.map(l=>l.vless).join('\\n');
   navigator.clipboard.writeText(text).then(()=>toast('همه‌ی '+toFa(links.length)+' کانفیگ کپی شد ✓','ok'));
