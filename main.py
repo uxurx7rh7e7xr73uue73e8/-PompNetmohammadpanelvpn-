@@ -1966,6 +1966,25 @@ async def public_sub_data(uuid_key: str, request: Request):
     }
 
 
+# ── Independent representative web portal ───────────────────────────────────
+@app.get("/representative/login", response_class=HTMLResponse)
+async def representative_login_page(request: Request):
+    token = request.cookies.get(REP_SESSION_COOKIE)
+    async with REP_SESSIONS_LOCK:
+        session = REP_SESSIONS.get(token or "")
+        if session and session[1] >= time.time(): return RedirectResponse("/representative")
+    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود نمایندگان POMP NET</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:20px}.card{width:min(440px,100%);padding:30px;border:1px solid #7134bd;border-radius:24px;background:linear-gradient(145deg,#171021,#09070d);box-shadow:0 20px 70px #000}h1{color:#bd8cff}p{color:#c6b7d8;line-height:2}input,button{width:100%;padding:15px;margin-top:12px;border-radius:12px;border:1px solid #55406d;background:#100b19;color:white}button{background:#7628d8;font-weight:bold;cursor:pointer}#err{color:#ff7777}</style><main class="card"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>ورود اختصاصی نمایندگان</h1><p>دسترسی امن همکاران تأییدشده شبکه POMP NET.</p><form id="f"><input id="u" autocomplete="username" placeholder="نام کاربری" required><input id="p" type="password" autocomplete="current-password" placeholder="رمز عبور" required><button>ورود به پنل نمایندگی</button></form><div id="err"></div></main><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const r=await fetch("/api/representative/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});const d=await r.json();if(r.ok)location.href="/representative";else document.getElementById("err").textContent=d.detail||"ورود ناموفق بود"};</script></html>"""
+    return HTMLResponse(page)
+
+@app.get("/representative", response_class=HTMLResponse)
+async def representative_portal(request: Request):
+    token = request.cookies.get(REP_SESSION_COOKIE)
+    async with REP_SESSIONS_LOCK:
+        session = REP_SESSIONS.get(token or "")
+        valid = bool(session and session[1] >= time.time())
+    if not valid: return RedirectResponse("/representative/login")
+    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل نمایندگی POMP NET</title><style>*{box-sizing:border-box}body{margin:0;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:22px}.wrap{max-width:900px;margin:auto}.card{padding:22px;margin:16px 0;border:1px solid #7134bd;border-radius:20px;background:#110b1b}h1,h2{color:#bd8cff}p{line-height:2;color:#d2c5e1}button{padding:12px 18px;border:0;border-radius:12px;background:#7628d8;color:white}</style><main class="wrap"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>پنل اختصاصی نماینده</h1><section class="card" id="profile">در حال دریافت اطلاعات...</section><section class="card"><h2>اخبار و اطلاعیه‌ها</h2><div id="news">در حال دریافت اخبار...</div></section><button id="logout">خروج امن</button></main><script>function esc(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",String.fromCharCode(34):"&quot;"}[c]))}Promise.all([fetch("/api/representative/me"),fetch("/api/representative/news")]).then(async([a,b])=>{if(!a.ok){location.href="/representative/login";return}const d=await a.json(),n=await b.json(),x=d.representative;document.getElementById("profile").innerHTML="<h2>"+esc(x.name)+"</h2><p>شناسه: "+esc(x.id)+"<br>شهر: "+esc(x.city||"—")+"<br>وضعیت: فعال<br>درصد همکاری: "+esc(x.commission)+"٪</p>";document.getElementById("news").innerHTML=(n.news||[]).map(v=>"<article><h3>"+esc(v.title)+"</h3><p>"+esc(v.content)+"</p><small>"+esc(v.category||"اطلاعیه")+"</small></article>").join("")||"اطلاعیه‌ای منتشر نشده است"});document.getElementById("logout").onclick=()=>fetch("/api/representative/logout",{method:"POST"}).then(()=>location.href="/representative/login");</script></html>"""
+    return HTMLResponse(page)
 # ── HTML Views ────────────────────────────────────────────────────────────────
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
