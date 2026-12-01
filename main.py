@@ -2044,7 +2044,7 @@ async def public_sub_data(uuid_key: str, request: Request):
     else:
         link_ids = [uuid_key]
         display_name = single_link.get("label") or "POMP NET MOHAMMAD"
-        description = "اشتراک اختصاصی POMP NET MOHAMMAD · SUPER JINX"
+        description = "اشتراک اختصاصی POMP NET MOHAMMAD"
         is_single = True
         sub_url = f"https://{host}/sub/{quote(uuid_key)}"
         clash_url = f"https://{host}/sub/{quote(uuid_key)}/clash"
