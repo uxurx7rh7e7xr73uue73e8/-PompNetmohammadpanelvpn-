@@ -35,8 +35,10 @@ jobs:
         run: python -m compileall -q .
       - name: Run application smoke tests
         run: python -m unittest discover -s tests -v
+      - name: Build production Docker image
+        run: docker build --tag pomp-net-mohammad:ci .
       - name: Generate release checksums
-        run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile > SHA256SUMS
+        run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile Dockerfile .dockerignore > SHA256SUMS
       - name: Upload checksum manifest
         uses: actions/upload-artifact@v4
         with:
