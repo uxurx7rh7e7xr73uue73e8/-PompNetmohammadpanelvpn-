@@ -86,7 +86,7 @@ app.add_middleware(
 
 
 async def load_state():
-    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED
+    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         if DATA_FILE.exists():
@@ -95,6 +95,7 @@ async def load_state():
             data = json.loads(raw)
             loaded_links = data.get("links", {})
             loaded_subs = data.get("subs", {})
+            loaded_representatives = data.get("representatives", {})
             BOT_SETTINGS.update(data.get("telegram", {}))
 
             for item in loaded_links.values():
@@ -103,6 +104,8 @@ async def load_state():
 
             LINKS.update(loaded_links)
             SUBS.update(loaded_subs)
+            if isinstance(loaded_representatives, dict):
+                REPRESENTATIVES.update(loaded_representatives)
             if "password_hash" in data:
                 AUTH["password_hash"] = data["password_hash"]
                 AUTH_STATE_LOADED = True
@@ -120,6 +123,7 @@ async def save_state():
             data = {
                 "links": dict(LINKS),
                 "subs": dict(SUBS),
+                "representatives": dict(REPRESENTATIVES),
                 "password_hash": AUTH["password_hash"],
                 "username": AUTH["username"],
                 "telegram": {**dict(BOT_SETTINGS), "token": ""},
@@ -150,6 +154,8 @@ LINKS: dict = {}
 LINKS_LOCK = asyncio.Lock()
 SUBS: dict = {}
 SUBS_LOCK = asyncio.Lock()
+REPRESENTATIVES: dict = {}
+REPRESENTATIVES_LOCK = asyncio.Lock()
 
 PROTOCOLS = ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
 DEFAULT_PROTOCOL = "vless-ws"
@@ -888,6 +894,101 @@ async def system_info(_=Depends(require_auth)):
         "cpu": cpu,
         "ram": ram,
     }
+
+
+# ── POMP NET MOHAMMAD Support & Representative Management ────────────────────
+@app.get("/api/support-info")
+async def support_info(_=Depends(require_auth)):
+    # The bank card is supplied only through the host's private environment settings.
+    # It is never committed to the public repository.
+    card_number = "".join(ch for ch in os.environ.get("POMP_SUPPORT_CARD_NUMBER", "") if ch.isdigit())
+    return {
+        "cardholder": "آقای محمدی",
+        "card_number": card_number,
+        "configured": len(card_number) == 16,
+    }
+
+
+@app.get("/api/representatives")
+async def list_representatives(_=Depends(require_auth)):
+    async with REPRESENTATIVES_LOCK:
+        items = [dict(item) for item in REPRESENTATIVES.values()]
+    items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
+    return {"representatives": items, "count": len(items)}
+
+
+@app.post("/api/representatives")
+async def create_representative(request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    name = str(body.get("name", "")).strip()[:80]
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="نام نماینده باید حداقل دو حرف باشد")
+    phone = str(body.get("phone", "")).strip()[:40]
+    city = str(body.get("city", "")).strip()[:80]
+    note = str(body.get("note", "")).strip()[:300]
+    try:
+        commission = float(body.get("commission", 0) or 0)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="درصد همکاری نامعتبر است")
+    if not 0 <= commission <= 100:
+        raise HTTPException(status_code=400, detail="درصد همکاری باید بین صفر تا صد باشد")
+    rep_id = secrets.token_urlsafe(9)
+    item = {
+        "id": rep_id,
+        "name": name,
+        "phone": phone,
+        "city": city,
+        "note": note,
+        "commission": commission,
+        "status": "pending",
+        "created_at": datetime.now().isoformat(),
+        "updated_at": datetime.now().isoformat(),
+    }
+    async with REPRESENTATIVES_LOCK:
+        REPRESENTATIVES[rep_id] = item
+    await save_state()
+    log_activity("representative", f"درخواست نمایندگی برای {name} ثبت شد", "ok")
+    return {"ok": True, "representative": item}
+
+
+@app.patch("/api/representatives/{rep_id}")
+async def update_representative(rep_id: str, request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    async with REPRESENTATIVES_LOCK:
+        item = REPRESENTATIVES.get(rep_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="نماینده پیدا نشد")
+        if "status" in body:
+            status = str(body["status"]).strip()
+            if status not in {"pending", "active", "suspended", "rejected"}:
+                raise HTTPException(status_code=400, detail="وضعیت نمایندگی نامعتبر است")
+            item["status"] = status
+        if "commission" in body:
+            try:
+                commission = float(body["commission"])
+            except (TypeError, ValueError):
+                raise HTTPException(status_code=400, detail="درصد همکاری نامعتبر است")
+            if not 0 <= commission <= 100:
+                raise HTTPException(status_code=400, detail="درصد همکاری باید بین صفر تا صد باشد")
+            item["commission"] = commission
+        if "note" in body:
+            item["note"] = str(body["note"]).strip()[:300]
+        item["updated_at"] = datetime.now().isoformat()
+        result = dict(item)
+    await save_state()
+    log_activity("representative", f"وضعیت نمایندگی {result['name']} به‌روزرسانی شد", "info")
+    return {"ok": True, "representative": result}
+
+
+@app.delete("/api/representatives/{rep_id}")
+async def delete_representative(rep_id: str, _=Depends(require_auth)):
+    async with REPRESENTATIVES_LOCK:
+        item = REPRESENTATIVES.pop(rep_id, None)
+    if not item:
+        raise HTTPException(status_code=404, detail="نماینده پیدا نشد")
+    await save_state()
+    log_activity("representative", f"پرونده نمایندگی {item['name']} حذف شد", "info")
+    return {"ok": True}
 
 
 # ── Backup / Restore ──────────────────────────────────────────────────────────
