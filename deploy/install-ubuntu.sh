@@ -22,6 +22,10 @@ info() { echo; echo "==> $*"; }
 [[ "${VERSION_ID:-}" == "22.04" || "${VERSION_ID:-}" == "24.04" ]] || fail "Use Ubuntu 22.04 or 24.04."
 
 [[ ! -e "$APP_DIR" ]] || fail "$APP_DIR already exists. Installer will not overwrite an existing installation."
+[[ ! -e "$XRAY_DIR" ]] || fail "$XRAY_DIR already exists. Refusing to touch existing Xray data."
+[[ ! -e "$ENV_DIR" ]] || fail "$ENV_DIR already exists. Refusing to overwrite existing panel settings."
+[[ ! -e /usr/local/bin/xray ]] || fail "/usr/local/bin/xray already exists. Existing Xray binary was left untouched."
+[[ ! -e /etc/systemd/system/pompnet-panel.service && ! -e /etc/systemd/system/pompnet-xray.service ]] || fail "An existing POMP NET systemd unit is present."
 [[ ! -e /etc/nginx/conf.d/pompnet-xray-map.conf ]] || fail "An existing POMP NET Nginx map path is present; refusing to replace it."
 [[ ! -e /etc/nginx/sites-available/pompnet ]] || fail "An existing POMP NET Nginx site is present; refusing to replace it."
 if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' 2>/dev/null | grep -Eiq 'pasarguard|marzban'; then
@@ -60,6 +64,10 @@ info "Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends git curl unzip ca-certificates python3 python3-venv python3-dev build-essential nginx certbot openssl sudo acl
+for site in /etc/nginx/sites-enabled/*; do
+  [[ -e "$site" ]] || continue
+  [[ "$site" == "/etc/nginx/sites-enabled/default" ]] || fail "Another enabled Nginx site exists ($site). This installer requires a clean Nginx host."
+done
 
 info "Installing official Xray Core binary"
 ARCH="$(uname -m)"
@@ -143,7 +151,6 @@ EnvironmentFile=$ENV_FILE
 ExecStart=$APP_DIR/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
 Restart=always
 RestartSec=4
-NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
