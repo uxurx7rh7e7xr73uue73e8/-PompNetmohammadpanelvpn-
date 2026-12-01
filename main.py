@@ -1025,50 +1025,23 @@ async def list_admin_news(_=Depends(require_auth)):
     async with NEWS_LOCK:
         items = [dict(item) for item in NEWS.values()]
     items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
-    return {"news": items, "count": len(items)}
+    return {"news": items, "count": len(items), "read_only": True}
+
 
 @app.post("/api/admin/news")
-async def create_news(request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    title = str(body.get("title", "")).strip()[:140]
-    content = str(body.get("content", "")).strip()[:4000]
-    category = str(body.get("category", "اطلاعیه")).strip()[:50]
-    if len(title) < 4 or len(content) < 10:
-        raise HTTPException(status_code=400, detail="عنوان حداقل ۴ و متن خبر حداقل ۱۰ نویسه باشد")
-    news_id = secrets.token_urlsafe(9)
-    now = datetime.now().isoformat()
-    item = {"id": news_id, "title": title, "content": content, "category": category, "published": bool(body.get("published", True)), "created_at": now, "published_at": now}
-    async with NEWS_LOCK:
-        NEWS[news_id] = item
-    await save_state()
-    return {"ok": True, "news": item}
+async def create_news_disabled(_=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="انتشار خبر جدید در این نسخه غیرفعال است؛ اخبار رسمی فقط توسط مالک پروژه و از نسخه تأییدشده منتشر می‌شوند.")
+
 
 @app.patch("/api/admin/news/{news_id}")
-async def update_news(news_id: str, request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    async with NEWS_LOCK:
-        item = NEWS.get(news_id)
-        if not item:
-            raise HTTPException(status_code=404, detail="خبر پیدا نشد")
-        for key, limit in (("title", 140), ("content", 4000), ("category", 50)):
-            if key in body:
-                value = str(body[key]).strip()[:limit]
-                if key == "title" and len(value) < 4 or key == "content" and len(value) < 10:
-                    raise HTTPException(status_code=400, detail="عنوان یا متن خبر کوتاه است")
-                item[key] = value
-        if "published" in body:
-            item["published"] = bool(body["published"])
-            if item["published"]: item["published_at"] = datetime.now().isoformat()
-        result = dict(item)
-    await save_state()
-    return {"ok": True, "news": result}
+async def update_news_disabled(news_id: str, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="ویرایش و تغییر وضعیت اخبار از داخل پنل غیرفعال است.")
+
 
 @app.delete("/api/admin/news/{news_id}")
-async def delete_news(news_id: str, _=Depends(require_auth)):
-    async with NEWS_LOCK: item = NEWS.pop(news_id, None)
-    if not item: raise HTTPException(status_code=404, detail="خبر پیدا نشد")
-    await save_state()
-    return {"ok": True}
+async def delete_news_disabled(news_id: str, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="حذف اخبار رسمی از داخل پنل غیرفعال است.")
+
 
 @app.post("/api/representatives/{rep_id}/credentials")
 async def provision_representative_credentials(rep_id: str, request: Request, _=Depends(require_auth)):
