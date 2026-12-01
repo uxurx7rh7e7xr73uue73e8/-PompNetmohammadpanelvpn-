@@ -1698,3 +1698,12 @@ app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
 
 from xhttp_siz10 import router as xhttp_router
 app.include_router(xhttp_router)
+
+
+
+# ── Real Xray Core diagnostics (no simulated status) ──────────────────────────
+@app.get("/api/system/xray-core")
+async def xray_core_status(_=Depends(require_auth)):
+    """Inspect the actual Xray binary, config validation, systemd service and TCP listener."""
+    from xray_runtime import inspect_xray
+    return await inspect_xray()
