@@ -31,6 +31,13 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("status"), "ok")
 
+    def test_optional_bootstrap_secret_is_supported_without_committing_it(self):
+        from pathlib import Path
+        source = (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
+        self.assertIn('POMP_SETUP_PASSWORD = os.environ.get("POMP_SETUP_PASSWORD"', source)
+        self.assertIn('ADMIN_PASSWORD or POMP_SETUP_PASSWORD or secrets.token_urlsafe(18)', source)
+        self.assertIn('not ADMIN_PASSWORD and not POMP_SETUP_PASSWORD', source)
+
     def test_first_run_password_setup_is_server_side_and_persistent(self):
         import main
         from pathlib import Path
