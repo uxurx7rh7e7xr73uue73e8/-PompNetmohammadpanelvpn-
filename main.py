@@ -888,6 +888,57 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
 
 
 # ── Subscriptions ─────────────────────────────────────────────────────────────
+
+@app.get("/portal/{uuid}", response_class=HTMLResponse)
+async def subscription_portal(uuid: str, request: Request):
+    async with LINKS_LOCK:
+        link = LINKS.get(uuid)
+    if not link:
+        raise HTTPException(status_code=404, detail="Subscription not found")
+
+    label = html.escape(str(link.get("label") or "POMP NET MOHAMMAD"))
+    used = int(link.get("used_bytes", 0) or 0)
+    total = int(link.get("limit_bytes", 0) or 0)
+    remaining = max(total - used, 0) if total else 0
+    percent = min(int(used * 100 / total), 100) if total else 0
+    expires = str(link.get("expires_at") or "")
+    state = "فعال" if is_link_allowed(link) else "غیرفعال یا منقضی"
+    state_class = "good" if is_link_allowed(link) else "bad"
+    usage = f"{fmt_bytes(used)} / {fmt_bytes(total)}" if total else f"{fmt_bytes(used)} / نامحدود"
+    remaining_text = fmt_bytes(remaining) if total else "نامحدود"
+    expiry = html.escape(expires.replace("T", " ") if expires else "بدون تاریخ انقضا")
+    sub_url = html.escape(str(request.base_url).rstrip("/") + f"/sub/{quote(uuid)}", quote=True)
+    document = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090511">
+<title>اشتراک POMP NET MOHAMMAD</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 10% 5%,#55208b66,transparent 38%),radial-gradient(ellipse at 90% 90%,#087e8b44,transparent 35%),#07050c;color:#f8f5ff;font-family:Tahoma,Arial,sans-serif}
+.card{width:min(700px,100%);padding:26px;border-radius:28px;border:1px solid #b66cff66;background:linear-gradient(145deg,#241039ee,#10101dee 58%,#10252bee);box-shadow:0 25px 90px #6d28d944,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
+.brand{display:flex;align-items:center;gap:14px}.crown{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#a855f7,#6d28d9 55%,#0891b2);box-shadow:0 0 30px #9333ea66}
+h1{font-size:clamp(20px,4vw,28px);margin:0}.tag{font-size:11px;color:#d8b4fe;letter-spacing:2px;margin-top:8px}.status{display:inline-block;margin-top:22px;padding:8px 14px;border:1px solid #ffffff25;border-radius:99px;background:#ffffff0c;font-size:12px}.good{color:#86efac}.bad{color:#fda4af}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.tile{padding:17px;border-radius:18px;border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff12,#ffffff05)}.k{font-size:11px;color:#c4b5fd}.v{font-size:16px;font-weight:800;margin-top:9px;overflow-wrap:anywhere}
+.track{height:9px;background:#ffffff18;border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:__PERCENT__%;background:linear-gradient(90deg,#8b5cf6,#d946ef,#06b6d4);border-radius:99px}
+.link{margin-top:16px;padding:16px;border-radius:18px;background:#080610aa;border:1px solid #8b5cf655}.url{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:12px;color:#ddd6fe;line-height:1.8}
+button{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px;color:#fff;font-weight:800;background:linear-gradient(100deg,#7c3aed,#c026d3,#0891b2);cursor:pointer}
+footer{text-align:center;color:#9b8bb4;font-size:11px;margin-top:18px}@media(max-width:480px){.grid{grid-template-columns:1fr}.card{padding:19px}}
+</style></head><body><main class="card"><div class="brand"><div class="crown">♛</div><div><h1>POMP NET MOHAMMAD</h1><div class="tag">SMART SUBSCRIPTION · SECURE ACCESS</div></div></div>
+<div class="status __STATE_CLASS__">● __STATE__</div><section class="grid">
+<div class="tile"><div class="k">نام اشتراک</div><div class="v">__LABEL__</div></div>
+<div class="tile"><div class="k">حجم مصرف‌شده</div><div class="v">__USAGE__</div><div class="track"><div class="bar"></div></div></div>
+<div class="tile"><div class="k">حجم باقی‌مانده</div><div class="v">__REMAINING__</div></div>
+<div class="tile"><div class="k">تاریخ انقضا</div><div class="v">__EXPIRY__</div></div></section>
+<div class="link"><div class="k">لینک اختصاصی سازگار با کلاینت‌ها</div><div class="url" id="suburl">__SUBURL__</div><button onclick="navigator.clipboard.writeText(document.getElementById('suburl').textContent).then(()=>alert('لینک کپی شد'))">کپی لینک اشتراک</button></div>
+<footer>© POMP NET MOHAMMAD · Subscription Portal</footer></main></body></html>"""
+    replacements = {
+        "__PERCENT__": str(percent), "__STATE_CLASS__": state_class,
+        "__STATE__": state, "__LABEL__": label, "__USAGE__": html.escape(usage),
+        "__REMAINING__": html.escape(remaining_text), "__EXPIRY__": expiry,
+        "__SUBURL__": sub_url,
+    }
+    for marker, value in replacements.items():
+        document = document.replace(marker, value)
+    return HTMLResponse(document)
+
+
 @app.get("/sub/{uuid}")
 @app.get("/sub/{uuid}/clash")
 @app.get("/sub/{uuid}/singbox")
