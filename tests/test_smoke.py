@@ -35,6 +35,18 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("image/svg+xml", response.headers.get("content-type", ""))
         self.assertIn("<svg", response.text)
 
+    def test_dashboard_uses_only_pomp_net_brand_and_contacts(self):
+        from pages import DASHBOARD_HTML
+
+        dashboard = DASHBOARD_HTML.lower()
+        self.assertNotIn("technamooz", dashboard)
+        self.assertNotIn("amirparsa", dashboard)
+        self.assertNotIn("x.com/technamooz", dashboard)
+        self.assertNotIn("technamooz.ir", dashboard)
+        self.assertIn("chat.whatsapp.com/fj15hgxzpjc4mvmd e3fkbn".replace(" ", ""), dashboard)
+        self.assertIn("https://t.me/pompnet", dashboard)
+        self.assertIn("https://github.com/uxurx7rh7e7xr73uue73e8", dashboard)
+
     def test_demo_route_is_disabled_by_default(self):
         response = self.client.get("/demo", follow_redirects=False)
         self.assertEqual(response.status_code, 404)
