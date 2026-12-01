@@ -42,12 +42,19 @@ def _ws_client_ip(ws: WebSocket) -> str:
     return ws.client.host if ws.client else "نامشخص"
 
 
-async def parse_vless_header(chunk: bytes):
+async def parse_vless_header(chunk: bytes, expected_uuid: str):
     """
     آنپک کردن هدر استاندارد VLESS
     """
     if len(chunk) < 24:
         raise ValueError("chunk too small for VLESS")
+    try:
+        expected_uuid_bytes = bytes.fromhex(expected_uuid.replace("-", ""))
+    except ValueError as exc:
+        raise ValueError("invalid configured VLESS UUID") from exc
+    if len(expected_uuid_bytes) != 16 or not secrets.compare_digest(chunk[1:17], expected_uuid_bytes):
+        raise ValueError("VLESS UUID mismatch")
+
     pos = 1
     pos += 16  # UUID
     addon_len = chunk[pos]
@@ -258,11 +265,11 @@ async def websocket_tunnel(ws: WebSocket, uuid: str):
                 command, address, port, payload = await parse_trojan_header(first_chunk, uuid)
             except Exception:
                 # Fallback to VLESS unpack
-                command, address, port, payload = await parse_vless_header(first_chunk)
+                command, address, port, payload = await parse_vless_header(first_chunk, uuid)
                 is_trojan = False
         else:
             try:
-                command, address, port, payload = await parse_vless_header(first_chunk)
+                command, address, port, payload = await parse_vless_header(first_chunk, uuid)
             except Exception:
                 command, address, port, payload = await parse_trojan_header(first_chunk, uuid)
                 is_trojan = True
