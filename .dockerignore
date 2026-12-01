@@ -1,0 +1,16 @@
+.git
+.github
+__pycache__
+*.py[cod]
+*.log
+.pytest_cache
+.mypy_cache
+.venv
+venv
+.env
+.env.*
+data
+/data
+tests
+README*
+DEPLOYMENT*
