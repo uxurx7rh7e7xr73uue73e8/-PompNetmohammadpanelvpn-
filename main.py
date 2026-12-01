@@ -1040,22 +1040,73 @@ async def list_admin_news(_=Depends(require_auth)):
     async with NEWS_LOCK:
         items = [dict(item) for item in NEWS.values()]
     items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
-    return {"news": items, "count": len(items), "read_only": True}
+    return {"news": items, "count": len(items), "read_only": False}
 
 
 @app.post("/api/admin/news")
-async def create_news_disabled(_=Depends(require_auth)):
-    raise HTTPException(status_code=403, detail="انتشار خبر جدید در این نسخه غیرفعال است؛ اخبار رسمی فقط توسط مالک پروژه و از نسخه تأییدشده منتشر می‌شوند.")
+async def create_admin_news(request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    title = str(body.get("title", "")).strip()[:120]
+    content = str(body.get("content", "")).strip()[:5000]
+    category = str(body.get("category", "اطلاعیه رسمی")).strip()[:60] or "اطلاعیه رسمی"
+    if len(title) < 3 or len(content) < 10:
+        raise HTTPException(status_code=400, detail="عنوان باید حداقل ۳ و متن خبر حداقل ۱۰ نویسه باشد")
+    published = body.get("published", True)
+    if not isinstance(published, bool):
+        raise HTTPException(status_code=400, detail="وضعیت انتشار نامعتبر است")
+    news_id = secrets.token_urlsafe(12)
+    now = datetime.now().isoformat()
+    item = {"id": news_id, "title": title, "content": content, "category": category,
+            "published": published, "created_at": now, "published_at": now if published else None}
+    async with NEWS_LOCK:
+        NEWS[news_id] = item
+    await save_state()
+    log_activity("news", f"خبر «{title}» {'منتشر شد' if published else 'به‌صورت پیش‌نویس ذخیره شد'}", "ok")
+    return {"ok": True, "news": item}
 
 
 @app.patch("/api/admin/news/{news_id}")
-async def update_news_disabled(news_id: str, _=Depends(require_auth)):
-    raise HTTPException(status_code=403, detail="ویرایش و تغییر وضعیت اخبار از داخل پنل غیرفعال است.")
+async def update_admin_news(news_id: str, request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    async with NEWS_LOCK:
+        item = NEWS.get(news_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="خبر پیدا نشد")
+        if "title" in body:
+            title = str(body["title"]).strip()[:120]
+            if len(title) < 3: raise HTTPException(status_code=400, detail="عنوان خبر کوتاه است")
+            item["title"] = title
+        if "content" in body:
+            content = str(body["content"]).strip()[:5000]
+            if len(content) < 10: raise HTTPException(status_code=400, detail="متن خبر کوتاه است")
+            item["content"] = content
+        if "category" in body:
+            item["category"] = str(body["category"]).strip()[:60] or "اطلاعیه رسمی"
+        if "published" in body:
+            if not isinstance(body["published"], bool):
+                raise HTTPException(status_code=400, detail="وضعیت انتشار نامعتبر است")
+            was_published = bool(item.get("published", True))
+            item["published"] = body["published"]
+            if body["published"] and not was_published:
+                item["published_at"] = datetime.now().isoformat()
+            elif not body["published"]:
+                item["published_at"] = None
+        item["updated_at"] = datetime.now().isoformat()
+        result = dict(item)
+    await save_state()
+    log_activity("news", f"خبر «{result['title']}» ویرایش شد", "info")
+    return {"ok": True, "news": result}
 
 
 @app.delete("/api/admin/news/{news_id}")
-async def delete_news_disabled(news_id: str, _=Depends(require_auth)):
-    raise HTTPException(status_code=403, detail="حذف اخبار رسمی از داخل پنل غیرفعال است.")
+async def delete_admin_news(news_id: str, _=Depends(require_auth)):
+    async with NEWS_LOCK:
+        item = NEWS.pop(news_id, None)
+    if not item:
+        raise HTTPException(status_code=404, detail="خبر پیدا نشد")
+    await save_state()
+    log_activity("news", f"خبر «{item.get('title', news_id)}» حذف شد", "warn")
+    return {"ok": True}
 
 
 @app.post("/api/representatives/{rep_id}/credentials")
