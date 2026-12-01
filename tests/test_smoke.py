@@ -29,6 +29,16 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('value="ADMIN_tanel9990"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
 
+    def test_dashboard_owner_banner_and_subscription_credit_are_present(self):
+        from pages import DASHBOARD_HTML, get_public_page_html
+
+        self.assertIn("pomp-owner-banner", DASHBOARD_HTML)
+        self.assertIn("کدنویسی شده توسط تیم", DASHBOARD_HTML)
+        self.assertIn("مالک رسمی تیم", DASHBOARD_HTML)
+        public_page = get_public_page_html("test-sub-key")
+        self.assertIn("sub-owner-credit", public_page)
+        self.assertIn("آقا محمد", public_page)
+
     def test_auto_config_names_are_distinctive_and_collision_checked(self):
         original = dict(LINKS)
         try:
