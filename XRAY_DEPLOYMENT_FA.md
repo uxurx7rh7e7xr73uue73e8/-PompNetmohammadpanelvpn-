@@ -53,10 +53,15 @@ XRAY_RECONCILE_INTERVAL=30
 
 ```bash
 sudo useradd --system --no-create-home --shell /usr/sbin/nologin xray 2>/dev/null || true
-sudo install -d -o root -g xray -m 0750 /etc/pompnet-xray
+sudo groupadd --system pompnet-xray 2>/dev/null || true
+sudo usermod -aG pompnet-xray xray
+# نام کاربر اجرای FastAPI را جایگزین کنید:
+sudo usermod -aG pompnet-xray PANEL_USER
+sudo install -d -o root -g pompnet-xray -m 2770 /var/lib/pompnet-xray
 sudo install -m 0644 deploy/pompnet-xray.service /etc/systemd/system/pompnet-xray.service
 sudo systemctl daemon-reload
 sudo systemctl enable pompnet-xray
+# پس از افزودن گروه، سرویس پنل را restart کنید تا گروه جدید اعمال شود.
 ```
 
 سرویس تا زمانی که پنل اولین کانفیگ معتبر را تولید نکند، ممکن است شروع نشود. ابتدا نصب Nginx/TLS و مسیرهای زیر را آماده کنید، سپس از API همگام‌سازی پنل استفاده کنید.
@@ -89,7 +94,7 @@ sudo systemctl reload nginx
 
 ## مجوز محدود برای کنترل سرویس
 
-فرآیند پنل باید بتواند فقط دو فرمان مشخص را با sudo اجرا کند. نام کاربر اجرای پنل را جایگزین `PANEL_USER` کنید و فایل sudoers را با `visudo` اعتبارسنجی کنید:
+فرآیند پنل باید فقط سه فرمان مشخص را با sudo اجرا کند (اعتبارسنجی Nginx، restart سرویس Xray و reload Nginx). نام کاربر اجرای پنل را جایگزین `PANEL_USER` کنید و فایل sudoers را با `visudo` اعتبارسنجی کنید:
 
 ```sudoers
 PANEL_USER ALL=(root) NOPASSWD: /usr/sbin/nginx -t, /bin/systemctl restart pompnet-xray, /bin/systemctl reload nginx
