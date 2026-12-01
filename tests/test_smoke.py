@@ -332,9 +332,41 @@ class PanelSmokeTests(unittest.TestCase):
             browser = self.client.get(f"/sub/{uid}", headers={"accept": "text/html"}, follow_redirects=False)
             self.assertEqual(browser.status_code, 307)
             self.assertEqual(browser.headers.get("location"), f"/portal/{uid}")
+            portal = self.client.get(f"/portal/{uid}")
+            self.assertEqual(portal.status_code, 200)
+            self.assertIn("SUPER JINX", portal.text)
+            self.assertIn("کپی لینک ساب", portal.text)
+            data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
+            self.assertEqual(data.status_code, 200)
+            payload = data.json()
+            self.assertTrue(payload.get("is_single"))
+            self.assertEqual(len(payload.get("links", [])), 1)
+            self.assertTrue(payload["links"][0]["vless_link"].startswith("vless://"))
             client = self.client.get(f"/sub/{uid}", headers={"accept": "text/plain"})
             self.assertEqual(client.status_code, 200)
             self.assertTrue(client.text)
+        finally:
+            if original is None:
+                LINKS.pop(uid, None)
+            else:
+                LINKS[uid] = original
+
+    def test_single_public_portal_marks_expired_config_inactive_and_hides_uri(self):
+        from datetime import datetime, timedelta
+        uid = "sub-expired-public-portal-test"
+        original = LINKS.get(uid)
+        LINKS[uid] = {
+            "label": "EXPIRED POMP NET TEST", "active": True, "created_at": "2026-01-01T00:00:00",
+            "used_bytes": 100, "limit_bytes": 1024, "expires_at": (datetime.now() - timedelta(days=1)).isoformat(),
+            "protocol": "vless-ws", "fingerprint": "chrome", "alpn": "http/1.1",
+            "port": 443, "clean_ip": "", "ip_limit": 0, "speed_limit_bytes": 0,
+        }
+        try:
+            response = self.client.get(f"/api/public/sub/{uid}")
+            self.assertEqual(response.status_code, 200)
+            item = response.json()["links"][0]
+            self.assertFalse(item["active"])
+            self.assertEqual(item["vless_link"], "")
         finally:
             if original is None:
                 LINKS.pop(uid, None)

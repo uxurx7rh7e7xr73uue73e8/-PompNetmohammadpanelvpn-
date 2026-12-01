@@ -3377,6 +3377,7 @@ function renderContent(d){{
 
   window._pompnetSubUrl  = subUrl;
   window._pompnetSubName = d.name;
+  window._pompnetSubKind = d.is_single ? 'اشتراک اختصاصی' : 'کل گروه';
   window._pompnetLinks   = d.links.map(l => ({{
     vless : l.vless_link,
     sub   : l.sub_url + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : ''),
@@ -3385,7 +3386,7 @@ function renderContent(d){{
 
   document.getElementById('root').innerHTML=`
     <div class="sub-info">
-      <div class="sub-eyebrow"><i class="ti ti-crown"></i> SUPER JINX · گروه دسترسی</div>
+      <div class="sub-eyebrow"><i class="ti ti-crown"></i> SUPER JINX · ${{d.is_single ? 'اشتراک اختصاصی' : 'گروه دسترسی'}}</div>
       <div class="sub-name">${{esc(d.name)}}</div>
       ${{d.desc ? `<div class="sub-desc">${{esc(d.desc)}}</div>` : ''}}
       <div class="sub-meta-row"><i class="ti ti-clock"></i> آخرین بروزرسانی: ${{new Date().toLocaleTimeString('fa-IR')}}</div>
@@ -3396,7 +3397,7 @@ function renderContent(d){{
           <i class="ti ti-copy"></i> کپی لینک ساب
         </button>
         <button class="btn btn-g" style="padding:7px 12px;font-size:10.5px"
-          onclick="showQR(window._pompnetSubName + ' — کل گروه', window._pompnetSubUrl)">
+          onclick="showQR(window._pompnetSubName + ' — ' + window._pompnetSubKind, window._pompnetSubUrl)">
           <i class="ti ti-qrcode"></i> QR کل
         </button>
       </div>
@@ -3404,10 +3405,10 @@ function renderContent(d){{
 
     <div class="copy-all-bar">
       <div class="copy-all-text">
-        <div class="copy-all-title"><i class="ti ti-copy"></i> کپی همه‌ی کانفیگ‌ها</div>
-        <div class="copy-all-sub">تمام لینک‌های فعال این گروه را یک‌جا کپی کن</div>
+        <div class="copy-all-title"><i class="ti ti-copy"></i> ${{d.is_single ? 'دریافت کانفیگ اختصاصی' : 'کپی همه‌ی کانفیگ‌ها'}}</div>
+        <div class="copy-all-sub">${{d.is_single ? 'کانفیگ واقعی این اشتراک را دریافت کن' : 'تمام لینک‌های فعال این گروه را یک‌جا کپی کن'}}</div>
       </div>
-      <button class="copy-all-btn" onclick="copyAllConfigs()"><i class="ti ti-clipboard-copy"></i> کپی همه (${{toFa(activeCount)}})</button>
+      <button class="copy-all-btn" onclick="copyAllConfigs()"><i class="ti ti-clipboard-copy"></i> ${{d.is_single ? 'کپی کانفیگ' : 'کپی همه ('+toFa(activeCount)+')'}}</button>
     </div>
 
     <div class="stats-bar">
@@ -3428,7 +3429,7 @@ function renderContent(d){{
       </div>
     </div>
 
-    <div class="cfg-title"><i class="ti ti-link"></i> کانفیگ‌های واقعی · ${{toFa(d.links.length)}} از ۱۰</div>
+    <div class="cfg-title"><i class="ti ti-link"></i> ${{d.is_single ? 'کانفیگ اختصاصی واقعی' : 'کانفیگ‌های واقعی · '+toFa(d.links.length)+' از ۱۰'}}</div>
     <div class="cfg-grid">
       ${{d.links.map((l, i) => {{
         const pct = l.limit_bytes === 0 ? 0 : Math.min(100, l.used_bytes / l.limit_bytes * 100);
@@ -3646,5 +3647,38 @@ DASHBOARD_HTML = _super_jinx_inject_visual_layer(DASHBOARD_HTML)
 # Wrap the existing live-data subscription page; preserve its original endpoint
 # behavior and markup while adding only the shared visual layer.
 _super_jinx_original_public_page = get_public_page_html
+_SUPER_JINX_SUBSCRIPTION_CSS = r"""
+:root {
+  --bg:#050309 !important; --bg2:#0b0712 !important; --bg3:#120b1d !important;
+  --card:#100b19 !important; --card-b:rgba(177,123,255,.22) !important;
+  --card-bh:rgba(177,123,255,.48) !important; --accent:#8b35ff !important;
+  --accent2:#bd8cff !important; --accent-d:rgba(139,53,255,.14) !important;
+  --purple:#a879ff !important; --purple-bg:rgba(139,53,255,.13) !important;
+  --purple-t:#d5baff !important; --green:#21c987 !important;
+  --green-bg:rgba(33,201,135,.12) !important; --green-t:#69e6b0 !important;
+  --red:#ff667d !important; --red-bg:rgba(255,102,125,.12) !important;
+  --red-t:#ff9baa !important; --amber:#f6bd63 !important;
+  --t1:#f7f1ff !important; --t2:#c3b0da !important; --t3:#87779e !important;
+  --shadow:0 18px 55px rgba(0,0,0,.46),0 0 28px rgba(139,53,255,.09) !important;
+}
+html,body {background:#050309 !important;color:#f7f1ff !important}
+body {background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),transparent 38%),radial-gradient(ellipse at 90% 92%,rgba(89,39,155,.16),transparent 40%) !important}
+.sub-info,.stat-card,.cfg-card,.lock-card,.qr-box {border-color:rgba(177,123,255,.23)!important;background:linear-gradient(145deg,rgba(27,15,43,.96),rgba(10,8,16,.97))!important}
+.sub-info:before {background:radial-gradient(circle at top right,rgba(139,53,255,.19),transparent 70%)!important}
+.copy-all-bar {background:linear-gradient(120deg,#5520a8,#8b35ff 58%,#6827c7)!important;box-shadow:0 10px 30px rgba(139,53,255,.28)!important}
+.copy-all-btn {color:#4b168e!important}
+.btn-p,.btn-pur {background:linear-gradient(135deg,#6d28d9,#8b35ff,#a855f7)!important;color:#fff!important;border-color:rgba(205,174,255,.3)!important;box-shadow:0 5px 18px rgba(139,53,255,.22)!important}
+.btn-g {background:rgba(139,53,255,.12)!important;color:#d5baff!important;border-color:rgba(177,123,255,.24)!important}
+.cfg-top:after {background:#9b5cff!important}
+.cfg-card.inactive .cfg-top:after {background:#ff667d!important}
+.cfg-link-toggle {border-color:rgba(177,123,255,.28)!important}
+.cfg-vless {color:#d8c3ff!important;border-color:rgba(177,123,255,.2)!important}
+.cfg-tear {border-color:rgba(177,123,255,.24)!important}
+.cfg-tear:before,.cfg-tear:after {border-color:rgba(177,123,255,.24)!important}
+.sub-owner-credit {border-color:rgba(139,53,255,.32)!important;background:linear-gradient(100deg,rgba(139,53,255,.13),rgba(9,7,17,.8))!important}
+.footer a {color:#bd8cff!important}
+"""
 def get_public_page_html(uuid_key):
-    return _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
+    document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
+    style = '<style id="POMP_NET_SUPER_JINX_SUBSCRIPTION">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
+    return document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
