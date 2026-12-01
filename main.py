@@ -87,7 +87,7 @@ app.add_middleware(
 
 
 async def load_state():
-    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES, NEWS
+    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES, NEWS, ADMIN_SETUP_COMPLETED
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         if DATA_FILE.exists():
@@ -113,6 +113,8 @@ async def load_state():
             if "password_hash" in data:
                 AUTH["password_hash"] = data["password_hash"]
                 AUTH_STATE_LOADED = True
+            # Existing installations without this key are treated as already initialized.
+            ADMIN_SETUP_COMPLETED = bool(data.get("admin_setup_completed", True))
             if data.get("username"):
                 AUTH["username"] = str(data["username"]).strip()
             logger.info(f"Loaded state: {len(LINKS)} links, {len(SUBS)} subs")
@@ -131,6 +133,7 @@ async def save_state():
                 "news": dict(NEWS),
                 "password_hash": AUTH["password_hash"],
                 "username": AUTH["username"],
+                "admin_setup_completed": ADMIN_SETUP_COMPLETED,
                 "telegram": {**dict(BOT_SETTINGS), "token": ""},
                 "saved_at": datetime.now().isoformat(),
             }
@@ -222,6 +225,8 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12:
     raise RuntimeError("ADMIN_PASSWORD must contain at least 12 characters.")
+ADMIN_SETUP_COMPLETED = bool(ADMIN_PASSWORD)
+AUTH_SETUP_LOCK = asyncio.Lock()
 
 # Each fresh deployment gets its own cryptographically random password unless
 # the operator explicitly supplies ADMIN_PASSWORD through the hosting secret store.
@@ -1440,8 +1445,61 @@ async def get_captcha():
     return {"captcha_id": cid, "captcha_code": code}
 
 
+@app.get("/api/auth/status")
+async def admin_auth_status():
+    return JSONResponse(
+        {"setup_required": not ADMIN_SETUP_COMPLETED},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/auth/initialize")
+async def initialize_admin_credentials(request: Request):
+    global ADMIN_SETUP_COMPLETED
+    body = await request.json()
+    ip = client_ip(request)
+    if await login_rate_limited(ip):
+        raise HTTPException(status_code=429, detail="تلاش‌های زیاد؛ چند دقیقه دیگر دوباره امتحان کنید")
+
+    async with AUTH_SETUP_LOCK:
+        if ADMIN_SETUP_COMPLETED:
+            raise HTTPException(status_code=409, detail="راه‌اندازی اولیه قبلاً انجام شده است")
+        bootstrap_password = str(body.get("bootstrap_password", ""))
+        username = str(body.get("username", "")).strip()
+        new_password = str(body.get("new_password", ""))
+        if not verify_password(bootstrap_password, AUTH["password_hash"]):
+            await record_login_failure(ip)
+            raise HTTPException(status_code=401, detail="رمز اولیه نصب نادرست است")
+        if len(username) < 3 or len(username) > 64:
+            raise HTTPException(status_code=400, detail="نام کاربری باید بین ۳ تا ۶۴ نویسه باشد")
+        if len(new_password) < 12:
+            raise HTTPException(status_code=400, detail="رمز جدید باید حداقل ۱۲ نویسه باشد")
+
+        AUTH["username"] = username
+        AUTH["password_hash"] = hash_password(new_password)
+        ADMIN_SETUP_COMPLETED = True
+        await save_state()
+        try:
+            persisted = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            if persisted.get("admin_setup_completed") is not True or persisted.get("username") != username:
+                raise RuntimeError("credential state was not persisted")
+        except Exception as exc:
+            ADMIN_SETUP_COMPLETED = False
+            raise HTTPException(status_code=500, detail="ذخیره امن اطلاعات ورود ناموفق بود؛ فضای ذخیره‌سازی پایدار را بررسی کنید") from exc
+
+        try:
+            INITIAL_CREDENTIALS_FILE.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Could not remove the one-time bootstrap credential file after setup.")
+        LOGIN_FAILURES.pop(ip, None)
+        log_activity("auth", "رمز دائمی مدیر در راه‌اندازی اولیه ثبت شد", "ok")
+        return {"ok": True, "username": username}
+
+
 @app.post("/api/login")
 async def api_login(request: Request):
+    if not ADMIN_SETUP_COMPLETED:
+        raise HTTPException(status_code=403, detail="ابتدا راه‌اندازی اولیه و ساخت رمز دائمی را انجام دهید")
     body = await request.json()
     ip = client_ip(request)
 
