@@ -36,7 +36,9 @@ PUBLIC_PORT = int(os.environ.get("XRAY_PUBLIC_PORT", "443"))
 AUTO_APPLY = os.environ.get("XRAY_AUTO_APPLY", "0").lower() in {"1", "true", "yes"}
 NGINX_ROUTING_READY = os.environ.get("XRAY_NGINX_ROUTING_READY", "0").lower() in {"1", "true", "yes"}
 RECONCILE_INTERVAL = max(10, int(os.environ.get("XRAY_RECONCILE_INTERVAL", "30")))
-TIMEOUT = 15\nMANAGED_MARKER = ".pompnet-managed-by-pompnet"\nDEFAULT_MANAGED_CONFIG = Path("/etc/pompnet-xray/config.json")
+TIMEOUT = 15
+MANAGED_MARKER = ".pompnet-managed-by-pompnet"
+DEFAULT_MANAGED_CONFIG = Path("/var/lib/pompnet-xray/config.json")
 
 
 def _active(link: dict) -> bool:
