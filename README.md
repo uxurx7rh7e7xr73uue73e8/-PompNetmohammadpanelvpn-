@@ -139,7 +139,7 @@ uvicorn main:app --host 0.0.0.0 --port 8080
 ### 🔌 APIهای داشبورد
 - `GET /api/system` — وضعیت برنامه، uptime، شمارنده‌های runtime و اطلاعات منابع سیستم.
 - `GET /api/support-info` — اطلاعات حمایت پروژه، فقط برای نشست احراز هویت‌شده.
-- `GET /api/admin/news` — مشاهده آرشیو فقط‌خواندنی برای مدیر؛ عملیات POST/PATCH/DELETE با پاسخ 403 مسدود هستند.
+- `GET/POST /api/admin/news` و `PATCH/DELETE /api/admin/news/{news_id}` — مدیریت خبر توسط مدیر؛ پیش‌نویس و انتشار، ویرایش و حذف با ذخیره‌سازی پایدار.
 - `GET /api/news` — خبرهای منتشرشده.
 - `POST /api/representatives/{rep_id}/credentials` — ساخت دسترسی نماینده فعال؛ رمز موقت فقط یک‌بار برگردانده می‌شود.
 - `POST /api/representative/login`، `GET /api/representative/me`، `GET /api/representative/news`، `POST /api/representative/logout` — احراز هویت و APIهای پورتال نمایندگان.
