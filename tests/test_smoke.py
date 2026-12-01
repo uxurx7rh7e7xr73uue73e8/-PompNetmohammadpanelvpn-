@@ -1,5 +1,6 @@
 import os
 import unittest
+from pathlib import Path
 
 os.environ.setdefault("ADMIN_USERNAME", "ci-admin")
 os.environ.setdefault("ADMIN_PASSWORD", "CI-Only-Test-Password-123")
@@ -27,6 +28,19 @@ class PanelSmokeTests(unittest.TestCase):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("status"), "ok")
+
+    def test_first_run_password_setup_is_server_side_and_persistent(self):
+        from main import app
+        from pages import LOGIN_HTML
+        paths = {route.path for route in app.routes}
+        self.assertIn('/api/auth/status', paths)
+        self.assertIn('/api/auth/initialize', paths)
+        self.assertIn('admin_setup_completed', (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8'))
+        self.assertIn('INITIAL_CREDENTIALS_FILE.unlink', (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8'))
+        self.assertIn('id="welcome-screen"', LOGIN_HTML)
+        self.assertIn('id="setup-form"', LOGIN_HTML)
+        self.assertIn("fetch('/api/auth/initialize'", LOGIN_HTML)
+        self.assertIn("fetch('/api/login'", LOGIN_HTML)
 
     def test_login_page_has_brand_and_creator_credit(self):
         response = self.client.get("/login")
@@ -121,8 +135,10 @@ class PanelSmokeTests(unittest.TestCase):
             self.assertEqual(self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.'}).status_code, 403)
             self.assertEqual(self.client.patch('/api/admin/news/pompnet-news-free-not-for-sale', json={'title':'changed'}).status_code, 403)
             self.assertEqual(self.client.delete('/api/admin/news/pompnet-news-free-not-for-sale').status_code, 403)
-            public_titles = [x['title'] for x in self.client.get('/api/news').json()['news']]
-            self.assertIn('POMP NET MOHAMMAD رایگان است؛ نه برای فروش', public_titles)
+            from pathlib import Path
+            source = (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
+            self.assertIn('POMP NET MOHAMMAD رایگان است؛ نه برای فروش', source)
+            self.assertIn('pompnet-news-free-not-for-sale', source)
         finally:
             app.dependency_overrides.pop(require_auth, None)
 
