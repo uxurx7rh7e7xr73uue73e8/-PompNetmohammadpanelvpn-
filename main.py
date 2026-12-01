@@ -1478,6 +1478,8 @@ async def initialize_admin_credentials(request: Request):
         if len(new_password) < 12:
             raise HTTPException(status_code=400, detail="رمز جدید باید حداقل ۱۲ نویسه باشد")
 
+        previous_username = AUTH["username"]
+        previous_password_hash = AUTH["password_hash"]
         AUTH["username"] = username
         AUTH["password_hash"] = hash_password(new_password)
         ADMIN_SETUP_COMPLETED = True
@@ -1487,6 +1489,8 @@ async def initialize_admin_credentials(request: Request):
             if persisted.get("admin_setup_completed") is not True or persisted.get("username") != username:
                 raise RuntimeError("credential state was not persisted")
         except Exception as exc:
+            AUTH["username"] = previous_username
+            AUTH["password_hash"] = previous_password_hash
             ADMIN_SETUP_COMPLETED = False
             raise HTTPException(status_code=500, detail="ذخیره امن اطلاعات ورود ناموفق بود؛ فضای ذخیره‌سازی پایدار را بررسی کنید") from exc
 
