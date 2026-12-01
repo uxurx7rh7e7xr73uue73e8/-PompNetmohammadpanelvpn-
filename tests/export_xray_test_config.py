@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from xray_core import build_xray_config
 
 uid1 = "12345678-1234-5678-1234-567812345678"
