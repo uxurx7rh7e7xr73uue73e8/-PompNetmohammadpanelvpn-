@@ -326,7 +326,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertNotIn("x.com/technamooz", dashboard)
         self.assertNotIn("technamooz.ir", dashboard)
         self.assertIn("chat.whatsapp.com/fj15hgxzpjc4mvmd e3fkbn".replace(" ", ""), dashboard)
-        self.assertIn("https://t.me/pompnet", dashboard)
+        self.assertIn("https://t.me/novatunneli", dashboard)
         self.assertIn("https://github.com/uxurx7rh7e7xr73uue73e8", dashboard)
 
     def test_demo_route_is_disabled_by_default(self):
@@ -520,6 +520,157 @@ class PanelSmokeTests(unittest.TestCase):
         other_uuid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
         with self.assertRaisesRegex(ValueError, "UUID mismatch"):
             asyncio.run(parse_vless_header(header, other_uuid))
+
+
+    def test_captcha_answer_is_not_exposed_in_api_or_login_dom(self):
+        api = self.client.get("/api/captcha")
+        self.assertEqual(api.status_code, 200)
+        payload = api.json()
+        self.assertIn("captcha_id", payload)
+        self.assertTrue(payload.get("captcha_image", "").startswith("data:image/svg+xml;base64,"))
+        self.assertNotIn("captcha_code", payload)
+        login = self.client.get("/login")
+        self.assertEqual(login.status_code, 200)
+        self.assertIn('id="captcha-image"', login.text)
+        self.assertNotIn("__CAPTCHA_CODE__", login.text)
+
+    def test_runtime_capabilities_are_explicit_and_do_not_claim_vpn_connectivity(self):
+        from main import app, require_auth
+        app.dependency_overrides[require_auth] = lambda: "ci-admin"
+        try:
+            response = self.client.get("/api/runtime/capabilities")
+            self.assertEqual(response.status_code, 200)
+            data = response.json()
+            self.assertTrue(data["handlers"]["vless-ws"])
+            self.assertTrue(data["handlers"]["trojan-ws"])
+            self.assertTrue(data["handlers"]["xhttp"])
+            self.assertFalse(data["xray_core"])
+            self.assertFalse(data["extended_protocols"])
+            self.assertFalse(data["udp_443"])
+            self.assertFalse(data["external_connectivity_verified"])
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+
+    def test_representative_permissions_are_enforced_and_config_scope_isolated(self):
+        from unittest.mock import AsyncMock, patch
+        from main import app, require_rep_auth, LINKS
+        original_links = dict(LINKS)
+        try:
+            LINKS.clear()
+            LINKS["admin-owned-test-link"] = {
+                "label": "Admin-owned", "active": True, "used_bytes": 0, "limit_bytes": 0,
+                "expires_at": None, "protocol": "vless-ws", "port": 443,
+            }
+            rep = {"id": "rep-owner-a", "name": "Partner A", "status": "active",
+                   "permissions": ["profile", "configs", "subscriptions", "reports"]}
+            app.dependency_overrides[require_rep_auth] = lambda: rep
+            with patch("main.save_state", new=AsyncMock()):
+                created = self.client.post("/api/representative/links", json={
+                    "label": "Partner A private config", "protocol": "vless-ws",
+                    "limit_value": 5, "limit_unit": "GB", "expires_days": 30,
+                })
+                self.assertEqual(created.status_code, 200, created.text)
+                own_id = created.json()["uuid"]
+                self.assertEqual(LINKS[own_id]["owner_rep_id"], "rep-owner-a")
+                listed = self.client.get("/api/representative/links")
+                self.assertEqual(listed.status_code, 200)
+                listed_ids = {x["uuid"] for x in listed.json()["links"]}
+                self.assertEqual(listed_ids, {own_id})
+
+                group = self.client.post("/api/representative/subs", json={"name": "Partner A group"})
+                self.assertEqual(group.status_code, 200, group.text)
+                sub_id = group.json()["sub_id"]
+                linked = self.client.post("/api/representative/subs/" + sub_id + "/links",
+                                           json={"link_id": own_id, "action": "add"})
+                self.assertEqual(linked.status_code, 200, linked.text)
+                self.assertEqual(LINKS[own_id]["sub_id"], sub_id)
+                self.assertEqual(self.client.get("/api/representative/subs").json()["count"], 1)
+
+                # A second representative cannot see or mutate the first representative's resources.
+                app.dependency_overrides[require_rep_auth] = lambda: {
+                    "id": "rep-owner-b", "name": "Partner B", "status": "active",
+                    "permissions": ["profile", "configs", "subscriptions"],
+                }
+                self.assertEqual(self.client.get("/api/representative/links").json()["count"], 0)
+                self.assertEqual(self.client.patch("/api/representative/links/" + own_id,
+                                                   json={"active": False}).status_code, 404)
+                self.assertEqual(self.client.delete("/api/representative/subs/" + sub_id).status_code, 404)
+
+                # A representative without the relevant permission is rejected by the API, not just hidden in UI.
+                app.dependency_overrides[require_rep_auth] = lambda: {
+                    "id": "rep-no-config", "name": "Read only", "status": "active",
+                    "permissions": ["profile", "news"],
+                }
+                self.assertEqual(self.client.get("/api/representative/links").status_code, 403)
+                self.assertEqual(self.client.post("/api/representative/subs", json={"name": "No access"}).status_code, 403)
+        finally:
+            app.dependency_overrides.pop(require_rep_auth, None)
+            LINKS.clear()
+            LINKS.update(original_links)
+
+    def test_backup_covers_representatives_news_and_card_without_exporting_bot_token(self):
+        from unittest.mock import AsyncMock, patch
+        from main import app, require_auth, LINKS, SUBS, REPRESENTATIVES, NEWS, BOT_SETTINGS
+        snapshots = {
+            "links": dict(LINKS), "subs": dict(SUBS),
+            "representatives": dict(REPRESENTATIVES), "news": dict(NEWS),
+            "telegram": dict(BOT_SETTINGS),
+        }
+        try:
+            LINKS.clear(); LINKS["backup-link"] = {"label": "backup", "active": True}
+            SUBS.clear(); SUBS["backup-sub"] = {"name": "backup group", "link_ids": []}
+            REPRESENTATIVES.clear(); REPRESENTATIVES["backup-rep"] = {
+                "id": "backup-rep", "name": "Partner", "password_hash": "pbkdf2-hash",
+                "permissions": ["profile", "configs"],
+            }
+            NEWS.clear(); NEWS["backup-news"] = {"id": "backup-news", "title": "News", "published": True}
+            BOT_SETTINGS["token"] = "never-export-this-token"
+            app.dependency_overrides[require_auth] = lambda: "ci-admin"
+            with patch("main.save_state", new=AsyncMock()), patch("main._get_support_card_number", return_value="1234567812345678"):
+                backup = self.client.get("/api/backup")
+                self.assertEqual(backup.status_code, 200)
+                payload = backup.json()
+                for key in ("links", "subs", "representatives", "news", "support_card_number"):
+                    self.assertIn(key, payload)
+                self.assertNotIn("token", payload["telegram"])
+                self.assertNotIn("never-export-this-token", backup.text)
+
+                # A legacy backup must not erase representative or news data it does not contain.
+                legacy = self.client.post("/api/restore", json={
+                    "links": {"legacy-link": {"label": "legacy"}},
+                    "subs": {},
+                })
+                self.assertEqual(legacy.status_code, 200, legacy.text)
+                self.assertIn("backup-rep", REPRESENTATIVES)
+                self.assertIn("backup-news", NEWS)
+
+                # A full backup restores all included collections.
+                full = self.client.post("/api/restore", json=payload)
+                self.assertEqual(full.status_code, 200, full.text)
+                self.assertIn("backup-rep", REPRESENTATIVES)
+                self.assertIn("backup-news", NEWS)
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+            LINKS.clear(); LINKS.update(snapshots["links"])
+            SUBS.clear(); SUBS.update(snapshots["subs"])
+            REPRESENTATIVES.clear(); REPRESENTATIVES.update(snapshots["representatives"])
+            NEWS.clear(); NEWS.update(snapshots["news"])
+            BOT_SETTINGS.clear(); BOT_SETTINGS.update(snapshots["telegram"])
+
+    def test_representative_portal_has_real_scoped_sections(self):
+        from main import app, REP_SESSIONS, REP_SESSION_COOKIE
+        from fastapi.testclient import TestClient
+        token = "ci-rep-portal-session"
+        REP_SESSIONS[token] = ("rep-portal-test", __import__("time").time() + 600)
+        try:
+            response = self.client.get("/representative", cookies={REP_SESSION_COOKIE: token})
+            self.assertEqual(response.status_code, 200)
+            self.assertIn('id="rep-config-form"', response.text)
+            self.assertIn('id="rep-sub-form"', response.text)
+            self.assertIn('/api/representative/links', response.text)
+            self.assertIn('/api/representative/reports', response.text)
+        finally:
+            REP_SESSIONS.pop(token, None)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
