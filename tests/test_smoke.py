@@ -15,13 +15,38 @@ class PanelSmokeTests(unittest.TestCase):
     def setUpClass(cls):
         cls.client = TestClient(app)
 
-    def test_admin_bootstrap_uses_configured_or_generated_private_password(self):
-        from main import AUTH, INITIAL_ADMIN_PASSWORD, ADMIN_USERNAME, verify_password
+    def test_admin_bootstrap_uses_configured_password_and_reports_setup_state(self):
+        from main import AUTH, ADMIN_USERNAME, ADMIN_PASSWORD, verify_password
 
         self.assertEqual(ADMIN_USERNAME, os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990"))
-        self.assertTrue(INITIAL_ADMIN_PASSWORD)
-        self.assertTrue(verify_password(INITIAL_ADMIN_PASSWORD, AUTH["password_hash"]))
-        self.assertGreaterEqual(len(INITIAL_ADMIN_PASSWORD), 12)
+        self.assertTrue(ADMIN_PASSWORD)
+        self.assertTrue(verify_password(ADMIN_PASSWORD, AUTH["password_hash"]))
+        self.assertGreaterEqual(len(ADMIN_PASSWORD), 12)
+        self.assertFalse(self.client.get("/api/auth-status").json()["setup_required"])
+
+    def test_first_run_setup_saves_a_permanent_password_hash(self):
+        from main import AUTH, LOGIN_CAPTCHAS, hash_password, verify_password
+        from unittest.mock import AsyncMock, patch
+        original = dict(AUTH)
+        captcha_id = "ci-first-run-setup"
+        LOGIN_CAPTCHAS[captcha_id] = ("A2BCD", __import__("time").time() + 60)
+        try:
+            AUTH["password_hash"] = ""
+            with patch("main.save_state", new=AsyncMock()):
+                response = self.client.post("/api/setup-admin", json={
+                    "username": "ci-first-owner",
+                    "password": "CI-First-Run-Password-123",
+                    "confirm_password": "CI-First-Run-Password-123",
+                    "captcha_id": captcha_id,
+                    "captcha_code": "A2BCD",
+                })
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertTrue(verify_password("CI-First-Run-Password-123", AUTH["password_hash"]))
+            self.assertEqual(AUTH["username"], "ci-first-owner")
+            self.assertFalse(self.client.get("/api/auth-status").json()["setup_required"])
+        finally:
+            AUTH.clear()
+            AUTH.update(original)
 
     def test_health_endpoint(self):
         response = self.client.get("/health")
@@ -37,6 +62,14 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('id="username" value=""', response.text)
         self.assertNotIn('value="ADMIN_tanel9990"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
+
+    def test_login_first_run_welcome_gate_and_setup_form_are_present(self):
+        from pages import LOGIN_HTML
+        self.assertIn('id="welcome-gate"', LOGIN_HTML)
+        self.assertIn('id="enter-panel-btn"', LOGIN_HTML)
+        self.assertIn('id="setup-form"', LOGIN_HTML)
+        self.assertIn('/api/setup-admin', LOGIN_HTML)
+        self.assertIn('id="login-form" hidden', LOGIN_HTML)
 
     def test_login_branding_and_manual_username_entry(self):
         from pages import LOGIN_HTML
