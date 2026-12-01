@@ -3515,15 +3515,55 @@ h1, h2, h3, .brand, .logo, .accent {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+/* SUPER JINX — reliable phone/tablet layout.
+   Also handles Android browsers requesting a desktop-sized viewport. */
+@media (max-width: 1100px), (pointer: coarse) {
+  html, body { width:100% !important; max-width:100% !important; min-width:0 !important; overflow-x:hidden !important; }
+  body { display:block !important; }
+  .sidebar {
+    position:fixed !important; top:0 !important; right:0 !important; left:auto !important;
+    bottom:0 !important; width:min(300px, 86vw) !important; max-width:86vw !important;
+    margin:0 !important; transform:translateX(105%) !important; z-index:200 !important;
+  }
+  .sidebar.open { transform:translateX(0) !important; }
+  .main {
+    display:block !important; width:100% !important; max-width:100% !important;
+    min-width:0 !important; margin:0 !important; padding:76px 14px 48px !important;
+    box-sizing:border-box !important; overflow-x:clip !important;
+  }
+  .mob-top { display:flex !important; position:fixed !important; top:0 !important; left:0 !important; right:0 !important; width:100% !important; z-index:180 !important; }
+  .overlay { position:fixed !important; inset:0 !important; z-index:190 !important; }
+  .pg, .pg.on, .main > *, .topbar, .topbar > *, .tb-right { min-width:0 !important; max-width:100% !important; }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .g2, .g3, .traf-hero { grid-template-columns:minmax(0,1fr) !important; }
+  .card, .metric, .create-panel, .srv-panel, .pw-panel { min-width:0 !important; max-width:100% !important; }
+  img, canvas, svg { max-width:100%; }
+}
+@media (max-width: 600px), (pointer: coarse) and (max-width: 900px) {
+  .main { padding:70px 12px 42px !important; }
+  .metrics { grid-template-columns:minmax(0,1fr) !important; }
+  .sub-grid, .cfg-grid, .conn-grid, .srv-tiles { grid-template-columns:minmax(0,1fr) !important; }
+  .topbar { align-items:stretch !important; }
+  .tb-right { width:100% !important; }
+  .cp-row, .proto-cards { grid-template-columns:minmax(0,1fr) !important; }
+  .cp-body, .pw-body { padding-left:14px !important; padding-right:14px !important; }
+}
 """
 def _super_jinx_inject_visual_layer(document):
     if not isinstance(document, str) or "SUPER_JINX_GLASS_LAYER" in document:
         return document
-    style = '<style id="SUPER_JINX_GLASS_LAYER">' + _SUPER_JINX_GLASS_CSS + '</style><div class="sj-orbit" aria-hidden="true"></div>'
+    style = '<style id="SUPER_JINX_GLASS_LAYER">' + _SUPER_JINX_GLASS_CSS + '</style>'
+    orbit = '<div class="sj-orbit" aria-hidden="true"></div>'
     if "</head>" in document:
-        return document.replace("</head>", style + "</head>", 1)
+        document = document.replace("</head>", style + "</head>", 1)
+        body_open = re.search(r"<body\\b[^>]*>", document, flags=re.IGNORECASE)
+        if body_open:
+            document = document[:body_open.end()] + orbit + document[body_open.end():]
+        return document
     if "<body" in document:
-        return document.replace(">", ">" + style, 1)
+        body_open = re.search(r"<body\\b[^>]*>", document, flags=re.IGNORECASE)
+        if body_open:
+            return document[:body_open.end()] + style + orbit + document[body_open.end():]
     return style + document
 
 LOGIN_HTML = _super_jinx_inject_visual_layer(LOGIN_HTML)
