@@ -21,7 +21,6 @@ jobs:
       ADMIN_USERNAME: ci-admin
       ADMIN_PASSWORD: CI-Only-Test-Password-123
       SECRET_KEY: ci-only-secret-key-never-use-in-production
-      DATA_DIR: ${{ runner.temp }}/pompnet-ci-data
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
