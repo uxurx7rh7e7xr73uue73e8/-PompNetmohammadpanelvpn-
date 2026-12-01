@@ -1005,7 +1005,7 @@ async def save_support_card(request: Request, _=Depends(require_auth)):
     temporary.write_text(card_number, encoding="utf-8")
     os.chmod(temporary, 0o600)
     temporary.replace(SUPPORT_CARD_FILE)
-    return {"ok": True, "configured": True, "cardholder": "آقای محمدی"}
+    return {"ok": True, "configured": True, "cardholder": os.environ.get("POMP_SUPPORT_CARD_HOLDER", "آقای محمدی").strip() or "آقای محمدی"}
 
 
 @app.get("/api/news")
