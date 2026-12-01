@@ -1255,7 +1255,10 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
 
 @app.get("/portal/{uuid}", response_class=HTMLResponse)
 async def subscription_portal(uuid: str, request: Request):
-    # Reuse the same live SUPER JINX page for a single config and a group.
+    async with LINKS_LOCK:
+        if uuid not in LINKS:
+            raise HTTPException(status_code=404, detail="اشتراک یافت نشد")
+    # Reuse the same live SUPER JINX page for an individual config.
     from pages import get_public_page_html
     return HTMLResponse(content=get_public_page_html(uuid))
 
