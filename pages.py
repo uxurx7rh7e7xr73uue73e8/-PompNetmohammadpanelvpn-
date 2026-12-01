@@ -2015,14 +2015,14 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
         <div class="srv-hero-icon"><i class="ti ti-server-2"></i></div>
         <div class="srv-hero-text">
           <div class="srv-hero-domain" id="set-host">—</div>
-          <div class="srv-hero-sub"><span class="dot dg pulse"></span> آنلاین · Railway</div>
+          <div class="srv-hero-sub"><span class="dot" id="runtime-health-dot"></span> <span id="runtime-health-label">در حال بررسی سلامت سرویس وب...</span></div>
         </div>
       </div>
       <div class="srv-tiles">
         <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-route"></i></div><div class="srv-tile-text"><div class="srv-tile-label">پورت پیش‌فرض</div><div class="srv-tile-val">443 (TLS) · قابل تغییر در هر کانفیگ</div></div></div>
         <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-versions"></i></div><div class="srv-tile-text"><div class="srv-tile-label">نسخه</div><div class="srv-tile-val">v1.0.0.0 stable</div></div></div>
         <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-brand-fastapi"></i></div><div class="srv-tile-text"><div class="srv-tile-label">فریم‌ورک</div><div class="srv-tile-val">FastAPI + Uvicorn</div></div></div>
-        <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-cloud"></i></div><div class="srv-tile-text"><div class="srv-tile-label">پلتفرم</div><div class="srv-tile-val">Railway</div></div></div>
+        <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-cloud"></i></div><div class="srv-tile-text"><div class="srv-tile-label">فناوری سرویس</div><div class="srv-tile-val">FastAPI · Uvicorn · Docker</div></div></div>
         <div class="srv-tile" style="grid-column:1/-1"><div class="srv-tile-icon"><i class="ti ti-device-floppy"></i></div><div class="srv-tile-text"><div class="srv-tile-label">ذخیره‌سازی و ابزارها</div><div class="srv-tile-val">POMP NET MOHAMMAD State · /data</div><div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap"><button class="btn btn-o btn-sm" onclick="downloadBackup()"><i class="ti ti-download"></i> دانلود Backup</button><button class="btn btn-o btn-sm" onclick="exportActiveLinks()"><i class="ti ti-file-export"></i> Export لینک‌ها</button></div></div></div>
       </div>
     </div>
@@ -2357,7 +2357,7 @@ async function fetchStats(){
     document.getElementById('m-subs').textContent=d.subs_count??'—';
     document.getElementById('errs-badge').textContent=d.total_errors+' خطا';
     document.getElementById('uptime-inline').textContent=d.uptime;
-    document.getElementById('uptime-badge').textContent='Railway · '+d.uptime;
+    document.getElementById('uptime-badge').textContent='سرویس وب · '+d.uptime;
     document.getElementById('last-upd').textContent='آخرین بروزرسانی: '+new Date().toLocaleTimeString('fa-IR');
     document.getElementById('conns-live').innerHTML='<span class="dot dg pulse"></span> '+d.active_connections+' اتصال';
     document.getElementById('t-traffic').innerHTML=d.total_traffic_mb.toFixed(1)+'<span class="m-unit">MB</span>';
@@ -2902,8 +2902,25 @@ function wsLog(c,m){const l=document.getElementById('ws-log'),p=document.createE
 function wsConn(){const u=document.getElementById('ws-uuid').value.trim();if(!u){toast('UUID را وارد کنید','err');return}const url=(location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws/'+u;wsLog('info','اتصال: '+url);ws=new WebSocket(url);ws.onopen=()=>wsLog('ok','✓ متصل - UUID معتبر');ws.onerror=()=>wsLog('err','✗ خطا - UUID نامعتبر یا غیرفعال');ws.onmessage=m=>wsLog('info','دریافت '+(m.data.size||m.data.length)+' byte');ws.onclose=e=>wsLog('err','قطع ('+e.code+')'+(e.code===1008?' - دسترسی رد شد':''))}
 function wsSend(){const m=document.getElementById('ws-msg').value;if(!m||!ws||ws.readyState!==1)return;ws.send(m);wsLog('sent','ارسال: '+m);document.getElementById('ws-msg').value=''}
 function wsDisc(){if(ws)ws.close()}
+async function refreshRuntimeHealth(){
+  const label=document.getElementById('runtime-health-label');
+  const dot=document.getElementById('runtime-health-dot');
+  if(!label||!dot)return;
+  try{
+    const r=await fetch('/health',{cache:'no-store'});
+    const d=await r.json();
+    if(!r.ok||d.status!=='ok')throw new Error('health check failed');
+    label.textContent='سرویس وب فعال · پاسخ /health تأیید شد';
+    dot.className='dot dg pulse';
+    dot.style.backgroundColor='';
+  }catch(e){
+    label.textContent='سرویس وب در دسترس نیست';
+    dot.className='dot';
+    dot.style.backgroundColor='#ef4444';
+  }
+}
 document.addEventListener('DOMContentLoaded',async()=>{
-  await checkAuth();loadTelegramSettings();
+  await checkAuth();loadTelegramSettings();refreshRuntimeHealth();setInterval(refreshRuntimeHealth,15000);
   initCharts();
   document.getElementById('set-host').textContent=location.host;
   document.getElementById('sub-all-url')&&(document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all');
