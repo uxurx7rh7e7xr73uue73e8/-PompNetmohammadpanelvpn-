@@ -22,6 +22,8 @@ info() { echo; echo "==> $*"; }
 [[ "${VERSION_ID:-}" == "22.04" || "${VERSION_ID:-}" == "24.04" ]] || fail "Use Ubuntu 22.04 or 24.04."
 
 [[ ! -e "$APP_DIR" ]] || fail "$APP_DIR already exists. Installer will not overwrite an existing installation."
+[[ ! -e /etc/nginx/conf.d/pompnet-xray-map.conf ]] || fail "An existing POMP NET Nginx map path is present; refusing to replace it."
+[[ ! -e /etc/nginx/sites-available/pompnet ]] || fail "An existing POMP NET Nginx site is present; refusing to replace it."
 if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' 2>/dev/null | grep -Eiq 'pasarguard|marzban'; then
   fail "A PasarGuard/Marzban container is running. This standalone installer refuses to alter or compete with it."
 fi
@@ -185,7 +187,6 @@ certbot certonly --non-interactive --agree-tos --email "$EMAIL" --webroot -w /va
 cat > "/etc/nginx/sites-available/pompnet" <<EOF
 server {
     listen 80;
-    listen [::]:80;
     server_name $DOMAIN;
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
     location / { return 301 https://\$host\$request_uri; }
