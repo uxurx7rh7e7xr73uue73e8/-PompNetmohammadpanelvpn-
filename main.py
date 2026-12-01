@@ -194,6 +194,7 @@ NEWS_LOCK = asyncio.Lock()
 REP_SESSIONS: dict[str, tuple[str, float]] = {}
 REP_SESSIONS_LOCK = asyncio.Lock()
 REP_SESSION_COOKIE = "pompnet_rep_session"
+REP_PERMISSION_KEYS = ("profile", "configs", "subscriptions", "reports", "news", "support")
 
 PROTOCOLS = ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
 DEFAULT_PROTOCOL = "vless-ws"
@@ -341,6 +342,11 @@ async def require_rep_auth(request: Request):
     if not rep or rep.get("status") != "active" or not rep.get("password_hash"):
         raise HTTPException(status_code=403, detail="دسترسی نمایندگی فعال نیست")
     return dict(rep)
+
+
+def rep_has_permission(rep: dict, permission: str) -> bool:
+    permissions = rep.get("permissions", ["profile", "news"])
+    return permission == "profile" or permission in permissions
 
 
 async def create_rep_session(rep_id: str) -> str:
@@ -723,7 +729,7 @@ async def remove_link(uid: str) -> str | None:
     return label
 
 
-async def create_sub_group(name: str, desc: str = "", password: str = "") -> tuple[str, dict]:
+async def create_sub_group(name: str, desc: str = "", password: str = "", owner_rep_id: str | None = None) -> tuple[str, dict]:
     sub_id = generate_uuid()
     uuid_key = secrets.token_urlsafe(16)
     sub = {
@@ -732,6 +738,7 @@ async def create_sub_group(name: str, desc: str = "", password: str = "") -> tup
         "password_hash": hash_password(password) if password else None,
         "uuid_key": uuid_key,
         "link_ids": [],
+        "owner_rep_id": owner_rep_id,
         "created_at": datetime.now().isoformat(),
     }
     async with SUBS_LOCK:
@@ -1215,9 +1222,244 @@ async def representative_news(rep=Depends(require_rep_auth)):
     return await public_news()
 
 @app.get("/api/representative/sections")
+
 async def representative_sections(rep=Depends(require_rep_auth)):
-    permissions = rep.get("permissions", ["profile", "news"])
-    return {"sections": [x for x in ("profile", "news", "support") if x in permissions]}
+    permissions = set(rep.get("permissions", ["profile", "news"])) | {"profile"}
+    return {"sections": [x for x in REP_PERMISSION_KEYS if x in permissions]}
+
+
+def _require_rep_permission(rep: dict, permission: str):
+    if not rep_has_permission(rep, permission):
+        raise HTTPException(status_code=403, detail=f"دسترسی بخش {permission} برای این نماینده فعال نیست")
+
+
+@app.get("/api/representative/links")
+async def representative_list_links(request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "configs")
+    host = get_host(request)
+    result = []
+    async with LINKS_LOCK:
+        for uid, link in LINKS.items():
+            if link.get("owner_rep_id") != rep.get("id"):
+                continue
+            item = dict(link)
+            item["uuid"] = uid
+            item["expired"] = is_link_expired(link)
+            item["vless_link"] = vless_link_for_link(link, uid, host) if is_link_allowed(link) else ""
+            item["sub_url"] = f"https://{host}/sub/{uid}"
+            result.append(item)
+    return {"links": result, "count": len(result)}
+
+
+@app.post("/api/representative/links")
+async def representative_create_link(request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "configs")
+    body = await request.json()
+    sub_id = str(body.get("sub_id") or "").strip() or None
+    if sub_id:
+        async with SUBS_LOCK:
+            sub = SUBS.get(sub_id)
+            if not sub or sub.get("owner_rep_id") != rep.get("id"):
+                raise HTTPException(status_code=403, detail="گروه اشتراک متعلق به این نماینده نیست")
+    uid, link_data = await make_link(
+        label=str(body.get("label", "")).strip() or generate_config_label(),
+        limit_value=float(body.get("limit_value", 0) or 0),
+        limit_unit=str(body.get("limit_unit", "GB")),
+        expires_days=float(body.get("expires_days", 0) or 0),
+        note=str(body.get("note", "")).strip(),
+        sub_id=sub_id,
+        protocol=str(body.get("protocol", DEFAULT_PROTOCOL)),
+        fingerprint=body.get("fingerprint"),
+        alpn=body.get("alpn"),
+        port=int(body.get("port", DEFAULT_PORT) or DEFAULT_PORT),
+        ip_limit=int(body.get("ip_limit", 0) or 0),
+        speed_limit_value=float(body.get("speed_limit_value", 0) or 0),
+        speed_limit_unit=str(body.get("speed_limit_unit", "Mbps")),
+        clean_ip=str(body.get("clean_ip", "")).strip(),
+        owner_rep_id=rep.get("id"),
+    )
+    host = get_host(request)
+    return {"ok": True, "uuid": uid, "link": link_data, "vless_link": vless_link_for_link(link_data, uid, host), "sub_url": f"https://{host}/sub/{uid}"}
+
+
+@app.patch("/api/representative/links/{uid}")
+async def representative_update_link(uid: str, request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "configs")
+    async with LINKS_LOCK:
+        link = LINKS.get(uid)
+        if not link or link.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="کانفیگ متعلق به این نماینده نیست")
+    return await update_link(uid, request, None)
+
+
+@app.post("/api/representative/links/{uid}/renew")
+async def representative_renew_link(uid: str, request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "configs")
+    async with LINKS_LOCK:
+        link = LINKS.get(uid)
+        if not link or link.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="کانفیگ متعلق به این نماینده نیست")
+    return await renew_link(uid, request, None)
+
+
+@app.post("/api/representative/links/{uid}/reset")
+async def representative_reset_link(uid: str, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "configs")
+    async with LINKS_LOCK:
+        link = LINKS.get(uid)
+        if not link or link.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="کانفیگ متعلق به این نماینده نیست")
+    return await reset_link_usage(uid, None)
+
+
+@app.delete("/api/representative/links/{uid}")
+async def representative_delete_link(uid: str, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "configs")
+    async with LINKS_LOCK:
+        link = LINKS.get(uid)
+        if not link or link.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="کانفیگ متعلق به این نماینده نیست")
+    return await delete_link(uid, None)
+
+
+@app.get("/api/representative/subs")
+async def representative_list_subs(request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "subscriptions")
+    host = get_host(request)
+    result = []
+    async with SUBS_LOCK:
+        for sid, sub in SUBS.items():
+            if sub.get("owner_rep_id") != rep.get("id"):
+                continue
+            item = {k: v for k, v in sub.items() if k != "password_hash"}
+            item["sub_id"] = sid
+            item["has_password"] = bool(sub.get("password_hash"))
+            item["public_url"] = f"https://{host}/p/{sub.get('uuid_key')}"
+            item["sub_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}"
+            item["link_count"] = len(sub.get("link_ids", []))
+            result.append(item)
+    return {"subs": result, "count": len(result)}
+
+
+@app.post("/api/representative/subs")
+async def representative_create_sub(request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "subscriptions")
+    body = await request.json()
+    name = str(body.get("name", "")).strip()
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="نام گروه باید حداقل دو نویسه باشد")
+    sub_id, sub = await create_sub_group(name, str(body.get("desc", "")), str(body.get("password", "")), owner_rep_id=rep.get("id"))
+    return {"ok": True, "sub_id": sub_id, "uuid_key": sub["uuid_key"]}
+
+
+@app.patch("/api/representative/subs/{sub_id}")
+async def representative_update_sub(sub_id: str, request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "subscriptions")
+    body = await request.json()
+    async with SUBS_LOCK:
+        sub = SUBS.get(sub_id)
+        if not sub or sub.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="گروه متعلق به این نماینده نیست")
+        if "name" in body:
+            name = str(body["name"]).strip()[:60]
+            if len(name) < 2:
+                raise HTTPException(status_code=400, detail="نام گروه کوتاه است")
+            sub["name"] = name
+        if "desc" in body:
+            sub["desc"] = str(body["desc"]).strip()[:200]
+        if "password" in body:
+            password = str(body["password"] or "").strip()
+            sub["password_hash"] = hash_password(password) if password else None
+        if "link_ids" in body:
+            requested = list(dict.fromkeys(str(x) for x in body["link_ids"])) if isinstance(body["link_ids"], list) else None
+            if requested is None or len(requested) > 10:
+                raise HTTPException(status_code=400, detail="فهرست کانفیگ‌ها نامعتبر است؛ حداکثر ۱۰ مورد")
+            async with LINKS_LOCK:
+                if any(lid not in LINKS or LINKS[lid].get("owner_rep_id") != rep.get("id") for lid in requested):
+                    raise HTTPException(status_code=403, detail="فقط کانفیگ‌های متعلق به خودتان را می‌توانید به گروه اضافه کنید")
+                old_ids = set(sub.get("link_ids", []))
+                new_ids = set(requested)
+                for lid in old_ids - new_ids:
+                    if lid in LINKS and LINKS[lid].get("sub_id") == sub_id:
+                        LINKS[lid]["sub_id"] = None
+                for lid in new_ids:
+                    previous_sub = LINKS[lid].get("sub_id")
+                    if previous_sub and previous_sub != sub_id and previous_sub in SUBS:
+                        SUBS[previous_sub]["link_ids"] = [x for x in SUBS[previous_sub].get("link_ids", []) if x != lid]
+                    LINKS[lid]["sub_id"] = sub_id
+                sub["link_ids"] = requested
+        sub["updated_at"] = datetime.now().isoformat()
+        result = {k: v for k, v in sub.items() if k != "password_hash"}
+    await save_state()
+    return {"ok": True, "sub": result}
+
+
+@app.post("/api/representative/subs/{sub_id}/links")
+async def representative_assign_link(sub_id: str, request: Request, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "subscriptions")
+    body = await request.json()
+    link_id = str(body.get("link_id", ""))
+    action = body.get("action", "add")
+    if action not in {"add", "remove"}:
+        raise HTTPException(status_code=400, detail="عملیات نامعتبر است")
+    async with SUBS_LOCK:
+        sub = SUBS.get(sub_id)
+        if not sub or sub.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="گروه متعلق به این نماینده نیست")
+        async with LINKS_LOCK:
+            link = LINKS.get(link_id)
+            if not link or link.get("owner_rep_id") != rep.get("id"):
+                raise HTTPException(status_code=403, detail="کانفیگ متعلق به این نماینده نیست")
+            ids = sub.setdefault("link_ids", [])
+            if action == "add":
+                if link_id not in ids and len(ids) >= 10:
+                    raise HTTPException(status_code=400, detail="هر گروه حداکثر ۱۰ کانفیگ دارد")
+                previous_sub = link.get("sub_id")
+                if previous_sub and previous_sub != sub_id and previous_sub in SUBS:
+                    SUBS[previous_sub]["link_ids"] = [x for x in SUBS[previous_sub].get("link_ids", []) if x != link_id]
+                if link_id not in ids:
+                    ids.append(link_id)
+                link["sub_id"] = sub_id
+            else:
+                if link_id in ids:
+                    ids.remove(link_id)
+                if link.get("sub_id") == sub_id:
+                    link["sub_id"] = None
+    await save_state()
+    return {"ok": True}
+
+
+@app.delete("/api/representative/subs/{sub_id}")
+async def representative_delete_sub(sub_id: str, rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "subscriptions")
+    async with SUBS_LOCK:
+        sub = SUBS.get(sub_id)
+        if not sub or sub.get("owner_rep_id") != rep.get("id"):
+            raise HTTPException(status_code=404, detail="گروه متعلق به این نماینده نیست")
+    name = await remove_sub_group(sub_id)
+    return {"ok": True, "name": name}
+
+
+@app.get("/api/representative/reports")
+async def representative_reports(rep=Depends(require_rep_auth)):
+    _require_rep_permission(rep, "reports")
+    async with LINKS_LOCK:
+        own_ids = {uid for uid, link in LINKS.items() if link.get("owner_rep_id") == rep.get("id")}
+        own_links = [link for uid, link in LINKS.items() if uid in own_ids]
+        total_used = sum(int(link.get("used_bytes", 0) or 0) for link in own_links)
+        active_links = sum(1 for link in own_links if is_link_allowed(link))
+    active_connections = [c for c in connections.values() if c.get("uuid") in own_ids]
+    async with SUBS_LOCK:
+        own_subs = sum(1 for sub in SUBS.values() if sub.get("owner_rep_id") == rep.get("id"))
+    return {
+        "configs": len(own_links),
+        "active_configs": active_links,
+        "subscriptions": own_subs,
+        "active_connections": len(active_connections),
+        "used_bytes": total_used,
+        "used_fmt": fmt_bytes(total_used),
+    }
+
 
 @app.get("/api/representatives")
 async def list_representatives(_=Depends(require_auth)):
@@ -1285,7 +1527,7 @@ async def update_representative(rep_id: str, request: Request, _=Depends(require
         if "note" in body:
             item["note"] = str(body["note"]).strip()[:300]
         if "permissions" in body:
-            allowed = {"profile", "news", "support"}
+            allowed = set(REP_PERMISSION_KEYS)
             requested = body["permissions"]
             if not isinstance(requested, list) or any(x not in allowed for x in requested):
                 raise HTTPException(status_code=400, detail="فهرست دسترسی نماینده نامعتبر است")
@@ -1850,6 +2092,7 @@ async def make_link(
     limit_bytes: int | None = None,
     expires_at: str | None = None,
     speed_limit_bytes: int | None = None,
+    owner_rep_id: str | None = None,
 ) -> tuple[str, dict]:
     uid = generate_uuid()
     if limit_bytes is not None:
@@ -1888,6 +2131,7 @@ async def make_link(
         "ip_limit": max(0, int(ip_limit or 0)),
         "speed_limit_bytes": final_speed_bytes,
         "clean_ip": (clean_ip or "").strip(),
+        "owner_rep_id": owner_rep_id,
     }
 
     # Keep group membership and each link's sub_id in sync. Lock order is
