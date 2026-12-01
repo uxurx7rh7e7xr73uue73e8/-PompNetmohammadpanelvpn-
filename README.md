@@ -9,6 +9,18 @@
 
 `SECURITY`　·　`CONTROL`　·　`PRECISION`　·　`SUPER JINX`
 
+<div align="center">
+
+<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-"><img src="https://img.shields.io/badge/SOURCE_CODE-POMP%20NET-8B5CF6?style=for-the-badge&logo=github&logoColor=white" alt="Source code"></a>
+<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/tree/main"><img src="https://img.shields.io/badge/BRANCH-MAIN-A78BFA?style=for-the-badge&logo=git&logoColor=white" alt="Main branch"></a>
+<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/actions"><img src="https://img.shields.io/badge/WORKFLOWS-CHECK_STATUS-7C3AED?style=for-the-badge&logo=githubactions&logoColor=white" alt="Workflow runs"></a>
+<a href="https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/issues"><img src="https://img.shields.io/badge/SUPPORT-ISSUES-C084FC?style=for-the-badge&logo=github&logoColor=white" alt="Issues"></a>
+<a href="#-راهاندازی-روی-railway"><img src="https://img.shields.io/badge/DEPLOY-RAILWAY-6D28D9?style=for-the-badge&logo=railway&logoColor=white" alt="Deployment guide"></a>
+
+</div>
+
+> نشان‌های بالا لینک‌های ناوبری README هستند؛ وضعیت اجرا، سلامت VPN یا موفقیت Deploy را تضمین نمی‌کنند.
+
 **پنل مدیریت، اشتراک کاربران و ابزارهای کانفیگ در یک رابط اختصاصی**
 
 </div>
