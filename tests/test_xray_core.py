@@ -16,7 +16,8 @@ class XrayCoreConfigTests(unittest.TestCase):
         config, routes = build_xray_config(links, port_start=22000)
         self.assertEqual(len([x for x in config["inbounds"] if x.get("tag") != "api-in"]), 3)
         self.assertTrue(any(x.get("tag") == "api-in" for x in config["inbounds"]))
-        self.assertEqual([x["protocol"] for x in config["inbounds"]], ["vless", "trojan", "vless"])
+        self.assertIn("StatsService", config["api"]["services"])
+        self.assertEqual([x["protocol"] for x in config["inbounds"] if x.get("tag") != "api-in"], ["vless", "trojan", "vless"])
         self.assertEqual(config["inbounds"][0]["settings"]["clients"][0]["id"], UID1)
         self.assertEqual(config["inbounds"][1]["settings"]["clients"][0]["password"], UID2)
         self.assertEqual(config["inbounds"][2]["streamSettings"]["network"], "xhttp")
@@ -32,7 +33,7 @@ class XrayCoreConfigTests(unittest.TestCase):
             UID3: {"protocol": "vless-ws", "active": True, "expires_at": "2000-01-01T00:00:00+00:00"},
         }
         config, routes = build_xray_config(links)
-        self.assertEqual(config["inbounds"], [])
+        self.assertEqual([x.get("tag") for x in config["inbounds"]], ["api-in"])
         self.assertEqual(routes, {})
 
     def test_nginx_map_contains_uuid_specific_routes(self):
