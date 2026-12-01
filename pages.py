@@ -2977,7 +2977,7 @@ def get_public_page_html(uuid_key: str) -> str:
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>POMP NET MOHAMMAD — SUPER JINX</title>
+<title>POMP NET MOHAMMAD — اشتراک اختصاصی</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -3187,7 +3187,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 .hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#fb7185!important}}
 .login-card h1,.wrap h1{{color:#fff!important}}.login-card .sub,.wrap .sub{{color:var(--muted)!important}}
 @media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
-/* SUPER JINX — final premium black / electric purple subscription skin */
+/* POMP NET MOHAMMAD — final premium black / electric purple subscription skin */
 :root{{
  --bg:#050509;--bg2:#090711;--bg3:#100b1b;--card:#100d18;
  --card-b:rgba(160,105,255,.19);--card-bh:rgba(174,123,255,.48);
@@ -3235,7 +3235,7 @@ body{{background-image:radial-gradient(ellipse at 50% -10%,rgba(139,53,255,.18),
 .footer{{color:var(--t3)!important}}
 @media(max-width:520px){{.sub-info{{padding:20px 16px}}.stat-card{{padding:14px}}.cfg-top,.cfg-bottom{{padding-left:15px;padding-right:15px}}}}
 
-/* SUPER JINX — subscription live motion */
+/* POMP NET MOHAMMAD — subscription live motion */
 body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;background:radial-gradient(ellipse at 18% 18%,rgba(139,53,255,.13),transparent 34%),radial-gradient(ellipse at 82% 78%,rgba(139,53,255,.09),transparent 36%);animation:subAurora 20s ease-in-out infinite alternate}}
 .wrap,.top,.footer,.toast{{position:relative;z-index:1}}
 .sub-info,.stat-card,.cfg-card,.lock-card,.qr-box{{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}}
@@ -3270,7 +3270,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">SUPER JINX · SECURE SUBSCRIPTION</div></div>
+      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP NET MOHAMMAD · SECURE SUBSCRIPTION</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>
@@ -3280,7 +3280,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · POMP NET MOHAMMAD · SUPER JINX</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · POMP NET MOHAMMAD · POMP NET MOHAMMAD</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
@@ -3386,7 +3386,7 @@ function renderContent(d){{
 
   document.getElementById('root').innerHTML=`
     <div class="sub-info">
-      <div class="sub-eyebrow"><i class="ti ti-crown"></i> SUPER JINX · ${{d.is_single ? 'اشتراک اختصاصی' : 'گروه دسترسی'}}</div>
+      <div class="sub-eyebrow"><i class="ti ti-crown"></i> POMP NET MOHAMMAD · ${{d.is_single ? 'اشتراک اختصاصی' : 'گروه دسترسی'}}</div>
       <div class="sub-name">${{esc(d.name)}}</div>
       ${{d.desc ? `<div class="sub-desc">${{esc(d.desc)}}</div>` : ''}}
       <div class="sub-meta-row"><i class="ti ti-clock"></i> آخرین بروزرسانی: ${{new Date().toLocaleTimeString('fa-IR')}}</div>
@@ -3680,5 +3680,5 @@ body {background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),tr
 """
 def get_public_page_html(uuid_key):
     document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
-    style = '<style id="POMP_NET_SUPER_JINX_SUBSCRIPTION">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
+    style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
     return document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
