@@ -939,6 +939,15 @@ footer{text-align:center;color:#9b8bb4;font-size:11px;margin-top:18px}@media(max
     return HTMLResponse(document)
 
 
+@app.get("/demo", response_class=HTMLResponse)
+async def demo_preview():
+    """Serve the isolated browser-only demo UI; it never touches live panel data."""
+    demo_file = Path(__file__).parent / "preview" / "index.html"
+    if not demo_file.is_file():
+        raise HTTPException(status_code=404, detail="Demo preview is unavailable")
+    return HTMLResponse(demo_file.read_text(encoding="utf-8"))
+
+
 @app.get("/sub/{uuid}")
 @app.get("/sub/{uuid}/clash")
 @app.get("/sub/{uuid}/singbox")
