@@ -2546,7 +2546,69 @@ async def representative_portal(request: Request):
         session = REP_SESSIONS.get(token or "")
         valid = bool(session and session[1] >= time.time())
     if not valid: return RedirectResponse("/representative/login")
-    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل نمایندگی POMP NET</title><style>*{box-sizing:border-box}body{margin:0;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:22px}.wrap{max-width:900px;margin:auto}.card{padding:22px;margin:16px 0;border:1px solid #7134bd;border-radius:20px;background:#110b1b}h1,h2{color:#bd8cff}p{line-height:2;color:#d2c5e1}button{padding:12px 18px;border:0;border-radius:12px;background:#7628d8;color:white}</style><main class="wrap"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>پنل اختصاصی نماینده</h1><section class="card" id="profile">در حال دریافت اطلاعات...</section><section class="card" id="news-section"><h2>اخبار و اطلاعیه‌ها</h2><div id="news">در حال دریافت اخبار...</div></section><section class="card" id="support-section" hidden><h2>پشتیبانی همکاران</h2><p>برای هماهنگی و راهنمایی، از مسیر پشتیبانی رسمی POMP NET MOHAMMAD استفاده کنید.</p><a href="https://t.me/PompNett" target="_blank" rel="noopener">ارتباط با پشتیبانی</a></section><button id="logout">خروج امن</button></main><script>function esc(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",[String.fromCharCode(34)]:"&quot;"}[c]))}Promise.all([fetch("/api/representative/me"),fetch("/api/representative/sections")]).then(async([a,b])=>{if(!a.ok){location.href="/representative/login";return}const d=await a.json(),p=await b.json(),x=d.representative,sections=p.sections||[];document.getElementById("profile").innerHTML="<h2>"+esc(x.name)+"</h2><p>شناسه: "+esc(x.id)+"<br>شهر: "+esc(x.city||"—")+"<br>وضعیت: فعال<br>درصد همکاری: "+esc(x.commission)+"٪</p>";document.getElementById("news-section").hidden=!sections.includes("news");document.getElementById("support-section").hidden=!sections.includes("support");if(sections.includes("news")){const r=await fetch("/api/representative/news");if(r.ok){const n=await r.json();document.getElementById("news").innerHTML=(n.news||[]).map(v=>"<article><h3>"+esc(v.title)+"</h3><p>"+esc(v.content)+"</p><small>"+esc(v.category||"اطلاعیه")+"</small></article>").join("")||"اطلاعیه‌ای منتشر نشده است"}}});document.getElementById("logout").onclick=()=>fetch("/api/representative/logout",{method:"POST"}).then(()=>location.href="/representative/login");</script></html>"""
+    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل نمایندگی POMP NET MOHAMMAD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050509;color:#fff;font-family:Vazirmatn,Tahoma,Arial;padding:18px;background-image:radial-gradient(ellipse at 15% 0%,rgba(139,53,255,.2),transparent 45%)}
+.wrap{max-width:1000px;margin:auto}.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.brand b{color:#c6a4ff;letter-spacing:.4px}.card{padding:20px;margin:14px 0;border:1px solid rgba(139,53,255,.38);border-radius:20px;background:linear-gradient(145deg,rgba(24,16,36,.94),rgba(8,7,13,.96));box-shadow:0 18px 55px #0008}
+h1,h2{color:#c6a4ff;margin:8px 0 14px}p{line-height:2;color:#d2c5e1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+input,select,button{width:100%;padding:12px;margin-top:8px;border-radius:12px;border:1px solid #55406d;background:#100b19;color:white;font:inherit}
+button{background:#7628d8;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row button{width:auto}.muted{color:#b7a9c8;font-size:13px}.item{padding:14px;margin:10px 0;border:1px solid #39264e;border-radius:14px;background:#0d0914}.item strong{color:#d8c4ff}.danger{background:#7f1d35}.ok{color:#86efac}.hidden,[hidden]{display:none!important}.metric{font-size:22px;font-weight:800;color:#d8c4ff}
+@media(max-width:600px){body{padding:10px}.card{padding:14px;border-radius:16px}.row button{flex:1}}
+</style>
+<main class="wrap">
+<header class="brand"><div><b>POMP NET MOHAMMAD · SUPER JINX</b><h1>پنل اختصاصی نمایندگی</h1><div class="muted">هر نماینده فقط به داده‌ها و کانفیگ‌های متعلق به حساب خودش دسترسی دارد.</div></div><button id="logout" style="max-width:130px">خروج امن</button></header>
+<section class="card" id="profile">در حال دریافت اطلاعات حساب...</section>
+<section class="card" id="rep-configs" hidden><h2>مدیریت کانفیگ‌های اختصاصی</h2><form id="rep-config-form" class="grid">
+<label>نام کانفیگ<input id="rep-link-label" maxlength="80" placeholder="نام کانفیگ"></label>
+<label>پروتکل<select id="rep-link-protocol"><option value="vless-ws">VLESS · WebSocket</option><option value="trojan-ws">Trojan · WebSocket</option><option value="xhttp-packet-up">VLESS · XHTTP packet-up</option><option value="xhttp-stream-up">VLESS · XHTTP stream-up</option></select></label>
+<label>حجم (GB؛ صفر = نامحدود)<input id="rep-link-volume" type="number" min="0" step="0.1" value="0"></label>
+<label>اعتبار (روز؛ صفر = بدون انقضا)<input id="rep-link-days" type="number" min="0" step="1" value="30"></label>
+<label>گروه اشتراک<select id="rep-link-sub"><option value="">بدون گروه</option></select></label>
+<button type="submit">ساخت کانفیگ واقعی</button></form><div id="rep-links" class="muted">در حال دریافت کانفیگ‌ها...</div></section>
+<section class="card" id="rep-subscriptions" hidden><h2>گروه‌های اشتراک</h2><form id="rep-sub-form" class="grid"><label>نام گروه<input id="rep-sub-name" required maxlength="60" placeholder="نام گروه"></label><label>توضیحات<input id="rep-sub-desc" maxlength="200" placeholder="توضیحات اختیاری"></label><label>رمز اشتراک (اختیاری)<input id="rep-sub-password" type="password" maxlength="100" placeholder="رمز اختصاصی"></label><button type="submit">ساخت گروه اشتراک</button></form><div id="rep-subs" class="muted">در حال دریافت گروه‌ها...</div></section>
+<section class="card" id="rep-reports" hidden><h2>گزارش عملکرد نماینده</h2><div id="rep-report-grid" class="grid">در حال دریافت گزارش...</div><p class="muted">مصرف و اتصال‌ها فقط از کانفیگ‌های همین حساب محاسبه می‌شوند.</p></section>
+<section class="card" id="news-section" hidden><h2>اخبار و اطلاعیه‌ها</h2><div id="news">در حال دریافت اخبار...</div></section>
+<section class="card" id="support-section" hidden><h2>پشتیبانی همکاران</h2><p>برای هماهنگی و راهنمایی، از مسیر پشتیبانی رسمی POMP NET MOHAMMAD استفاده کنید.</p><a href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer" style="color:#c6a4ff">@NovaTunneli</a></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||"درخواست ناموفق بود");return d}
+let repLinks=[],repSubs=[];
+async function loadRepSubs(){
+ const d=await api("/api/representative/subs");repSubs=d.subs||[];
+ $("rep-subs").innerHTML=repSubs.map(x=>'<div class="item"><strong>'+esc(x.name)+'</strong><p>'+esc(x.desc||"بدون توضیحات")+'<br>تعداد کانفیگ: '+esc(x.link_count)+'<br><a target="_blank" rel="noopener" href="'+esc(x.public_url)+'" style="color:#c6a4ff">صفحه عمومی اشتراک</a></p><div class="row"><button data-sub-delete="'+esc(x.sub_id)+'" class="danger">حذف گروه</button><button data-sub-copy="'+esc(x.sub_url)+'">کپی لینک ساب</button></div></div>').join("")||'<div class="item">هنوز گروه اشتراکی نساخته‌اید.</div>';
+ $("rep-link-sub").innerHTML='<option value="">بدون گروه</option>'+repSubs.map(x=>'<option value="'+esc(x.sub_id)+'">'+esc(x.name)+'</option>').join("");
+}
+async function loadRepLinks(){
+ const d=await api("/api/representative/links");repLinks=d.links||[];
+ $("rep-links").innerHTML=repLinks.map(x=>'<div class="item"><strong>'+esc(x.label)+'</strong><p>پروتکل: '+esc(x.protocol)+' · وضعیت: '+(x.active&&!x.expired?'<span class="ok">فعال</span>':'غیرفعال')+'<br>مصرف: '+esc(x.used_bytes)+' بایت</p><div class="row"><button data-link-copy="'+esc(x.sub_url)+'">کپی لینک اشتراک</button><button data-link-toggle="'+esc(x.uuid)+'" data-active="'+(x.active?'1':'0')+'">'+(x.active?'غیرفعال‌سازی':'فعال‌سازی')+'</button><button data-link-reset="'+esc(x.uuid)+'">صفرکردن مصرف</button><button data-link-delete="'+esc(x.uuid)+'" class="danger">حذف</button></div></div>').join("")||'<div class="item">هنوز کانفیگی نساخته‌اید.</div>';
+}
+async function loadRepReports(){
+ const d=await api("/api/representative/reports");
+ $("rep-report-grid").innerHTML=[["کانفیگ‌ها",d.configs],["کانفیگ فعال",d.active_configs],["گروه‌های ساب",d.subscriptions],["اتصال فعلی",d.active_connections],["مصرف ثبت‌شده",d.used_fmt]].map(x=>'<div class="item"><div class="muted">'+x[0]+'</div><div class="metric">'+esc(x[1])+'</div></div>').join("");
+}
+$("rep-config-form").addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector("button");b.disabled=true;try{await api("/api/representative/links",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({label:$("rep-link-label").value,protocol:$("rep-link-protocol").value,limit_value:Number($("rep-link-volume").value||0),limit_unit:"GB",expires_days:Number($("rep-link-days").value||0),sub_id:$("rep-link-sub").value||null})});$("rep-link-label").value="";await loadRepLinks();await loadRepReports();alert("کانفیگ ساخته شد.")}catch(e){alert(e.message)}finally{b.disabled=false}});
+$("rep-sub-form").addEventListener("submit",async e=>{e.preventDefault();const b=e.currentTarget.querySelector("button");b.disabled=true;try{await api("/api/representative/subs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("rep-sub-name").value,desc:$("rep-sub-desc").value,password:$("rep-sub-password").value})});e.currentTarget.reset();await loadRepSubs();await loadRepReports();alert("گروه اشتراک ساخته شد.")}catch(e){alert(e.message)}finally{b.disabled=false}});
+$("rep-links").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;try{
+ if(b.dataset.linkCopy){await navigator.clipboard.writeText(b.dataset.linkCopy);alert("لینک کپی شد.");}
+ if(b.dataset.linkToggle){await api("/api/representative/links/"+encodeURIComponent(b.dataset.linkToggle),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({active:b.dataset.active!=="1"})});await loadRepLinks();}
+ if(b.dataset.linkReset){if(confirm("مصرف این کانفیگ صفر شود؟")){await api("/api/representative/links/"+encodeURIComponent(b.dataset.linkReset)+"/reset",{method:"POST"});await loadRepLinks();}}
+ if(b.dataset.linkDelete){if(confirm("این کانفیگ حذف شود؟")){await api("/api/representative/links/"+encodeURIComponent(b.dataset.linkDelete),{method:"DELETE"});await loadRepLinks();await loadRepSubs();await loadRepReports();}}
+ }catch(e){alert(e.message)}});
+$("rep-subs").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;try{if(b.dataset.subCopy){await navigator.clipboard.writeText(b.dataset.subCopy);alert("لینک کپی شد.")}if(b.dataset.subDelete&&confirm("گروه حذف شود؟ کانفیگ‌های آن حذف نمی‌شوند.")){await api("/api/representative/subs/"+encodeURIComponent(b.dataset.subDelete),{method:"DELETE"});await loadRepSubs();await loadRepLinks();await loadRepReports()}}catch(e){alert(e.message)}});
+Promise.all([api("/api/representative/me"),api("/api/representative/sections")]).then(async([me,sec])=>{
+ const x=me.representative,sections=sec.sections||[];
+ $("profile").innerHTML="<h2>"+esc(x.name)+"</h2><p>شناسه: "+esc(x.id)+"<br>شهر: "+esc(x.city||"—")+"<br>وضعیت: فعال<br>درصد همکاری: "+esc(x.commission)+"٪</p>";
+ $("rep-configs").hidden=!sections.includes("configs");$("rep-subscriptions").hidden=!sections.includes("subscriptions");$("rep-reports").hidden=!sections.includes("reports");$("news-section").hidden=!sections.includes("news");$("support-section").hidden=!sections.includes("support");
+ const jobs=[];if(sections.includes("configs"))jobs.push(loadRepLinks());if(sections.includes("subscriptions"))jobs.push(loadRepSubs());if(sections.includes("reports"))jobs.push(loadRepReports());
+ if(sections.includes("news")){jobs.push(api("/api/representative/news").then(n=>{$("news").innerHTML=(n.news||[]).map(v=>'<article class="item"><h3>'+esc(v.title)+'</h3><p>'+esc(v.content)+'</p><small>'+esc(v.category||"اطلاعیه")+'</small></article>').join("")||"اطلاعیه‌ای منتشر نشده است"}))}
+ await Promise.all(jobs);
+}).catch(()=>location.href="/representative/login");
+$("logout").onclick=()=>api("/api/representative/logout",{method:"POST"}).then(()=>location.href="/representative/login");
+</script></html>"""
     return HTMLResponse(page)
 # ── HTML Views ────────────────────────────────────────────────────────────────
 @app.get("/login", response_class=HTMLResponse)
