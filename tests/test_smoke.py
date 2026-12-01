@@ -76,6 +76,34 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("/api/representatives", paths)
         self.assertIn("/api/representatives/{rep_id}", paths)
 
+    def test_representative_records_can_be_created_updated_and_deleted(self):
+        from main import app, require_auth
+
+        app.dependency_overrides[require_auth] = lambda: "ci-admin"
+        try:
+            created = self.client.post("/api/representatives", json={
+                "name": "CI Test Representative",
+                "phone": "0000000000",
+                "city": "Test City",
+                "commission": 12.5,
+                "note": "temporary smoke-test record",
+            })
+            self.assertEqual(created.status_code, 200)
+            rep_id = created.json()["representative"]["id"]
+
+            listed = self.client.get("/api/representatives")
+            self.assertEqual(listed.status_code, 200)
+            self.assertTrue(any(item["id"] == rep_id for item in listed.json()["representatives"]))
+
+            updated = self.client.patch(f"/api/representatives/{rep_id}", json={"status": "active"})
+            self.assertEqual(updated.status_code, 200)
+            self.assertEqual(updated.json()["representative"]["status"], "active")
+
+            deleted = self.client.delete(f"/api/representatives/{rep_id}")
+            self.assertEqual(deleted.status_code, 200)
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+
     def test_auto_config_names_are_distinctive_and_collision_checked(self):
         original = dict(LINKS)
         try:
