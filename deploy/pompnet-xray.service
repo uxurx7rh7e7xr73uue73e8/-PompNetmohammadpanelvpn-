@@ -1,0 +1,24 @@
+[Unit]
+Description=POMP NET MOHAMMAD managed Xray Core
+Documentation=https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=xray
+Group=xray
+SupplementaryGroups=pompnet-xray
+ExecStartPre=/usr/local/bin/xray run -test -config /var/lib/pompnet-xray/config.json
+ExecStart=/usr/local/bin/xray run -config /var/lib/pompnet-xray/config.json
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=1048576
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/pompnet-xray
+
+[Install]
+WantedBy=multi-user.target

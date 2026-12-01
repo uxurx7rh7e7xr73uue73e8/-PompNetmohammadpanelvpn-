@@ -36,6 +36,23 @@
 | 💾 **ذخیره‌سازی** | نگهداری state و secret در مسیر داده پایدار |
 | 🛡️ **تنظیمات امنیتی** | دریافت اطلاعات محرمانه از متغیرهای محیطی |
 
+
+## 🧠 هسته واقعی Xray Core (VPS)
+
+برای اجرای واقعی VLESS-WS، Trojan-WS و VLESS-XHTTP، ماژول مدیریت Xray در فایل `xray_core.py` قرار دارد. این بخش روی VPS دارای Xray، systemd و Nginx فعال می‌شود و صرفاً با Deploy روی Railway به هسته VPN تبدیل نمی‌شود.
+
+- ساخت inbound واقعی Xray برای لینک‌های فعال پنل
+- نگاشت مسیرهای اختصاصی UUID در Nginx به پورت‌های loopback
+- اعتبارسنجی کانفیگ با خود دستور `xray run -test`
+- همگام‌سازی کاربران و حذف کاربران غیرفعال/منقضی/دارای حجم تمام‌شده از کانفیگ بعدی
+- خواندن آمار واقعی کاربر از Xray StatsService و ثبت اختلاف مصرف در state پنل
+- API مدیریتی وضعیت: `GET /api/system/xray-core`
+- همگام‌سازی دستی: `POST /api/system/xray-core/sync`
+
+راهنمای نصب، متغیرهای محیطی و پیکربندی Nginx در [XRAY_DEPLOYMENT_FA.md](XRAY_DEPLOYMENT_FA.md) قرار دارد.
+
+> **هشدار عملیاتی:** قبل از فعال‌کردن `XRAY_AUTO_APPLY=1` باید مسیر کانفیگ سرویس systemd را دقیقاً تعیین و از آن backup بگیرید؛ این integration فایل مشخص‌شده در `XRAY_CONFIG` را جایگزین می‌کند. ابتدا روی VPS آزمایشی اجرا کنید. وضعیت آماده فقط پس از اعتبارسنجی واقعی Xray و فعال‌بودن سرویس‌ها گزارش می‌شود؛ اتصال v2rayNG، TLS عمومی و پورت 443 همچنان نیازمند تست بیرونی هستند.
+
 ## 💜 طراحی با امضای POMP NET
 
 - 🖤 رابط کاربری مشکی با هویت بصری اختصاصی
@@ -86,6 +103,16 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 - مقدار تصادفی و محرمانه‌ای برای `SECRET_KEY` تنظیم کنید.
 - برای فعال‌سازی ربات، `TELEGRAM_BOT_TOKEN` و `TELEGRAM_ADMIN_IDS` را در Variables قرار دهید.
 
+## 🖥️ نصب مستقل روی VPS
+
+برای اجرای پنل و هسته Xray روی یک VPS تمیز Ubuntu 22.04/24.04، نصب‌کننده اختصاصی POMP NET آماده شده است. این مسیر Xray Core رسمی، Nginx، TLS دامنه، سرویس‌های systemd، همگام‌سازی کاربران و ثبت آمار مصرف را پیکربندی می‌کند.
+
+راهنمای کامل: `VPS_INSTALL_FA.md`
+
+نصب‌کننده: `deploy/install-ubuntu.sh`
+
+> این نصب‌کننده روی سرور دارای PasarGuard/Marzban فعال یا پورت‌های اشغال‌شده 80/443 اجرا نمی‌شود تا سرویس‌ها و داده‌های قبلی دست‌نخورده بمانند. نصب موفق، جایگزین تست v2rayNG از اینترنت بیرونی نیست.
+
 ## 🚄 استقرار روی Railway
 
 1. مخزن را به‌عنوان Source سرویس Web متصل کنید.
@@ -128,8 +155,12 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ├── relay_vless.py
 ├── speed_limit.py
 ├── xhttp_siz10.py
+├── xray_core.py
 ├── requirements.txt
 ├── Procfile
+├── deploy/
+│   ├── install-ubuntu.sh
+│   └── pompnet-xray.service
 ├── railway.json
 ├── assets/
 │   └── pompnet-login.svg
@@ -141,6 +172,8 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ├── SECURITY.md
 ├── SECURITY_AUDIT_FA.md
 ├── DEPLOYMENT_FA.md
+├── VPS_INSTALL_FA.md
+├── XRAY_DEPLOYMENT_FA.md
 ├── DEBUG_REPORT_FA.md
 ├── CHANGELOG_FIXES_FA.md
 ├── POMP_NET_CHANGELOG.md

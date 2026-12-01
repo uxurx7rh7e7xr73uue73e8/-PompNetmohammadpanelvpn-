@@ -284,6 +284,17 @@ async def startup():
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
 
+    # Real Xray reconciliation is opt-in and only runs on a VPS with Xray,
+    # systemd and the matching Nginx TLS routing configuration installed.
+    try:
+        from xray_core import AUTO_APPLY, reconcile_loop
+        if AUTO_APPLY:
+            app.state.xray_reconciler = asyncio.create_task(
+                reconcile_loop(lambda: LINKS, logger, save_state)
+            )
+    except Exception as e:
+        logger.error("Xray reconciler could not start: %s", e)
+
     if BOT_SETTINGS.get("token"):
         try:
             from telegram_bot import start_bot
@@ -295,6 +306,13 @@ async def startup():
 @app.on_event("shutdown")
 async def shutdown():
     global http_client
+    task = getattr(app.state, "xray_reconciler", None)
+    if task:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
     if http_client:
         await http_client.aclose()
     try:
@@ -1698,3 +1716,29 @@ app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
 
 from xhttp_siz10 import router as xhttp_router
 app.include_router(xhttp_router)
+
+
+
+# ── Real Xray Core diagnostics (no simulated status) ──────────────────────────
+@app.get("/api/system/xray-core")
+async def xray_core_status(_=Depends(require_auth)):
+    """Inspect actual Xray and Nginx services and validate the active Xray config."""
+    from xray_core import xray_status
+    return await xray_status()
+
+
+@app.post("/api/system/xray-core/sync")
+async def xray_core_sync(_=Depends(require_auth)):
+    """Apply active panel links to the real Xray Core; requires XRAY_AUTO_APPLY=1."""
+    from xray_core import AUTO_APPLY, apply_xray_config
+    if not AUTO_APPLY:
+        raise HTTPException(
+            status_code=409,
+            detail="XRAY_AUTO_APPLY is disabled. Configure the VPS and explicitly enable it first.",
+        )
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items()}
+    result = await apply_xray_config(snapshot)
+    if not result.get("ok"):
+        raise HTTPException(status_code=503, detail=result)
+    return result
