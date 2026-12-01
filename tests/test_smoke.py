@@ -39,6 +39,13 @@ class PanelSmokeTests(unittest.TestCase):
         response = self.client.get("/demo", follow_redirects=False)
         self.assertEqual(response.status_code, 404)
 
+    def test_demo_route_uses_real_login_when_enabled(self):
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"POMP_DEMO_MODE": "1"}):
+            response = self.client.get("/demo", follow_redirects=False)
+        self.assertEqual(response.status_code, 307)
+        self.assertEqual(response.headers.get("location"), "/login")
+
     def test_subscription_routes_are_registered(self):
         paths = {route.path for route in app.routes}
         self.assertIn("/sub/{uuid}", paths)
