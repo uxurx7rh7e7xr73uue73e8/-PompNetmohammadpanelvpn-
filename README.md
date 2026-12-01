@@ -73,7 +73,8 @@ Railway به‌طور خودکار مقدار `PORT` را در اختیار سر
 ├── DEPLOYMENT_FA.md
 ├── DEBUG_REPORT_FA.md
 ├── CHANGELOG_FIXES_FA.md
-└── POMP_NET_CHANGELOG.md
+├── POMP_NET_CHANGELOG.md
+└── SOURCE_COMPARISON_FA.md
 ```
 
 ## امنیت و مجوز
