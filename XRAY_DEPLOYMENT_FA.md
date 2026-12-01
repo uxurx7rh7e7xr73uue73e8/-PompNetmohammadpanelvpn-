@@ -19,6 +19,8 @@ Ubuntu VPS با دسترسی root، Xray Core نصب‌شده، systemd و Nginx
 - XRAY_AUTO_APPLY=1
 - XRAY_BINARY=/usr/local/bin/xray (مسیر واقعی خروجی which xray)
 - XRAY_CONFIG=/usr/local/etc/xray/config.json (باید دقیقاً همان فایلی باشد که سرویس systemd اجرا می‌کند)
+- XRAY_CONFIG_GROUP=xray (گروهی که سرویس Xray با آن اجرا می‌شود و باید اجازه خواندن فایل کانفیگ داشته باشد)
+- XRAY_CONFIG_MODE=0640
 - XRAY_SERVICE=xray
 - XRAY_NGINX_MAP=/etc/nginx/conf.d/pompnet-xray-map.conf
 - NGINX_SERVICE=nginx
