@@ -190,6 +190,13 @@ ln -sfn /etc/nginx/sites-available/pompnet /etc/nginx/sites-enabled/pompnet
 nginx -t
 systemctl enable --now nginx
 certbot certonly --non-interactive --agree-tos --email "$EMAIL" --webroot -w /var/www/certbot -d "$DOMAIN"
+mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+cat > /etc/letsencrypt/renewal-hooks/deploy/pompnet-reload-nginx <<'HOOK'
+#!/usr/bin/env bash
+systemctl reload nginx
+HOOK
+chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/pompnet-reload-nginx
+systemctl enable --now certbot.timer 2>/dev/null || true
 
 cat > "/etc/nginx/sites-available/pompnet" <<EOF
 server {
