@@ -1255,52 +1255,9 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
 
 @app.get("/portal/{uuid}", response_class=HTMLResponse)
 async def subscription_portal(uuid: str, request: Request):
-    async with LINKS_LOCK:
-        link = LINKS.get(uuid)
-    if not link:
-        raise HTTPException(status_code=404, detail="Subscription not found")
-
-    label = html.escape(str(link.get("label") or "POMP NET MOHAMMAD"))
-    used = int(link.get("used_bytes", 0) or 0)
-    total = int(link.get("limit_bytes", 0) or 0)
-    remaining = max(total - used, 0) if total else 0
-    percent = min(int(used * 100 / total), 100) if total else 0
-    expires = str(link.get("expires_at") or "")
-    state = "فعال" if is_link_allowed(link) else "غیرفعال یا منقضی"
-    state_class = "good" if is_link_allowed(link) else "bad"
-    usage = f"{fmt_bytes(used)} / {fmt_bytes(total)}" if total else f"{fmt_bytes(used)} / نامحدود"
-    remaining_text = fmt_bytes(remaining) if total else "نامحدود"
-    expiry = html.escape(expires.replace("T", " ") if expires else "بدون تاریخ انقضا")
-    sub_url = html.escape(str(request.base_url).rstrip("/") + f"/sub/{quote(uuid)}", quote=True)
-    document = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090511">
-<title>اشتراک POMP NET MOHAMMAD</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 10% 5%,#6d28d966,transparent 38%),radial-gradient(ellipse at 90% 90%,#4c1d9566,transparent 35%),#050309;color:#f8f5ff;font-family:Tahoma,Arial,sans-serif}
-.card{width:min(700px,100%);padding:26px;border-radius:28px;border:1px solid #b66cff66;background:linear-gradient(145deg,#1b0b2fee,#100b1dee 58%,#090711ee);box-shadow:0 25px 90px #6d28d944,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
-.brand{display:flex;align-items:center;gap:14px}.crown{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#a855f7,#6d28d9 55%,#3b0764);box-shadow:0 0 30px #9333ea66}
-h1{font-size:clamp(20px,4vw,28px);margin:0}.tag{font-size:11px;color:#d8b4fe;letter-spacing:2px;margin-top:8px}.status{display:inline-block;margin-top:22px;padding:8px 14px;border:1px solid #ffffff25;border-radius:99px;background:#ffffff0c;font-size:12px}.good{color:#86efac}.bad{color:#fda4af}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.tile{padding:17px;border-radius:18px;border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff12,#ffffff05)}.k{font-size:11px;color:#c4b5fd}.v{font-size:16px;font-weight:800;margin-top:9px;overflow-wrap:anywhere}
-.track{height:9px;background:#ffffff18;border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:__PERCENT__%;background:linear-gradient(90deg,#6d28d9,#a855f7,#c084fc);border-radius:99px}
-.link{margin-top:16px;padding:16px;border-radius:18px;background:#080610aa;border:1px solid #8b5cf655}.url{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:12px;color:#ddd6fe;line-height:1.8}
-button{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px;color:#fff;font-weight:800;background:linear-gradient(100deg,#6d28d9,#8b5cf6,#a855f7);cursor:pointer}
-footer{text-align:center;color:#9b8bb4;font-size:11px;margin-top:18px}@media(max-width:480px){.grid{grid-template-columns:1fr}.card{padding:19px}}
-</style></head><body><main class="card"><div class="brand"><div class="crown">♛</div><div><h1>POMP NET MOHAMMAD</h1><div class="tag">SMART SUBSCRIPTION · SECURE ACCESS</div></div></div>
-<div class="status __STATE_CLASS__">● __STATE__</div><section class="grid">
-<div class="tile"><div class="k">نام اشتراک</div><div class="v">__LABEL__</div></div>
-<div class="tile"><div class="k">حجم مصرف‌شده</div><div class="v">__USAGE__</div><div class="track"><div class="bar"></div></div></div>
-<div class="tile"><div class="k">حجم باقی‌مانده</div><div class="v">__REMAINING__</div></div>
-<div class="tile"><div class="k">تاریخ انقضا</div><div class="v">__EXPIRY__</div></div></section>
-<div class="link"><div class="k">لینک اختصاصی سازگار با کلاینت‌ها</div><div class="url" id="suburl">__SUBURL__</div><button onclick="navigator.clipboard.writeText(document.getElementById('suburl').textContent).then(()=>alert('لینک کپی شد'))">کپی لینک اشتراک</button></div>
-<footer>© POMP NET MOHAMMAD · Subscription Portal</footer></main></body></html>"""
-    replacements = {
-        "__PERCENT__": str(percent), "__STATE_CLASS__": state_class,
-        "__STATE__": state, "__LABEL__": label, "__USAGE__": html.escape(usage),
-        "__REMAINING__": html.escape(remaining_text), "__EXPIRY__": expiry,
-        "__SUBURL__": sub_url,
-    }
-    for marker, value in replacements.items():
-        document = document.replace(marker, value)
-    return HTMLResponse(document)
+    # Reuse the same live SUPER JINX page for a single config and a group.
+    from pages import get_public_page_html
+    return HTMLResponse(content=get_public_page_html(uuid))
 
 
 @app.get("/demo")
@@ -2060,34 +2017,55 @@ async def public_sub_page(uuid_key: str, request: Request):
 async def public_sub_data(uuid_key: str, request: Request):
     pw = request.query_params.get("p", request.query_params.get("pw", ""))
     async with SUBS_LOCK:
-        sub = next((s for s in SUBS.values() if s.get("uuid_key") == uuid_key), None)
-    if not sub:
-        raise HTTPException(status_code=404, detail="اشتراک یافت نشد")
+        sub = next((item for item in SUBS.values() if item.get("uuid_key") == uuid_key), None)
 
-    if sub.get("password_hash"):
+    single_link = None
+    if not sub:
+        async with LINKS_LOCK:
+            single_link = LINKS.get(uuid_key)
+        if not single_link:
+            raise HTTPException(status_code=404, detail="اشتراک یافت نشد")
+    elif sub.get("password_hash"):
         if not pw or not verify_password(pw, sub["password_hash"]):
             return {"locked": True, "name": sub.get("name")}
 
     host = get_host(request)
+    if sub:
+        link_ids = list(sub.get("link_ids", []))[:10]
+        display_name = sub.get("name") or "POMP NET MOHAMMAD"
+        description = sub.get("desc") or ""
+        is_single = False
+        sub_url = f"https://{host}/sub-group/{uuid_key}"
+        clash_url = f"https://{host}/sub-group/{uuid_key}/clash"
+        singbox_url = f"https://{host}/sub-group/{uuid_key}/singbox"
+    else:
+        link_ids = [uuid_key]
+        display_name = single_link.get("label") or "POMP NET MOHAMMAD"
+        description = "اشتراک اختصاصی POMP NET MOHAMMAD · SUPER JINX"
+        is_single = True
+        sub_url = f"https://{host}/sub/{quote(uuid_key)}"
+        clash_url = f"https://{host}/sub/{quote(uuid_key)}/clash"
+        singbox_url = f"https://{host}/sub/{quote(uuid_key)}/singbox"
+
     links_out = []
     tot_used = 0
     tot_limit = 0
-
     async with LINKS_LOCK:
-        for lid in list(sub.get("link_ids", []))[:10]:
-            lk = LINKS.get(lid)
+        selected_links = [(lid, LINKS.get(lid)) for lid in link_ids]
+        for lid, lk in selected_links:
             if not lk:
                 continue
-            tot_used += lk.get("used_bytes", 0)
-            tot_limit += lk.get("limit_bytes", 0)
             used = int(lk.get("used_bytes", 0) or 0)
             limit = int(lk.get("limit_bytes", 0) or 0)
+            allowed = is_link_allowed(lk)
+            tot_used += used
+            tot_limit += limit
             links_out.append({
-                "label": lk.get("label"),
-                "protocol": lk.get("protocol"),
-                "vless_link": vless_link_for_link(lk, lid, host),
-                "sub_url": f"https://{host}/sub/{lid}",
-                "active": lk.get("active", True),
+                "label": lk.get("label") or "POMP NET CONFIG",
+                "protocol": lk.get("protocol", "vless-ws"),
+                "vless_link": vless_link_for_link(lk, lid, host) if allowed else "",
+                "sub_url": f"https://{host}/sub/{quote(lid)}",
+                "active": allowed,
                 "expired": is_link_expired(lk),
                 "used_bytes": used,
                 "limit_bytes": limit,
@@ -2097,16 +2075,17 @@ async def public_sub_data(uuid_key: str, request: Request):
 
     return {
         "locked": False,
-        "name": sub.get("name"),
-        "desc": sub.get("desc"),
+        "is_single": is_single,
+        "name": display_name,
+        "desc": description,
         "links": links_out,
         "total_used": tot_used,
         "total_limit": tot_limit,
         "total_used_fmt": fmt_bytes(tot_used),
-        "active_connections": sum(1 for c in connections.values() if c.get("uuid") in set(sub.get("link_ids", []))),
-        "sub_url": f"https://{host}/sub-group/{uuid_key}",
-        "clash_url": f"https://{host}/sub-group/{uuid_key}/clash",
-        "singbox_url": f"https://{host}/sub-group/{uuid_key}/singbox",
+        "active_connections": sum(1 for c in connections.values() if c.get("uuid") in set(link_ids)),
+        "sub_url": sub_url,
+        "clash_url": clash_url,
+        "singbox_url": singbox_url,
     }
 
 
