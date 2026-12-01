@@ -1009,6 +1009,7 @@ async def support_info(_=Depends(require_auth)):
     return {
         "cardholder": "آقای محمدی",
         "card_number": card_number,
+        "card_number_formatted": "-".join(card_number[i:i + 4] for i in range(0, 16, 4)) if len(card_number) == 16 else "",
         "configured": len(card_number) == 16,
     }
 
@@ -1292,6 +1293,7 @@ async def subscription_single(uuid: str, request: Request):
         return RedirectResponse(url=f"/portal/{quote(uuid)}", status_code=307)
 
     host = get_host(request)
+    sub_origin = f"https://{host}:443"
     fmt = request.query_params.get("format", "").lower()
     if request.url.path.endswith("/clash") or fmt == "clash":
         yaml_content = generate_clash_meta_yaml([(uuid, link)], host, link.get("label", "POMP NET MOHAMMAD"))
@@ -1315,7 +1317,7 @@ async def subscription_single(uuid: str, request: Request):
 
     headers = {
         "profile-title": quote(link.get("label", "POMP NET MOHAMMAD")),
-        "profile-web-page-url": f"https://{host}/portal/{quote(uuid)}",
+        "profile-web-page-url": f"{sub_origin}/portal/{quote(uuid)}",
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
         "Subscription-UserInfo": f"upload={used}; download=0; total={total}; expire={exp_ts}",
@@ -1346,6 +1348,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
             raise HTTPException(status_code=403, detail="Password required or incorrect")
 
     host = get_host(request)
+    sub_origin = f"https://{host}:443"
     link_ids = list(sub.get("link_ids", []))[:10]
     valid_links = []
 
@@ -1369,7 +1372,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
 
     headers = {
         "profile-title": quote(sub.get("name", "POMP NET MOHAMMAD Group")),
-        "profile-web-page-url": f"https://{host}/p/{quote(uuid_key)}",
+        "profile-web-page-url": f"{sub_origin}/p/{quote(uuid_key)}",
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
         "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
@@ -2033,22 +2036,23 @@ async def public_sub_data(uuid_key: str, request: Request):
             return {"locked": True, "name": sub.get("name")}
 
     host = get_host(request)
+    sub_origin = f"https://{host}:443"
     if sub:
         link_ids = list(sub.get("link_ids", []))[:10]
         display_name = sub.get("name") or "POMP NET MOHAMMAD"
         description = sub.get("desc") or ""
         is_single = False
-        sub_url = f"https://{host}/sub-group/{uuid_key}"
-        clash_url = f"https://{host}/sub-group/{uuid_key}/clash"
-        singbox_url = f"https://{host}/sub-group/{uuid_key}/singbox"
+        sub_url = f"{sub_origin}/sub-group/{uuid_key}"
+        clash_url = f"{sub_origin}/sub-group/{uuid_key}/clash"
+        singbox_url = f"{sub_origin}/sub-group/{uuid_key}/singbox"
     else:
         link_ids = [uuid_key]
         display_name = single_link.get("label") or "POMP NET MOHAMMAD"
         description = "اشتراک اختصاصی POMP NET MOHAMMAD"
         is_single = True
-        sub_url = f"https://{host}/sub/{quote(uuid_key)}"
-        clash_url = f"https://{host}/sub/{quote(uuid_key)}/clash"
-        singbox_url = f"https://{host}/sub/{quote(uuid_key)}/singbox"
+        sub_url = f"{sub_origin}/sub/{quote(uuid_key)}"
+        clash_url = f"{sub_origin}/sub/{quote(uuid_key)}/clash"
+        singbox_url = f"{sub_origin}/sub/{quote(uuid_key)}/singbox"
 
     links_out = []
     tot_used = 0
@@ -2067,7 +2071,7 @@ async def public_sub_data(uuid_key: str, request: Request):
                 "label": lk.get("label") or "POMP NET CONFIG",
                 "protocol": lk.get("protocol", "vless-ws"),
                 "vless_link": vless_link_for_link(lk, lid, host) if allowed else "",
-                "sub_url": f"https://{host}/sub/{quote(lid)}",
+                "sub_url": f"{sub_origin}/sub/{quote(lid)}",
                 "active": allowed,
                 "expired": is_link_expired(lk),
                 "used_bytes": used,
