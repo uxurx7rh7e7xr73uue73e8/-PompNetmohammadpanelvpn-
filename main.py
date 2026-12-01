@@ -1371,13 +1371,16 @@ async def sub_group_subscription(uuid_key: str, request: Request):
     if not sub:
         raise HTTPException(status_code=404, detail="Group not found")
 
+    # Browser visitors should reach the branded subscription portal first.
+    # The portal's JSON endpoint enforces the subscription password and reveals
+    # no configurations until the correct password is supplied.
+    if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
+        return RedirectResponse(url=f"/p/{quote(uuid_key)}", status_code=307)
+
     if sub.get("password_hash"):
         pw = request.query_params.get("pw", "")
         if not verify_password(pw, sub["password_hash"]):
             raise HTTPException(status_code=403, detail="Password required or incorrect")
-
-    if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
-        return RedirectResponse(url=f"/p/{quote(uuid_key)}", status_code=307)
 
     host = get_host(request)
     link_ids = list(sub.get("link_ids", []))[:10]
