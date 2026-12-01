@@ -532,6 +532,8 @@ class PanelSmokeTests(unittest.TestCase):
         login = self.client.get("/login")
         self.assertEqual(login.status_code, 200)
         self.assertIn('id="captcha-image"', login.text)
+        self.assertIn("data:image/svg+xml;base64,", login.text)
+        self.assertNotIn("__CAPTCHA_IMAGE__", login.text)
         self.assertNotIn("__CAPTCHA_CODE__", login.text)
 
     def test_runtime_capabilities_are_explicit_and_do_not_claim_vpn_connectivity(self):
