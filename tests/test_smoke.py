@@ -76,6 +76,51 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("/sub/{uuid}", paths)
         self.assertIn("/portal/{uuid}", paths)
 
+    def test_single_subscription_is_live_protocol_aware_and_not_cached(self):
+        import base64
+        uid = "sub-live-test-0001"
+        original = LINKS.get(uid)
+        LINKS[uid] = {
+            "label": "POMP NET LIVE TEST", "active": True, "created_at": "2026-01-01T00:00:00",
+            "used_bytes": 1234, "limit_bytes": 1024 * 1024, "expires_at": None,
+            "protocol": "trojan-ws", "fingerprint": "chrome", "alpn": "http/1.1",
+            "port": 443, "clean_ip": "", "ip_limit": 0, "speed_limit_bytes": 0,
+        }
+        try:
+            response = self.client.get(f"/sub/{uid}", headers={"host": "panel.example.com"})
+            self.assertEqual(response.status_code, 200)
+            decoded = base64.b64decode(response.text).decode()
+            self.assertTrue(decoded.startswith("trojan://"))
+            self.assertIn("Cache-Control", response.headers)
+            self.assertIn("no-store", response.headers["Cache-Control"])
+            self.assertIn("profile-web-page-url", response.headers)
+        finally:
+            if original is None:
+                LINKS.pop(uid, None)
+            else:
+                LINKS[uid] = original
+
+    def test_single_subscription_rejects_disabled_or_expired_links(self):
+        from datetime import datetime, timedelta, timezone
+        uid = "sub-live-test-0002"
+        original = LINKS.get(uid)
+        base = {
+            "label": "POMP NET TEST", "active": True, "created_at": "2026-01-01T00:00:00",
+            "used_bytes": 0, "limit_bytes": 0, "expires_at": None,
+            "protocol": "vless-ws", "fingerprint": "chrome", "alpn": "http/1.1",
+            "port": 443, "clean_ip": "", "ip_limit": 0, "speed_limit_bytes": 0,
+        }
+        try:
+            LINKS[uid] = {**base, "active": False}
+            self.assertEqual(self.client.get(f"/sub/{uid}").status_code, 404)
+            LINKS[uid] = {**base, "expires_at": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()}
+            self.assertEqual(self.client.get(f"/sub/{uid}").status_code, 404)
+        finally:
+            if original is None:
+                LINKS.pop(uid, None)
+            else:
+                LINKS[uid] = original
+
     def test_all_real_protocol_handlers_are_registered(self):
         paths = {route.path for route in app.routes}
         self.assertEqual(
