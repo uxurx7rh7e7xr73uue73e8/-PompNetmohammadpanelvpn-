@@ -2066,6 +2066,10 @@ async def get_stats(_=Depends(require_auth)):
         total_links = len(LINKS)
         active_links = sum(1 for l in LINKS.values() if l.get("active", True) and not is_link_expired(l))
         total_traffic = sum(l.get("used_bytes", 0) for l in LINKS.values())
+        protocol_counts = {}
+        for link in LINKS.values():
+            protocol = str(link.get("protocol", DEFAULT_PROTOCOL))
+            protocol_counts[protocol] = protocol_counts.get(protocol, 0) + 1
     async with SUBS_LOCK:
         subs_count = len(SUBS)
 
@@ -2082,6 +2086,7 @@ async def get_stats(_=Depends(require_auth)):
         "total_links": total_links,
         "links_count": total_links,
         "active_links": active_links,
+        "protocol_counts": protocol_counts,
         "subs_count": subs_count,
         "hourly": dict(hourly_traffic),
         "hourly_traffic": dict(hourly_traffic),
