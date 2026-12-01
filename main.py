@@ -2605,6 +2605,7 @@ button{background:#7628d8;font-weight:700;cursor:pointer}button:disabled{opacity
 <main class="wrap">
 <header class="brand"><div><b>POMP NET MOHAMMAD · SUPER JINX</b><h1>پنل اختصاصی نمایندگی</h1><div class="muted">هر نماینده فقط به داده‌ها و کانفیگ‌های متعلق به حساب خودش دسترسی دارد.</div></div><button id="logout" style="max-width:130px">خروج امن</button></header>
 <section class="card" id="profile">در حال دریافت اطلاعات حساب...</section>
+<section class="card"><h2>امنیت حساب نمایندگی</h2><p class="muted">رمز اختصاصی خود را تغییر دهید؛ حداقل ۱۲ نویسه لازم است.</p><form id="rep-password-form" class="grid"><label>رمز فعلی<input id="rep-current-password" type="password" autocomplete="current-password" required></label><label>رمز جدید<input id="rep-new-password" type="password" autocomplete="new-password" minlength="12" required></label><label>تکرار رمز جدید<input id="rep-confirm-password" type="password" autocomplete="new-password" minlength="12" required></label><button type="submit">تغییر رمز عبور</button></form></section>
 <section class="card" id="rep-configs" hidden><h2>مدیریت کانفیگ‌های اختصاصی</h2><form id="rep-config-form" class="grid">
 <label>نام کانفیگ<input id="rep-link-label" maxlength="80" placeholder="نام کانفیگ"></label>
 <label>پروتکل<select id="rep-link-protocol"><option value="vless-ws">VLESS · WebSocket</option><option value="trojan-ws">Trojan · WebSocket</option><option value="xhttp-packet-up">VLESS · XHTTP packet-up</option><option value="xhttp-stream-up">VLESS · XHTTP stream-up</option></select></label>
@@ -2652,6 +2653,7 @@ Promise.all([api("/api/representative/me"),api("/api/representative/sections")])
  if(sections.includes("news")){jobs.push(api("/api/representative/news").then(n=>{$("news").innerHTML=(n.news||[]).map(v=>'<article class="item"><h3>'+esc(v.title)+'</h3><p>'+esc(v.content)+'</p><small>'+esc(v.category||"اطلاعیه")+'</small></article>').join("")||"اطلاعیه‌ای منتشر نشده است"}))}
  await Promise.all(jobs);
 }).catch(()=>location.href="/representative/login");
+$("rep-password-form").addEventListener("submit",async e=>{e.preventDefault();const current=$("rep-current-password").value,next=$("rep-new-password").value,confirmValue=$("rep-confirm-password").value;if(next.length<12){alert("رمز جدید باید حداقل ۱۲ نویسه باشد.");return}if(next!==confirmValue){alert("تکرار رمز جدید یکسان نیست.");return}const b=e.currentTarget.querySelector("button");b.disabled=true;try{await api("/api/representative/change-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({current_password:current,new_password:next})});e.currentTarget.reset();alert("رمز نمایندگی تغییر کرد. نشست‌های دیگر بسته شدند.")}catch(err){alert(err.message)}finally{b.disabled=false}});
 $("logout").onclick=()=>api("/api/representative/logout",{method:"POST"}).then(()=>location.href="/representative/login");
 </script></html>"""
     return HTMLResponse(page)
