@@ -200,9 +200,14 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(legacy, stored)
 
 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin").strip()
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+if len(ADMIN_PASSWORD) < 12:
+    raise RuntimeError("Set ADMIN_PASSWORD in the deployment environment (minimum 12 characters).")
+
 AUTH = {
-    "username": os.environ.get("ADMIN_USERNAME", "POMP NET MOHAMMAD"),
-    "password_hash": hash_password(os.environ.get("ADMIN_PASSWORD", "POMP NET MOHAMMAD")),
+    "username": ADMIN_USERNAME,
+    "password_hash": hash_password(ADMIN_PASSWORD),
 }
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
