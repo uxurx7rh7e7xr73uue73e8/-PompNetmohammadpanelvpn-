@@ -493,7 +493,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <form id="setup-form" hidden>
         <div class="hint-box"><span class="hint-title">FIRST ACCESS · CREATE YOUR KEY</span><span class="hint-creds">برای اولین ورود، نام کاربری و رمز اختصاصی خودت را بساز. این رمز به‌صورت امن ذخیره می‌شود.</span></div>
-        <div class="field-group"><label class="field-label">نام کاربری مدیر</label><div class="input-wrapper"><input type="text" id="setup-username" value="ADMIN_tanel9990" minlength="3" maxlength="64" required autocomplete="username"></div></div>
+        <div class="field-group"><label class="field-label">نام کاربری مدیر</label><div class="input-wrapper"><input type="text" id="setup-username" value="" placeholder="ADMIN_tanel9990" minlength="3" maxlength="64" required autocomplete="username"></div></div>
         <div class="field-group"><label class="field-label">ساخت رمز عبور دائمی</label><div class="input-wrapper"><input type="password" id="setup-password" minlength="12" required autocomplete="new-password"></div></div>
         <div class="field-group"><label class="field-label">تکرار رمز عبور</label><div class="input-wrapper"><input type="password" id="setup-confirm" minlength="12" required autocomplete="new-password"></div></div>
         <div class="field-group"><label class="field-label">کد امنیتی</label><div class="captcha-row"><div class="captcha-badge" id="setup-captcha-display">__CAPTCHA_CODE__</div><button type="button" class="reload-captcha-btn" onclick="refreshSetupCaptcha()"><i class="ti ti-reload"></i></button><div class="input-wrapper" style="width:120px"><input type="text" id="setup-captcha" maxlength="5" required placeholder="CODE"></div></div><input type="hidden" id="setup-captcha-id" value="__CAPTCHA_ID__"></div>
@@ -639,7 +639,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         document.getElementById(authSetupRequired ? 'setup-form' : 'login-form').hidden = false;
         if (authSetupRequired) {
           document.getElementById('welcome-message').textContent = 'اولین ورود است؛ رمز دائمی پنل را خودت بساز.';
-          document.getElementById('setup-username').value = status.username || 'ADMIN_tanel9990';
+          document.getElementById('setup-username').value = status.username || '';
         } else {
           document.getElementById('username').value = status.username || '';
         }
