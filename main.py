@@ -45,6 +45,7 @@ app = FastAPI(title=f"{APP_NAME} v{APP_VERSION} stable", docs_url=None, redoc_ur
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 DATA_FILE = DATA_DIR / "technamooz_state.json"
 SECRET_FILE = DATA_DIR / "technamooz_secret.key"
+SUPPORT_CARD_FILE = DATA_DIR / "pompnet_support_card.txt"
 SAVE_LOCK = asyncio.Lock()
 
 
@@ -342,17 +343,54 @@ async def startup():
             logger.warning("A unique first-deploy admin password was generated. Read it from %s; the password is not printed to logs.", INITIAL_CREDENTIALS_FILE)
         await save_state()
 
-    if not NEWS:
-        seed_id = "pompnet-official-launch-note"
+    # Add the three official launch posts once. Existing news and admin-created posts are preserved.
+    official_posts = [
+        {
+            "id": "pompnet-news-super-jinx-identity",
+            "title": "SUPER JINX؛ امضای تازه POMP NET",
+            "category": "هویت و تجربه کاربری",
+            "content": "هویت بصری مشکی و بنفش نئونی، حرکت‌های ظریف و طراحی واکنش‌گرا برای تجربه‌ای یکپارچه در ورود، داشبورد و صفحات اشتراک توسعه داده شده‌اند.",
+        },
+        {
+            "id": "pompnet-news-install-security",
+            "title": "امنیت هر نصب، مستقل از نصب دیگر",
+            "category": "امنیت و استقرار",
+            "content": "در راه‌اندازی خودکار، هر استقرار می‌تواند رمز اولیه منحصربه‌فرد داشته باشد. برای حفظ اطلاعات، Volume پایدار و تنظیم امن متغیرهای محرمانه ضروری است.",
+        },
+        {
+            "id": "pompnet-news-verifiable-features",
+            "title": "واقعی بودن یعنی قابل‌آزمایش بودن",
+            "category": "شفافیت فنی",
+            "content": "سبز شدن تست‌های نرم‌افزاری به‌تنهایی اثبات‌کننده فعال بودن VPN، پورت عمومی ۴۴۳ یا اتصال v2rayNG نیست. این موارد باید روی سرور و کلاینت واقعی جداگانه آزمایش شوند.",
+        },
+    ]
+    news_changed = False
+    for post in official_posts:
+        if post["id"] not in NEWS:
+            now = datetime.now().isoformat()
+            NEWS[post["id"]] = {
+                **post,
+                "published": True,
+                "created_at": now,
+                "published_at": now,
+            }
+            news_changed = True
+
+    seed_id = "pompnet-official-launch-note"
+    if seed_id not in NEWS:
+        now = datetime.now().isoformat()
         NEWS[seed_id] = {
             "id": seed_id,
             "title": "تعهد POMP NET MOHAMMAD؛ توسعه با شفافیت، نه وعده",
             "category": "بیانیه رسمی تیم",
             "content": "در POMP NET MOHAMMAD هر قابلیت باید قابل بررسی باشد. تغییرات پنل، اخبار رسمی و دسترسی همکاران از مسیرهای مشخص مدیریت می‌شوند. موفقیت تست‌های کد به‌تنهایی به معنی تأیید استقرار آنلاین یا اتصال واقعی VPN نیست؛ هرکدام جداگانه آزمایش و اعلام خواهند شد. از همراهی شما برای ساخت تجربه‌ای پایدارتر و مسئولانه سپاسگزاریم.",
             "published": True,
-            "created_at": datetime.now().isoformat(),
-            "published_at": datetime.now().isoformat(),
+            "created_at": now,
+            "published_at": now,
         }
+        news_changed = True
+
+    if news_changed:
         await save_state()
 
     await ensure_default_link()
@@ -939,16 +977,40 @@ async def system_info(_=Depends(require_auth)):
 
 
 # ── POMP NET MOHAMMAD Support & Representative Management ────────────────────
+def _get_support_card_number() -> str:
+    env_value = "".join(ch for ch in os.environ.get("POMP_SUPPORT_CARD_NUMBER", "") if ch.isdigit())
+    if len(env_value) == 16:
+        return env_value
+    try:
+        stored = "".join(ch for ch in SUPPORT_CARD_FILE.read_text(encoding="utf-8") if ch.isdigit())
+        return stored if len(stored) == 16 else ""
+    except (OSError, UnicodeError):
+        return ""
+
+
 @app.get("/api/support-info")
 async def support_info(_=Depends(require_auth)):
-    # The bank card is supplied only through the host's private environment settings.
-    # It is never committed to the public repository.
-    card_number = "".join(ch for ch in os.environ.get("POMP_SUPPORT_CARD_NUMBER", "") if ch.isdigit())
+    # Admin-only endpoint. The card is stored in the persistent data volume, never in Git.
+    card_number = _get_support_card_number()
     return {
         "cardholder": "آقای محمدی",
         "card_number": card_number,
         "configured": len(card_number) == 16,
     }
+
+
+@app.post("/api/admin/support-card")
+async def save_support_card(request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    card_number = "".join(ch for ch in str(body.get("card_number", "")) if ch.isdigit())
+    if len(card_number) != 16:
+        raise HTTPException(status_code=400, detail="شماره کارت باید دقیقاً ۱۶ رقم باشد")
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = SUPPORT_CARD_FILE.with_suffix(".tmp")
+    temporary.write_text(card_number, encoding="utf-8")
+    os.chmod(temporary, 0o600)
+    temporary.replace(SUPPORT_CARD_FILE)
+    return {"ok": True, "configured": True, "cardholder": "آقای محمدی"}
 
 
 @app.get("/api/news")
