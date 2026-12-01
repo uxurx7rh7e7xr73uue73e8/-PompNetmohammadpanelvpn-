@@ -290,7 +290,7 @@ async def startup():
         from xray_core import AUTO_APPLY, reconcile_loop
         if AUTO_APPLY:
             app.state.xray_reconciler = asyncio.create_task(
-                reconcile_loop(lambda: LINKS, logger)
+                reconcile_loop(lambda: LINKS, logger, save_state)
             )
     except Exception as e:
         logger.error("Xray reconciler could not start: %s", e)
