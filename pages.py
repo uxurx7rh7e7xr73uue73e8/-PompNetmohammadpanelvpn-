@@ -3377,6 +3377,7 @@ function renderContent(d){{
 
   window._pompnetSubUrl  = subUrl;
   window._pompnetSubName = d.name;
+  window._pompnetSubKind = d.is_single ? 'اشتراک اختصاصی' : 'کل گروه';
   window._pompnetLinks   = d.links.map(l => ({{
     vless : l.vless_link,
     sub   : l.sub_url + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : ''),
@@ -3396,7 +3397,7 @@ function renderContent(d){{
           <i class="ti ti-copy"></i> کپی لینک ساب
         </button>
         <button class="btn btn-g" style="padding:7px 12px;font-size:10.5px"
-          onclick="showQR(window._pompnetSubName + ' ${{d.is_single ? '— اشتراک اختصاصی' : '— کل گروه'}}', window._pompnetSubUrl)">
+          onclick="showQR(window._pompnetSubName + ' — ' + window._pompnetSubKind, window._pompnetSubUrl)">
           <i class="ti ti-qrcode"></i> QR کل
         </button>
       </div>
@@ -3676,7 +3677,6 @@ body {background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),tr
 .cfg-tear:before,.cfg-tear:after {border-color:rgba(177,123,255,.24)!important}
 .sub-owner-credit {border-color:rgba(139,53,255,.32)!important;background:linear-gradient(100deg,rgba(139,53,255,.13),rgba(9,7,17,.8))!important}
 .footer a {color:#bd8cff!important}
-}
 """
 def get_public_page_html(uuid_key):
     document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
