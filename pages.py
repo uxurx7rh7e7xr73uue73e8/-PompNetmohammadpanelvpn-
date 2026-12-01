@@ -3556,14 +3556,11 @@ def _super_jinx_inject_visual_layer(document):
     orbit = '<div class="sj-orbit" aria-hidden="true"></div>'
     if "</head>" in document:
         document = document.replace("</head>", style + "</head>", 1)
-        body_open = re.search(r"<body\\b[^>]*>", document, flags=re.IGNORECASE)
-        if body_open:
-            document = document[:body_open.end()] + orbit + document[body_open.end():]
-        return document
-    if "<body" in document:
-        body_open = re.search(r"<body\\b[^>]*>", document, flags=re.IGNORECASE)
-        if body_open:
-            return document[:body_open.end()] + style + orbit + document[body_open.end():]
+    body_start = document.lower().find("<body")
+    if body_start >= 0:
+        body_end = document.find(">", body_start)
+        if body_end >= 0:
+            return document[:body_end + 1] + orbit + document[body_end + 1:]
     return style + document
 
 LOGIN_HTML = _super_jinx_inject_visual_layer(LOGIN_HTML)
