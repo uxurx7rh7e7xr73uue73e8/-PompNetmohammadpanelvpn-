@@ -11,6 +11,11 @@ RUN python -m pip install --no-cache-dir --upgrade pip \
 
 COPY . /app
 
+# Railway's dashboard Start Command can replace Docker CMD. Keep startup in
+# ENTRYPOINT so a literal "$PORT" in an overridden command cannot crash uvicorn.
+RUN chmod +x /app/docker-entrypoint.sh
+
 EXPOSE 8080
 
-CMD ["sh", "-c", "exec python -m uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD []
