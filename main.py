@@ -223,10 +223,6 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12:
     raise RuntimeError("ADMIN_PASSWORD must contain at least 12 characters.")
 
-# Each fresh deployment gets its own cryptographically random password unless
-# the operator explicitly supplies ADMIN_PASSWORD through the hosting secret store.
-INITIAL_ADMIN_PASSWORD = ADMIN_PASSWORD or secrets.token_urlsafe(18)
-INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
 AUTH_STATE_LOADED = False
 
 AUTH = {
