@@ -2150,7 +2150,12 @@ async def make_link(
     else:
         final_speed_bytes = parse_speed_to_bytes(speed_limit_value, speed_limit_unit) if speed_limit_value > 0 else 0
 
-    proto = protocol if protocol in PROTOCOLS else DEFAULT_PROTOCOL
+    proto = str(protocol or DEFAULT_PROTOCOL).strip().lower()
+    if proto not in PROTOCOLS:
+        raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
+    final_port = int(port or DEFAULT_PORT)
+    if not 1 <= final_port <= 65535:
+        raise HTTPException(status_code=400, detail="پورت باید بین ۱ تا ۶۵۵۳۵ باشد")
     fp = (fingerprint or DEFAULT_FINGERPRINT).strip()
     if fp not in FINGERPRINTS:
         fp = DEFAULT_FINGERPRINT
@@ -2167,7 +2172,7 @@ async def make_link(
         "protocol": proto,
         "fingerprint": fp,
         "alpn": (alpn or "").strip(),
-        "port": port or DEFAULT_PORT,
+        "port": final_port,
         "ip_limit": max(0, int(ip_limit or 0)),
         "speed_limit_bytes": final_speed_bytes,
         "clean_ip": (clean_ip or "").strip(),
@@ -2182,9 +2187,12 @@ async def make_link(
             if sub is None:
                 raise HTTPException(status_code=400, detail="گروه اشتراک انتخاب‌شده وجود ندارد")
             async with LINKS_LOCK:
+                group_link_ids = sub.setdefault("link_ids", [])
+                if uid not in group_link_ids and len(group_link_ids) >= 10:
+                    raise HTTPException(status_code=400, detail="هر گروه اشتراک حداکثر ۱۰ کانفیگ می‌پذیرد")
                 LINKS[uid] = link_data
-                if uid not in sub.setdefault("link_ids", []):
-                    sub["link_ids"].append(uid)
+                if uid not in group_link_ids:
+                    group_link_ids.append(uid)
     else:
         async with LINKS_LOCK:
             LINKS[uid] = link_data
