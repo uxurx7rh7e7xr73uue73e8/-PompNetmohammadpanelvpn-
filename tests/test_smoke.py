@@ -7,7 +7,7 @@ os.environ.setdefault("SECRET_KEY", "ci-only-secret-key-never-use-in-production"
 os.environ.setdefault("DATA_DIR", "/tmp/pompnet-ci-data")
 
 from fastapi.testclient import TestClient
-from main import app, PROTOCOLS, generate_config_link
+from main import app, PROTOCOLS, generate_config_link, generate_config_label, LINKS
 
 
 class PanelSmokeTests(unittest.TestCase):
@@ -29,6 +29,19 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('value="admin"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
 
+    def test_auto_config_names_are_distinctive_and_collision_checked(self):
+        original = dict(LINKS)
+        try:
+            LINKS.clear()
+            first = generate_config_label()
+            LINKS["existing-test-id"] = {"label": first}
+            second = generate_config_label()
+            self.assertTrue(first.startswith("👑 POMP NET • "))
+            self.assertTrue(second.startswith("👑 POMP NET • "))
+            self.assertNotEqual(first, second)
+        finally:
+            LINKS.clear()
+            LINKS.update(original)
     def test_login_art_asset_is_served(self):
         response = self.client.get("/assets/pompnet-login.svg")
         self.assertEqual(response.status_code, 200)
