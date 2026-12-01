@@ -510,8 +510,8 @@ class PanelSmokeTests(unittest.TestCase):
         uuid_bytes = bytes.fromhex(expected_uuid.replace("-", ""))
         domain = b"example.com"
         header = (
-            b"\\x00" + uuid_bytes + b"\\x00" + b"\\x01"
-            + (443).to_bytes(2, "big") + b"\\x02"
+            b"\x00" + uuid_bytes + b"\x00" + b"\x01"
+            + (443).to_bytes(2, "big") + b"\x02"
             + bytes([len(domain)]) + domain + b"payload"
         )
         parsed = asyncio.run(parse_vless_header(header, expected_uuid))
