@@ -1029,7 +1029,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
             raise HTTPException(status_code=403, detail="Password required or incorrect")
 
     host = get_host(request)
-    link_ids = sub.get("link_ids", [])
+    link_ids = list(sub.get("link_ids", []))[:10]
     valid_links = []
 
     async with LINKS_LOCK:
@@ -1539,7 +1539,7 @@ async def list_subs(request: Request, _=Depends(require_auth)):
             item["sub_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}"
             item["clash_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}/clash"
             item["singbox_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}/singbox"
-            link_ids = list(sub.get("link_ids", []))
+            link_ids = list(sub.get("link_ids", []))[:10]
             async with LINKS_LOCK:
                 group_links = [LINKS[lid] for lid in link_ids if lid in LINKS]
             item["links_count"] = len(group_links)
@@ -1563,6 +1563,8 @@ async def patch_sub(sub_id: str, request: Request, _=Depends(require_auth)):
             sub["desc"] = str(body["desc"]).strip()[:200]
         if "link_ids" in body and isinstance(body["link_ids"], list):
             requested = list(dict.fromkeys(str(x) for x in body["link_ids"]))
+            if len(requested) > 10:
+                raise HTTPException(status_code=400, detail="هر گروه حداکثر می‌تواند ۱۰ کانفیگ داشته باشد")
             async with LINKS_LOCK:
                 missing = [x for x in requested if x not in LINKS]
                 if missing:
@@ -1619,6 +1621,8 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
                     old_sub = SUBS[old_sub_id]
                     old_sub["link_ids"] = [x for x in old_sub.get("link_ids", []) if x != link_id]
                 if link_id not in lids:
+                    if len(lids) >= 10:
+                        raise HTTPException(status_code=400, detail="ظرفیت گروه تکمیل است؛ حداکثر ۱۰ کانفیگ مجاز است")
                     lids.append(link_id)
                 link["sub_id"] = sub_id
             else:
@@ -1656,7 +1660,7 @@ async def public_sub_data(uuid_key: str, request: Request):
     tot_limit = 0
 
     async with LINKS_LOCK:
-        for lid in sub.get("link_ids", []):
+        for lid in list(sub.get("link_ids", []))[:10]:
             lk = LINKS.get(lid)
             if not lk:
                 continue
