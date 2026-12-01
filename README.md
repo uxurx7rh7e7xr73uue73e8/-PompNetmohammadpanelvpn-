@@ -103,6 +103,16 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 - مقدار تصادفی و محرمانه‌ای برای `SECRET_KEY` تنظیم کنید.
 - برای فعال‌سازی ربات، `TELEGRAM_BOT_TOKEN` و `TELEGRAM_ADMIN_IDS` را در Variables قرار دهید.
 
+## 🖥️ نصب مستقل روی VPS
+
+برای اجرای پنل و هسته Xray روی یک VPS تمیز Ubuntu 22.04/24.04، نصب‌کننده اختصاصی POMP NET آماده شده است. این مسیر Xray Core رسمی، Nginx، TLS دامنه، سرویس‌های systemd، همگام‌سازی کاربران و ثبت آمار مصرف را پیکربندی می‌کند.
+
+راهنمای کامل: `VPS_INSTALL_FA.md`
+
+نصب‌کننده: `deploy/install-ubuntu.sh`
+
+> این نصب‌کننده روی سرور دارای PasarGuard/Marzban فعال یا پورت‌های اشغال‌شده 80/443 اجرا نمی‌شود تا سرویس‌ها و داده‌های قبلی دست‌نخورده بمانند. نصب موفق، جایگزین تست v2rayNG از اینترنت بیرونی نیست.
+
 ## 🚄 استقرار روی Railway
 
 1. مخزن را به‌عنوان Source سرویس Web متصل کنید.
@@ -145,8 +155,12 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ├── relay_vless.py
 ├── speed_limit.py
 ├── xhttp_siz10.py
+├── xray_core.py
 ├── requirements.txt
 ├── Procfile
+├── deploy/
+│   ├── install-ubuntu.sh
+│   └── pompnet-xray.service
 ├── railway.json
 ├── assets/
 │   └── pompnet-login.svg
@@ -158,6 +172,8 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ├── SECURITY.md
 ├── SECURITY_AUDIT_FA.md
 ├── DEPLOYMENT_FA.md
+├── VPS_INSTALL_FA.md
+├── XRAY_DEPLOYMENT_FA.md
 ├── DEBUG_REPORT_FA.md
 ├── CHANGELOG_FIXES_FA.md
 ├── POMP_NET_CHANGELOG.md
