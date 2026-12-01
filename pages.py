@@ -484,8 +484,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       </div>
 
       <div class="hint-box">
-        <span class="hint-title" id="i18n-hint">Admin login</span>
-        <span class="hint-creds">نام کاربری و رمز عبور خود را وارد کنید</span>
+        <span class="hint-title" id="i18n-hint">SUPER JINX ACCESS</span>
+        <span class="hint-creds">دسترسی اختصاصی مدیر · اطلاعات ورود را خودتان وارد کنید</span>
       </div>
 
       <form id="login-form">
@@ -688,14 +688,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#060f1d;--bg2:#0a1628;--bg3:#0e1e35;
-  --card:#0d1b2e;--card-b:rgba(59,130,246,0.13);--card-bh:rgba(59,130,246,0.28);
-  --accent:#3B82F6;--accent2:#60A5FA;--accent-d:rgba(59,130,246,0.12);
+  --bg:#050509;--bg2:#0b0812;--bg3:#120b1d;
+  --card:#100b19;--card-b:rgba(139,53,255,0.18);--card-bh:rgba(139,53,255,0.38);
+  --accent:#8B35FF;--accent2:#B783FF;--accent-d:rgba(139,53,255,0.14);
   --green:#10B981;--green-bg:rgba(16,185,129,0.1);--green-t:#34D399;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#F87171;
   --amber:#F59E0B;--amber-bg:rgba(245,158,11,0.1);--amber-t:#FCD34D;
   --purple:#8B5CF6;--purple-bg:rgba(139,92,246,0.1);
-  --t1:#E8F4FF;--t2:#7BAED4;--t3:#3D6B8E;
+  --t1:#F6F0FF;--t2:#C1A7E8;--t3:#79638F;
   --sidebar-w:248px;--radius:16px;
   --shadow:0 4px 24px rgba(0,0,0,0.35);
 }
@@ -1359,6 +1359,41 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @media(prefers-reduced-motion:reduce){body::before,.logo-img,.mob-logo,.pg.on,.conn-live-dot,.pulse{animation:none!important}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
 .pomp-owner-banner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;margin:0 0 16px;padding:9px 16px;overflow:hidden;border:1px solid rgba(139,53,255,.25);border-radius:13px;background:linear-gradient(100deg,rgba(139,53,255,.12),rgba(12,9,20,.72));color:#cdb5f4;font-size:11px;line-height:1.8;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.18)}.pomp-owner-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,rgba(189,140,255,.10) 50%,transparent 75%);transform:translateX(-110%);animation:ownerSweep 9s ease-in-out infinite}.pomp-owner-banner strong{color:#fff;font-weight:800}.pomp-owner-spark{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#a56bff;box-shadow:0 0 12px rgba(165,107,255,.75);animation:ownerSpark 3.5s ease-in-out infinite}@keyframes ownerSweep{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes ownerSpark{0%,100%{opacity:.55;box-shadow:0 0 5px rgba(165,107,255,.35)}50%{opacity:1;box-shadow:0 0 13px rgba(165,107,255,.9)}}@media(max-width:520px){.pomp-owner-banner{font-size:10px;padding:8px 10px;gap:7px}}@media(prefers-reduced-motion:reduce){.pomp-owner-banner:before,.pomp-owner-spark{animation:none!important}}
+
+/* SUPER JINX support, news and representative workspace */
+.pn-hero,.pn-news-hero{position:relative;overflow:hidden;padding:26px;border:1px solid rgba(139,53,255,.25);border-radius:20px;background:radial-gradient(ellipse at 90% 0,rgba(139,53,255,.22),transparent 55%),linear-gradient(135deg,#130d20,#09070e);box-shadow:0 18px 48px rgba(0,0,0,.25);margin-bottom:18px}
+.pn-kicker{font-size:10px;letter-spacing:.16em;color:#bd91ff;font-weight:800;margin-bottom:10px}
+.pn-hero h2,.pn-news-hero h2{font-size:clamp(20px,3vw,28px);line-height:1.6;color:#fff;margin-bottom:8px}
+.pn-hero p,.pn-news-hero p{font-size:13px;line-height:2.1;color:#c4b4d7;max-width:850px}
+.pn-support-card{display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:start;padding:24px;border:1px solid rgba(139,53,255,.32);border-radius:18px;background:linear-gradient(140deg,rgba(139,53,255,.13),rgba(15,10,22,.95));margin-bottom:18px}
+.pn-card-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:rgba(139,53,255,.2);color:#c9a7ff;font-size:26px}
+.pn-support-card h3,.pn-form-card h3{color:#fff;font-size:17px;margin:4px 0 8px}
+.pn-support-card p{color:#b9a8cc;font-size:12px;line-height:1.9;margin-bottom:12px}
+.pn-card-number{font:800 21px/1.7 ui-monospace,monospace;letter-spacing:.07em;color:#fff;overflow-wrap:anywhere;margin:10px 0}
+.pn-card-owner,.pn-small{color:#b8a5ce;font-size:11px;line-height:1.9;margin:6px 0}
+.pn-quote{padding:18px 22px;border-right:3px solid #8b35ff;border-radius:12px;background:rgba(139,53,255,.08);color:#e7dafa;font-size:13px;line-height:2.1;margin:18px 0}
+.pn-quote strong{display:block;color:#bd91ff;margin-top:8px;font-size:11px}
+.pn-form-card{padding:20px;border:1px solid rgba(139,53,255,.2);border-radius:18px;background:rgba(15,10,22,.8);margin-bottom:18px}
+.pn-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pn-form label{display:flex;flex-direction:column;gap:7px;color:#c8b7dd;font-size:12px}
+.pn-form input,.pn-form textarea{width:100%;border:1px solid rgba(180,135,255,.2);border-radius:10px;background:#09070f;color:#fff;padding:11px;font:inherit;outline:none}
+.pn-form input:focus,.pn-form textarea:focus{border-color:#9c5aff;box-shadow:0 0 0 3px rgba(139,53,255,.12)}
+.pn-wide{grid-column:1/-1}
+.pn-table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.pn-count,.pn-status{font-size:11px;padding:5px 10px;border-radius:20px;background:rgba(139,53,255,.15);color:#d1b7ff}
+.pn-rep-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid rgba(139,53,255,.14)}
+.pn-rep-meta{color:#bba9d0;font-size:11px;line-height:2;overflow-wrap:anywhere}
+.pn-rep-name{color:#fff;font-weight:800;font-size:14px}
+.pn-rep-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pn-rep-actions select{background:#100b19;color:#eee;border:1px solid rgba(139,53,255,.25);border-radius:8px;padding:7px;font:inherit;font-size:11px}
+.pn-empty{padding:18px;text-align:center;color:#aa98bf;font-size:12px}
+.pn-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pn-news-card{padding:20px;border:1px solid rgba(139,53,255,.22);border-radius:17px;background:linear-gradient(145deg,rgba(26,16,40,.95),rgba(10,8,15,.95));min-height:210px}
+.pn-news-tag{display:inline-block;color:#c6a2ff;background:rgba(139,53,255,.14);padding:5px 9px;border-radius:20px;font-size:10px}
+.pn-news-card h3{font-size:15px;line-height:1.8;color:#fff;margin:14px 0 8px}
+.pn-news-card p{font-size:12px;line-height:2;color:#b9a9cb}
+.pn-news-card small{display:block;color:#8f79a9;margin-top:14px}
+@media(max-width:850px){.pn-news-grid{grid-template-columns:1fr}.pn-support-card{grid-template-columns:1fr}.pn-form{grid-template-columns:1fr}.pn-wide{grid-column:auto}.pn-rep-row{grid-template-columns:1fr}.pn-rep-actions{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1499,6 +1534,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
     <div class="nav-it" data-pg="testws"><i class="ti ti-wifi"></i> تست WebSocket</div>
     <div class="nav-it" data-pg="settings"><i class="ti ti-settings"></i> تنظیمات</div>
     <div class="nav-it" data-pg="telegram"><i class="ti ti-brand-telegram"></i> ربات تلگرام</div>
+    <div class="nav-it" data-pg="support-project"><i class="ti ti-heart-handshake"></i> حمایت پروژه</div>
+    <div class="nav-it" data-pg="representatives"><i class="ti ti-crown"></i> پنل نمایندگی</div>
+    <div class="nav-it" data-pg="news"><i class="ti ti-news"></i> اخبار رسمی</div>
     <div class="nav-it" data-pg="support"><i class="ti ti-headset"></i> پشتیبانی</div>
   </div>
   <div class="sb-foot">
@@ -1953,6 +1991,35 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
   <div class="g2" style="margin-top:18px"><div class="card"><div class="card-title"><i class="ti ti-sparkles"></i> قابلیت‌های ربات</div><div class="sr"><span class="sr-k">ساخت wizard کانفیگ</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">مدیریت لینک و گروه ساب</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">Long Polling مناسب Railway</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div></div><div class="card"><div class="card-title"><i class="ti ti-shield-check"></i> نکته امنیتی</div><p class="tb-sub" style="line-height:2">توکن فقط به ادمین پنل ارسال می‌شود و در رابط کاربری به‌صورت password نمایش داده می‌شود. برای پایداری بیشتر Railway، یک Volume روی /data نگه دارید و دسترسی Admin IDها را محدود کنید.</p></div></div>
 </section>
+<section class="pg" id="pg-support-project">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">همراهی شما، سوخت ادامه مسیر توسعه است.</div></div></div>
+  <div class="pn-hero"><div class="pn-kicker">POMP NET · COMMUNITY SUPPORT</div><h2>هر قدم شما، قدرتی برای ساختن قدم بعدی است.</h2><p>SUPER JINX با زمان، ایده و تلاش ساخته می‌شود. اگر این مسیر برای شما ارزشمند بوده، حمایت داوطلبانه‌تان کمک می‌کند زیرساخت، کیفیت و تجربه کاربری را بهتر کنیم. همراهی شما سرمایه اعتماد ماست؛ نه یک تعهد و نه شرط استفاده از پروژه.</p></div>
+  <div class="pn-support-card"><div class="pn-card-icon"><i class="ti ti-heart-filled"></i></div><div><div class="pn-kicker">VOLUNTARY PROJECT SUPPORT</div><h3>حمایت به نام آقای محمدی</h3><p>شماره کارت از تنظیم محرمانه سرویس خوانده می‌شود و در سورس عمومی نگهداری نمی‌شود.</p><div class="pn-card-number" id="support-card-number">در حال بررسی تنظیمات امن...</div><div class="pn-card-owner">به نام: <strong id="support-card-holder">آقای محمدی</strong></div><button class="btn btn-p" id="support-card-copy" onclick="copySupportCard()" disabled><i class="ti ti-copy"></i> کپی شماره کارت</button><div class="pn-small" id="support-card-state">برای نمایش شماره کارت، مقدار محرمانه POMP_SUPPORT_CARD_NUMBER را در تنظیمات میزبان ثبت کنید.</div></div></div>
+  <div class="pn-quote">«ما فقط یک پنل نمی‌سازیم؛ هر روز تجربه‌ای امن‌تر، شفاف‌تر و حرفه‌ای‌تر خلق می‌کنیم. ممنون که بخشی از این مسیر هستید.»<strong>— تیم POMP NET MOHAMMAD</strong></div>
+</section>
+<section class="pg" id="pg-representatives">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-crown"></i> مدیریت نمایندگان</div><div class="tb-sub">ثبت، پیگیری و مدیریت پرونده‌های همکاری در همین پنل</div></div><button class="btn btn-p btn-sm" onclick="loadRepresentatives()"><i class="ti ti-refresh"></i> بروزرسانی</button></div>
+  <div class="pn-hero"><div class="pn-kicker">SUPER JINX · PARTNER NETWORK</div><h2>شبکه‌ای حرفه‌ای؛ بر پایه اعتماد، پاسخ‌گویی و رشد مشترک.</h2><p>پرونده هر همکار با اطلاعات تماس، محدوده فعالیت، درصد همکاری و وضعیت مستقل ذخیره می‌شود. ثبت پرونده به‌معنی تأیید نمایندگی یا ایجاد دسترسی ورود برای نماینده نیست؛ فعال‌سازی فقط با تأیید مدیر انجام می‌شود.</p></div>
+  <div class="pn-form-card"><h3><i class="ti ti-user-plus"></i> ثبت نماینده جدید</h3><form id="representative-form" class="pn-form">
+    <label>نام و نام خانوادگی<input id="rep-name" maxlength="80" required placeholder="نام کامل نماینده"></label>
+    <label>شماره تماس<input id="rep-phone" maxlength="40" inputmode="tel" placeholder="شماره تماس"></label>
+    <label>شهر / محدوده فعالیت<input id="rep-city" maxlength="80" placeholder="مثلاً تهران"></label>
+    <label>درصد همکاری<input id="rep-commission" type="number" min="0" max="100" step="0.5" value="0"></label>
+    <label class="pn-wide">یادداشت مدیر<textarea id="rep-note" maxlength="300" rows="2" placeholder="توضیحات و شرایط توافق‌شده"></textarea></label>
+    <button class="btn btn-p pn-wide" type="submit"><i class="ti ti-device-floppy"></i> ذخیره پرونده نماینده</button>
+  </form></div>
+  <div class="pn-form-card"><div class="pn-table-head"><h3>پرونده‌های ثبت‌شده</h3><span class="pn-count" id="rep-count">۰ پرونده</span></div><div id="representative-list" class="pn-empty">برای نمایش پرونده‌ها در حال دریافت اطلاعات هستیم...</div></div>
+</section>
+<section class="pg" id="pg-news">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار و اطلاعیه‌های رسمی</div><div class="tb-sub">آخرین پیام‌های تیم POMP NET MOHAMMAD</div></div></div>
+  <div class="pn-news-hero"><div class="pn-kicker">OFFICIAL PROJECT JOURNAL</div><h2>آینده را با کیفیت می‌سازیم؛ نه با وعده‌های توخالی.</h2><p>اینجا محل انتشار تغییرات و اطلاعیه‌های رسمی پروژه است. وضعیت قابلیت‌ها را شفاف اعلام می‌کنیم؛ تست کد، استقرار آنلاین و اتصال واقعی شبکه سه موضوع جداگانه‌اند.</p></div>
+  <div class="pn-news-grid">
+    <article class="pn-news-card"><span class="pn-news-tag">هویت و تجربه کاربری</span><h3>SUPER JINX؛ امضای تازه POMP NET</h3><p>هویت بصری مشکی و بنفش نئونی، حرکت‌های ظریف و طراحی واکنش‌گرا برای تجربه‌ای یکپارچه در ورود، داشبورد و صفحات اشتراک توسعه داده شده‌اند.</p><small>اطلاعیه رسمی پروژه</small></article>
+    <article class="pn-news-card"><span class="pn-news-tag">امنیت و استقرار</span><h3>امنیت هر نصب، مستقل از نصب دیگر</h3><p>در راه‌اندازی خودکار، هر استقرار می‌تواند رمز اولیه منحصربه‌فرد داشته باشد. برای حفظ اطلاعات، Volume پایدار و تنظیم امن متغیرهای محرمانه ضروری است.</p><small>راهنمای امنیتی</small></article>
+    <article class="pn-news-card"><span class="pn-news-tag">شفافیت فنی</span><h3>واقعی بودن یعنی قابل‌آزمایش بودن</h3><p>سبز شدن تست‌های نرم‌افزاری به‌تنهایی اثبات‌کننده فعال بودن VPN، پورت عمومی ۴۴۳ یا اتصال v2rayNG نیست. این موارد باید روی سرور و کلاینت واقعی جداگانه آزمایش شوند.</p><small>تعهد شفافیت POMP NET</small></article>
+  </div>
+  <div class="pn-quote">«اعتبار یک پروژه با تعداد قابلیت‌های نوشته‌شده سنجیده نمی‌شود؛ با چیزهایی سنجیده می‌شود که واقعاً کار می‌کنند.»<strong>— POMP NET MOHAMMAD</strong></div>
+</section>
 <section class="pg" id="pg-support">
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-headset"></i> پشتیبانی</div></div></div>
   <div class="srv-panel">
@@ -2132,10 +2199,51 @@ function closeSb(){sb.classList.remove('open');overlay.classList.remove('show')}
 document.getElementById('open-sb').addEventListener('click',openSb);
 document.getElementById('close-sb').addEventListener('click',closeSb);
 overlay.addEventListener('click',closeSb);
+
+function escapePanelText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+async function loadSupportCard(){
+  const number=document.getElementById('support-card-number'),state=document.getElementById('support-card-state'),copy=document.getElementById('support-card-copy');
+  if(!number)return;
+  number.textContent='در حال دریافت تنظیمات...';copy.disabled=true;
+  try{
+    const r=await authF('/api/support-info'),d=await r.json();
+    document.getElementById('support-card-holder').textContent=d.cardholder||'آقای محمدی';
+    if(d.configured){number.textContent=d.card_number;state.textContent='شماره کارت از تنظیمات محرمانه میزبان دریافت شد.';copy.disabled=false;}
+    else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='در Variables سرویس، مقدار POMP_SUPPORT_CARD_NUMBER را با شماره ۱۶ رقمی وارد کنید. شماره کارت در GitHub ذخیره نشده است.';}
+  }catch(e){number.textContent='دریافت اطلاعات ناموفق بود';state.textContent='اتصال به سرویس را بررسی کنید.';}
+}
+async function copySupportCard(){
+  const value=document.getElementById('support-card-number')?.textContent||'';
+  if(!/^\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
+  try{await navigator.clipboard.writeText(value);toast('شماره کارت کپی شد','ok')}catch(e){toast('کپی خودکار در این مرورگر در دسترس نیست','err')}
+}
+async function loadRepresentatives(){
+  const box=document.getElementById('representative-list');if(!box)return;
+  box.textContent='در حال دریافت پرونده‌ها...';
+  try{
+    const r=await authF('/api/representatives'),d=await r.json(),items=d.representatives||[];
+    document.getElementById('rep-count').textContent=items.length+' پرونده';
+    if(!items.length){box.innerHTML='<div class="pn-empty">هنوز پرونده نماینده‌ای ثبت نشده است. اولین همکار را از فرم بالا اضافه کنید.</div>';return}
+    const labels={pending:'در انتظار بررسی',active:'فعال',suspended:'تعلیق‌شده',rejected:'ردشده'};
+    box.innerHTML=items.map(x=>'<div class="pn-rep-row"><div><div class="pn-rep-name">'+escapePanelText(x.name)+'</div><div class="pn-rep-meta">شناسه: '+escapePanelText(x.id)+' · '+escapePanelText(x.city||'محدوده ثبت نشده')+'<br>تماس: '+escapePanelText(x.phone||'ثبت نشده')+' · همکاری: '+escapePanelText(x.commission)+'٪<br>وضعیت: '+escapePanelText(labels[x.status]||x.status)+'<br>'+escapePanelText(x.note||'بدون یادداشت')+'</div></div><div class="pn-rep-actions"><select aria-label="وضعیت نماینده" onchange="setRepresentativeStatus(\''+escapePanelText(x.id)+'\',this.value)"><option value="pending" '+(x.status==='pending'?'selected':'')+'>در انتظار</option><option value="active" '+(x.status==='active'?'selected':'')+'>فعال</option><option value="suspended" '+(x.status==='suspended'?'selected':'')+'>تعلیق</option><option value="rejected" '+(x.status==='rejected'?'selected':'')+'>رد</option></select><button class="btn btn-g btn-sm" onclick="deleteRepresentative(\''+escapePanelText(x.id)+'\')">حذف</button></div></div>').join('');
+  }catch(e){box.textContent='دریافت پرونده‌ها ناموفق بود.'}
+}
+document.getElementById('representative-form')?.addEventListener('submit',async ev=>{
+  ev.preventDefault();const button=ev.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+  const payload={name:document.getElementById('rep-name').value,phone:document.getElementById('rep-phone').value,city:document.getElementById('rep-city').value,commission:document.getElementById('rep-commission').value,note:document.getElementById('rep-note').value};
+  try{const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا در ثبت');ev.currentTarget.reset();document.getElementById('rep-commission').value='0';toast('پرونده نماینده ذخیره شد','ok');loadRepresentatives()}catch(e){toast(e.message||'ثبت ناموفق بود','err')}finally{button.disabled=false}
+});
+async function setRepresentativeStatus(id,status){
+  try{const r=await authF('/api/representatives/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});if(!r.ok)throw new Error();toast('وضعیت نماینده به‌روزرسانی شد','ok');loadRepresentatives()}catch(e){toast('به‌روزرسانی وضعیت ناموفق بود','err');loadRepresentatives()}
+}
+async function deleteRepresentative(id){
+  if(!confirm('پرونده این نماینده حذف شود؟'))return;
+  try{const r=await authF('/api/representatives/'+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw new Error();toast('پرونده حذف شد','ok');loadRepresentatives()}catch(e){toast('حذف پرونده ناموفق بود','err')}
+}
 function navTo(name){
   document.querySelectorAll('.nav-it').forEach(n=>n.classList.toggle('on',n.dataset.pg===name));
   document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+name));
-  const loaders={links:loadLinks,connections:loadConns,errors:loadErrs,subscriptions:loadSubsPage,subgroups:loadSubs,logs:loadActivity};
+  const loaders={links:loadLinks,connections:loadConns,errors:loadErrs,subscriptions:loadSubsPage,subgroups:loadSubs,logs:loadActivity,representatives:loadRepresentatives,'support-project':loadSupportCard};
   if(loaders[name])loaders[name]();
   closeSb();window.scrollTo({top:0,behavior:'smooth'});
 }
