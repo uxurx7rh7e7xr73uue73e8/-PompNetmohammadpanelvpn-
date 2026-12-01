@@ -322,19 +322,6 @@ async def startup():
     global http_client
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
-    if not NEWS:
-        seed_id = "pompnet-official-launch-note"
-        NEWS[seed_id] = {
-            "id": seed_id,
-            "title": "تعهد POMP NET MOHAMMAD؛ توسعه با شفافیت، نه وعده",
-            "category": "بیانیه رسمی تیم",
-            "content": "در POMP NET MOHAMMAD هر قابلیت باید قابل بررسی باشد. تغییرات پنل، اخبار رسمی و دسترسی همکاران از مسیرهای مشخص مدیریت می‌شوند. موفقیت تست‌های کد به‌تنهایی به معنی تأیید استقرار آنلاین یا اتصال واقعی VPN نیست؛ هرکدام جداگانه آزمایش و اعلام خواهند شد. از همراهی شما برای ساخت تجربه‌ای پایدارتر و مسئولانه سپاسگزاریم.",
-            "published": True,
-            "created_at": datetime.now().isoformat(),
-            "published_at": datetime.now().isoformat(),
-        }
-        await save_state()
-
     # Never overwrite an existing data file that cannot supply its saved admin hash.
     if DATA_FILE.exists() and not AUTH_STATE_LOADED:
         raise RuntimeError("Persistent panel state exists but has no readable admin credential hash; refusing unsafe reinitialization.")
@@ -353,6 +340,19 @@ async def startup():
             with os.fdopen(fd, "w", encoding="utf-8") as credential_file:
                 credential_file.write(credential_text)
             logger.warning("A unique first-deploy admin password was generated. Read it from %s; the password is not printed to logs.", INITIAL_CREDENTIALS_FILE)
+        await save_state()
+
+    if not NEWS:
+        seed_id = "pompnet-official-launch-note"
+        NEWS[seed_id] = {
+            "id": seed_id,
+            "title": "تعهد POMP NET MOHAMMAD؛ توسعه با شفافیت، نه وعده",
+            "category": "بیانیه رسمی تیم",
+            "content": "در POMP NET MOHAMMAD هر قابلیت باید قابل بررسی باشد. تغییرات پنل، اخبار رسمی و دسترسی همکاران از مسیرهای مشخص مدیریت می‌شوند. موفقیت تست‌های کد به‌تنهایی به معنی تأیید استقرار آنلاین یا اتصال واقعی VPN نیست؛ هرکدام جداگانه آزمایش و اعلام خواهند شد. از همراهی شما برای ساخت تجربه‌ای پایدارتر و مسئولانه سپاسگزاریم.",
+            "published": True,
+            "created_at": datetime.now().isoformat(),
+            "published_at": datetime.now().isoformat(),
+        }
         await save_state()
 
     await ensure_default_link()
