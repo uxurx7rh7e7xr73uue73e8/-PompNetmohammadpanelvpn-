@@ -115,18 +115,14 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('/representative', paths)
         app.dependency_overrides[require_auth] = lambda: 'ci-admin'
         try:
-            created = self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.','category':'CI','published':False})
-            self.assertEqual(created.status_code, 200)
-            news_id = created.json()['news']['id']
-            self.assertNotIn(news_id, [x['id'] for x in self.client.get('/api/news').json()['news']])
-            published = self.client.patch('/api/admin/news/' + news_id, json={'published':True})
-            self.assertEqual(published.status_code, 200)
-            self.assertIn(news_id, [x['id'] for x in self.client.get('/api/news').json()['news']])
-            edited = self.client.patch('/api/admin/news/' + news_id, json={'title':'CI News Updated'})
-            self.assertEqual(edited.status_code, 200)
-            self.assertEqual(edited.json()['news']['title'], 'CI News Updated')
-            deleted = self.client.delete('/api/admin/news/' + news_id)
-            self.assertEqual(deleted.status_code, 200)
+            archive = self.client.get('/api/admin/news')
+            self.assertEqual(archive.status_code, 200)
+            self.assertTrue(archive.json().get('read_only'))
+            self.assertEqual(self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.'}).status_code, 403)
+            self.assertEqual(self.client.patch('/api/admin/news/pompnet-news-free-not-for-sale', json={'title':'changed'}).status_code, 403)
+            self.assertEqual(self.client.delete('/api/admin/news/pompnet-news-free-not-for-sale').status_code, 403)
+            public_titles = [x['title'] for x in self.client.get('/api/news').json()['news']]
+            self.assertIn('POMP NET MOHAMMAD رایگان است؛ نه برای فروش', public_titles)
         finally:
             app.dependency_overrides.pop(require_auth, None)
 
@@ -200,6 +196,28 @@ class PanelSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertIn("/sub/{uuid}", paths)
         self.assertIn("/portal/{uuid}", paths)
+
+    def test_browser_subscription_link_opens_branded_portal_but_client_gets_profile(self):
+        uid = "sub-browser-portal-test"
+        original = LINKS.get(uid)
+        LINKS[uid] = {
+            "label": "POMP NET PORTAL TEST", "active": True, "created_at": "2026-01-01T00:00:00",
+            "used_bytes": 0, "limit_bytes": 1024 * 1024, "expires_at": None,
+            "protocol": "vless-ws", "fingerprint": "chrome", "alpn": "http/1.1",
+            "port": 443, "clean_ip": "", "ip_limit": 0, "speed_limit_bytes": 0,
+        }
+        try:
+            browser = self.client.get(f"/sub/{uid}", headers={"accept": "text/html"}, follow_redirects=False)
+            self.assertEqual(browser.status_code, 307)
+            self.assertEqual(browser.headers.get("location"), f"/portal/{uid}")
+            client = self.client.get(f"/sub/{uid}", headers={"accept": "text/plain"})
+            self.assertEqual(client.status_code, 200)
+            self.assertTrue(client.text)
+        finally:
+            if original is None:
+                LINKS.pop(uid, None)
+            else:
+                LINKS[uid] = original
 
     def test_single_subscription_is_live_protocol_aware_and_not_cached(self):
         import base64
