@@ -1,0 +1,46 @@
+name: POMP NET validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Python application
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ADMIN_USERNAME: ci-admin
+      ADMIN_PASSWORD: CI-Only-Test-Password-123
+      SECRET_KEY: ci-only-secret-key-never-use-in-production
+      DATA_DIR: ${{ runner.temp }}/pompnet-ci-data
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Configure Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install requirements
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Compile Python files
+        run: python -m compileall -q .
+      - name: Run smoke tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify required runtime files
+        run: |
+          test -f main.py
+          test -f pages.py
+          test -f Procfile
+          test -f railway.json
+          test -f assets/pompnet-login.svg
