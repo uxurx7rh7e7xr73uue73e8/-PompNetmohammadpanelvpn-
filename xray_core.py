@@ -22,6 +22,9 @@ XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
 XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", "/usr/local/etc/xray/config.json"))
 NGINX_MAP = Path(os.environ.get("XRAY_NGINX_MAP", "/etc/nginx/conf.d/pompnet-xray-map.conf"))
 XRAY_SERVICE = os.environ.get("XRAY_SERVICE", "xray")
+XRAY_API_SERVER = os.environ.get("XRAY_API_SERVER", "127.0.0.1:10085")
+XRAY_API_PORT = int(os.environ.get("XRAY_API_PORT", "10085"))
+XRAY_USAGE_STATE = Path(os.environ.get("XRAY_USAGE_STATE", "/var/lib/pompnet/xray-usage.json"))
 NGINX_SERVICE = os.environ.get("NGINX_SERVICE", "nginx")
 LOCAL_HOST = os.environ.get("XRAY_LOCAL_HOST", "127.0.0.1")
 PORT_START = int(os.environ.get("XRAY_LOCAL_PORT_START", "21000"))
@@ -81,7 +84,7 @@ def build_xray_config(links: dict[str, dict], port_start: int = PORT_START) -> t
         else:
             mode = "packet-up" if protocol == "xhttp-packet-up" else "stream-up"
             path = f"/xhttp-siz10/{mode}/{uid}"
-            stream = {"network": "xhttp", "security": "none", "xhttpSettings": {"path": path, "mode": "auto"}}
+            stream = {"network": "xhttp", "security": "none", "xhttpSettings": {"path": path, "mode": mode}}
             route_map[path] = port
             route_map[path + "/"] = port
 
@@ -95,13 +98,25 @@ def build_xray_config(links: dict[str, dict], port_start: int = PORT_START) -> t
             "sniffing": {"enabled": False},
         })
 
+    # Local-only Xray API is used for real per-user traffic counters.
+    inbounds.append({
+        "tag": "api-in",
+        "listen": "127.0.0.1",
+        "port": XRAY_API_PORT,
+        "protocol": "dokodemo-door",
+        "settings": {"address": "127.0.0.1", "network": "tcp"},
+    })
     config = {
         "log": {"loglevel": os.environ.get("XRAY_LOG_LEVEL", "warning")},
+        "api": {"tag": "api", "services": ["HandlerService", "StatsService"]},
         "stats": {},
         "policy": {"levels": {"0": {"statsUserUplink": True, "statsUserDownlink": True}}, "system": {"statsInboundUplink": True, "statsInboundDownlink": True}},
         "inbounds": inbounds,
         "outbounds": [{"tag": "direct", "protocol": "freedom"}, {"tag": "blocked", "protocol": "blackhole"}],
-        "routing": {"rules": [{"type": "field", "outboundTag": "direct", "network": "tcp,udp"}]},
+        "routing": {"rules": [
+            {"type": "field", "inboundTag": ["api-in"], "outboundTag": "api"},
+            {"type": "field", "outboundTag": "direct", "network": "tcp,udp"},
+        ]},
     }
     return config, route_map
 
@@ -216,6 +231,52 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
         return {"ok": False, "state": "apply_error", "error": str(exc)}
 
 
+async def query_user_traffic() -> dict[str, dict[str, int]]:
+    """Read cumulative per-user counters from Xray's loopback-only StatsService."""
+    binary = shutil.which(XRAY_BINARY) if not Path(XRAY_BINARY).is_absolute() else XRAY_BINARY
+    if not binary or not Path(binary).is_file():
+        return {}
+    result = await _run(binary, "api", "statsquery", "--server", XRAY_API_SERVER, "-pattern", "user>>>pompnet-", "-reset=false")
+    if not result.get("ok"):
+        return {}
+    try:
+        payload = json.loads(result.get("output", ""))
+    except json.JSONDecodeError:
+        return {}
+    totals: dict[str, dict[str, int]] = {}
+    for item in payload.get("stat", []):
+        name = str(item.get("name", ""))
+        match = re.match(r"user>>>pompnet-([0-9a-fA-F-]{32,36})>>>traffic>>>(uplink|downlink)$", name)
+        if not match:
+            continue
+        uid, direction = match.groups()
+        totals.setdefault(uid, {"uplink": 0, "downlink": 0})[direction] = int(item.get("value", 0) or 0)
+    return totals
+
+
+def apply_usage_deltas(links: dict[str, dict], current: dict[str, dict[str, int]]) -> bool:
+    """Persist monotonic Xray traffic deltas; handles counter resets after Xray restart."""
+    try:
+        XRAY_USAGE_STATE.parent.mkdir(parents=True, exist_ok=True)
+        previous = json.loads(XRAY_USAGE_STATE.read_text(encoding="utf-8")) if XRAY_USAGE_STATE.exists() else {}
+    except Exception:
+        previous = {}
+    changed = False
+    next_state = {}
+    for uid, values in current.items():
+        total = int(values.get("uplink", 0)) + int(values.get("downlink", 0))
+        old = int(previous.get(uid, 0) or 0)
+        delta = total - old if total >= old else total
+        next_state[uid] = total
+        if uid in links and delta > 0:
+            links[uid]["used_bytes"] = int(links[uid].get("used_bytes", 0) or 0) + delta
+            changed = True
+    temp = XRAY_USAGE_STATE.with_suffix(".tmp")
+    temp.write_text(json.dumps(next_state), encoding="utf-8")
+    os.replace(temp, XRAY_USAGE_STATE)
+    return changed
+
+
 async def xray_status() -> dict[str, Any]:
     binary = shutil.which(XRAY_BINARY) if not Path(XRAY_BINARY).is_absolute() else XRAY_BINARY
     if not binary or not Path(binary).is_file():
@@ -247,7 +308,14 @@ async def reconcile_loop(get_links, logger=None) -> None:
     last_fingerprint = None
     while True:
         try:
-            links = {key: dict(value) for key, value in get_links().items()}
+            live_links = get_links()
+            traffic = await query_user_traffic()
+            if traffic:
+                if apply_usage_deltas(live_links, traffic):
+                    save_callback = getattr(get_links, "save_state", None)
+                    if save_callback:
+                        await save_callback()
+            links = {key: dict(value) for key, value in live_links.items()}
             config, routes = build_xray_config(links)
             digest = _fingerprint(config, build_nginx_map(routes))
             if digest != last_fingerprint:
