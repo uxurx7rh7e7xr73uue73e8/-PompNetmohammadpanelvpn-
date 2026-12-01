@@ -363,6 +363,12 @@ async def startup():
             "category": "شفافیت فنی",
             "content": "سبز شدن تست‌های نرم‌افزاری به‌تنهایی اثبات‌کننده فعال بودن VPN، پورت عمومی ۴۴۳ یا اتصال v2rayNG نیست. این موارد باید روی سرور و کلاینت واقعی جداگانه آزمایش شوند.",
         },
+        {
+            "id": "pompnet-news-free-not-for-sale",
+            "title": "POMP NET MOHAMMAD رایگان است؛ نه برای فروش",
+            "category": "تعهد رسمی مالک پروژه",
+            "content": "این پنل با هدف دسترسی آزاد و یادگیری ساخته شده است؛ استفاده از نسخه اصلی POMP NET MOHAMMAD رایگان است و برای فروش عرضه نمی‌شود. هیچ‌کس مجاز نیست با نام مالک پروژه، دسترسی یا نسخه‌ای را به‌عنوان فروش رسمی جا بزند. هزینه‌های احتمالی زیرساخت، دامنه یا سرورِ شخصیِ هر نصب مستقل از خود نرم‌افزار است. اخبار رسمی فقط از طریق تغییرات تأییدشده مخزن GitHub مالک پروژه به‌روزرسانی می‌شوند و در پنل امکان ثبت یا ویرایش خبر وجود ندارد.",
+        },
     ]
     news_changed = False
     for post in official_posts:
@@ -1261,14 +1267,14 @@ async def subscription_portal(uuid: str, request: Request):
     document = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090511">
 <title>اشتراک POMP NET MOHAMMAD</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 10% 5%,#55208b66,transparent 38%),radial-gradient(ellipse at 90% 90%,#087e8b44,transparent 35%),#07050c;color:#f8f5ff;font-family:Tahoma,Arial,sans-serif}
-.card{width:min(700px,100%);padding:26px;border-radius:28px;border:1px solid #b66cff66;background:linear-gradient(145deg,#241039ee,#10101dee 58%,#10252bee);box-shadow:0 25px 90px #6d28d944,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
-.brand{display:flex;align-items:center;gap:14px}.crown{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#a855f7,#6d28d9 55%,#0891b2);box-shadow:0 0 30px #9333ea66}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 10% 5%,#6d28d966,transparent 38%),radial-gradient(ellipse at 90% 90%,#4c1d9566,transparent 35%),#050309;color:#f8f5ff;font-family:Tahoma,Arial,sans-serif}
+.card{width:min(700px,100%);padding:26px;border-radius:28px;border:1px solid #b66cff66;background:linear-gradient(145deg,#1b0b2fee,#100b1dee 58%,#090711ee);box-shadow:0 25px 90px #6d28d944,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
+.brand{display:flex;align-items:center;gap:14px}.crown{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#a855f7,#6d28d9 55%,#3b0764);box-shadow:0 0 30px #9333ea66}
 h1{font-size:clamp(20px,4vw,28px);margin:0}.tag{font-size:11px;color:#d8b4fe;letter-spacing:2px;margin-top:8px}.status{display:inline-block;margin-top:22px;padding:8px 14px;border:1px solid #ffffff25;border-radius:99px;background:#ffffff0c;font-size:12px}.good{color:#86efac}.bad{color:#fda4af}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.tile{padding:17px;border-radius:18px;border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff12,#ffffff05)}.k{font-size:11px;color:#c4b5fd}.v{font-size:16px;font-weight:800;margin-top:9px;overflow-wrap:anywhere}
-.track{height:9px;background:#ffffff18;border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:__PERCENT__%;background:linear-gradient(90deg,#8b5cf6,#d946ef,#06b6d4);border-radius:99px}
+.track{height:9px;background:#ffffff18;border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:__PERCENT__%;background:linear-gradient(90deg,#6d28d9,#a855f7,#c084fc);border-radius:99px}
 .link{margin-top:16px;padding:16px;border-radius:18px;background:#080610aa;border:1px solid #8b5cf655}.url{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:12px;color:#ddd6fe;line-height:1.8}
-button{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px;color:#fff;font-weight:800;background:linear-gradient(100deg,#7c3aed,#c026d3,#0891b2);cursor:pointer}
+button{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px;color:#fff;font-weight:800;background:linear-gradient(100deg,#6d28d9,#8b5cf6,#a855f7);cursor:pointer}
 footer{text-align:center;color:#9b8bb4;font-size:11px;margin-top:18px}@media(max-width:480px){.grid{grid-template-columns:1fr}.card{padding:19px}}
 </style></head><body><main class="card"><div class="brand"><div class="crown">♛</div><div><h1>POMP NET MOHAMMAD</h1><div class="tag">SMART SUBSCRIPTION · SECURE ACCESS</div></div></div>
 <div class="status __STATE_CLASS__">● __STATE__</div><section class="grid">
@@ -1310,6 +1316,12 @@ async def subscription_single(uuid: str, request: Request):
         link = LINKS.get(uuid)
     if not link or not is_link_allowed(link):
         raise HTTPException(status_code=404, detail="Config not found or inactive")
+
+    # Browsers opening a subscription URL see the branded portal; VPN clients
+    # continue receiving the machine-readable Base64 profile.
+    accept = request.headers.get("accept", "").lower()
+    if "text/html" in accept and not request.url.path.endswith(("/clash", "/singbox")):
+        return RedirectResponse(url=f"/portal/{quote(uuid)}", status_code=307)
 
     host = get_host(request)
     fmt = request.query_params.get("format", "").lower()
@@ -1358,6 +1370,9 @@ async def sub_group_subscription(uuid_key: str, request: Request):
         pw = request.query_params.get("pw", "")
         if not verify_password(pw, sub["password_hash"]):
             raise HTTPException(status_code=403, detail="Password required or incorrect")
+
+    if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
+        return RedirectResponse(url=f"/p/{quote(uuid_key)}", status_code=307)
 
     host = get_host(request)
     link_ids = list(sub.get("link_ids", []))[:10]
