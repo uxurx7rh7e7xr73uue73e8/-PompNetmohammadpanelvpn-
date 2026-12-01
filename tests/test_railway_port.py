@@ -33,10 +33,10 @@ class RailwayPortImportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.strip().endswith("8080"), result.stdout)
 
-    def test_valid_host_injected_port_is_preserved(self):
+    def test_valid_host_port_override_is_ignored_for_fixed_panel_port(self):
         result = self.run_import("49152")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.strip().endswith("49152"), result.stdout)
+        self.assertTrue(result.stdout.strip().endswith("8080"), result.stdout)
 
     def test_out_of_range_port_uses_safe_import_fallback(self):
         result = self.run_import("70000")
