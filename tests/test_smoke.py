@@ -826,5 +826,50 @@ class PanelSmokeTests(unittest.TestCase):
             else:
                 LINKS["update-validation-test"] = old
 
+
+    def test_telegram_settings_preserve_saved_token_and_store_it_privately(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import AsyncMock, patch
+        from main import app, require_auth, BOT_SETTINGS
+        old_settings = dict(BOT_SETTINGS)
+        class FakeResponse:
+            is_success = True
+            def json(self):
+                return {"ok": True}
+        class FakeClient:
+            def __init__(self, *args, **kwargs):
+                pass
+            async def __aenter__(self):
+                return self
+            async def __aexit__(self, *args):
+                return False
+            async def get(self, url):
+                self.url = url
+                return FakeResponse()
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                data_dir = Path(folder)
+                token_file = data_dir / "telegram_bot_token.txt"
+                BOT_SETTINGS["token"] = "previous-valid-token"
+                BOT_SETTINGS["enabled"] = True
+                BOT_SETTINGS["admin_ids"] = ""
+                app.dependency_overrides[require_auth] = lambda: "ci-admin"
+                with patch("main.DATA_DIR", data_dir), patch("main.TELEGRAM_TOKEN_FILE", token_file), \
+                     patch("main.httpx.AsyncClient", FakeClient), patch("main.save_state", new=AsyncMock()), \
+                     patch("telegram_bot.configure_bot", new=AsyncMock()):
+                    response = self.client.post("/api/telegram/settings", json={
+                        "token": "", "admin_ids": "123456", "enabled": True,
+                    })
+                    self.assertEqual(response.status_code, 200, response.text)
+                    self.assertEqual(token_file.read_text(), "previous-valid-token")
+                    self.assertEqual(os.stat(token_file).st_mode & 0o777, 0o600)
+                    self.assertNotIn("previous-valid-token", response.text)
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+            BOT_SETTINGS.clear()
+            BOT_SETTINGS.update(old_settings)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
