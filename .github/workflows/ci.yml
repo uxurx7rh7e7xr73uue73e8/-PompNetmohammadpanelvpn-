@@ -37,29 +37,43 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build production Docker image
         run: docker build --tag pomp-net-mohammad:ci .
-      - name: Run production container and verify health endpoint
+      - name: Run production container with normal and literal PORT values
         run: |
           set -eu
+          cleanup() {
+            docker logs pomp-net-container-smoke || true
+            docker logs pomp-net-literal-port-smoke || true
+            docker rm --force pomp-net-container-smoke pomp-net-literal-port-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
           docker run --detach --name pomp-net-container-smoke \
             --publish 18080:8080 \
             --env PORT=8080 \
-            --env DATA_DIR=/tmp/pompnet-ci-data \
+            --env DATA_DIR=/tmp/pompnet-ci-data-normal \
             --env ADMIN_USERNAME=ci-admin \
             --env ADMIN_PASSWORD=CI-Only-Test-Password-123 \
             --env SECRET_KEY=ci-only-secret-key-never-use-in-production \
             pomp-net-mohammad:ci
-          cleanup() {
-            docker logs pomp-net-container-smoke || true
-            docker rm --force pomp-net-container-smoke >/dev/null 2>&1 || true
-          }
-          trap cleanup EXIT
+          docker run --detach --name pomp-net-literal-port-smoke \
+            --publish 18081:8080 \
+            --env 'PORT=$PORT' \
+            --env DATA_DIR=/tmp/pompnet-ci-data-literal \
+            --env ADMIN_USERNAME=ci-admin \
+            --env ADMIN_PASSWORD=CI-Only-Test-Password-123 \
+            --env SECRET_KEY=ci-only-secret-key-never-use-in-production \
+            pomp-net-mohammad:ci
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:18080/health; then
+            normal_ok=0
+            literal_ok=0
+            curl --fail --silent http://127.0.0.1:18080/health >/dev/null && normal_ok=1 || true
+            curl --fail --silent http://127.0.0.1:18081/health >/dev/null && literal_ok=1 || true
+            if [ "$normal_ok" -eq 1 ] && [ "$literal_ok" -eq 1 ]; then
+              echo "Both production containers returned HTTP 200 on internal port 8080."
               exit 0
             fi
             sleep 2
           done
-          echo "Container did not become healthy on internal port 8080." >&2
+          echo "A production container failed health check on internal port 8080." >&2
           exit 1
       - name: Generate release checksums
         run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile Dockerfile .dockerignore > SHA256SUMS
