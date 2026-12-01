@@ -44,7 +44,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("محمد پمپ نت", LOGIN_HTML)
         self.assertIn('id="username" value=""', LOGIN_HTML)
         self.assertNotIn('value="ADMIN_tanel9990"', LOGIN_HTML)
-        self.assertIn("نام کاربری و رمز عبور خود را وارد کنید", LOGIN_HTML)
+        self.assertIn("دسترسی اختصاصی مدیر", LOGIN_HTML)
         self.assertNotIn('onclick="fillDefaults()"', LOGIN_HTML)
 
     def test_dashboard_owner_banner_and_subscription_credit_are_present(self):
