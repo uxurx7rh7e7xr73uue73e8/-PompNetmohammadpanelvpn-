@@ -71,9 +71,11 @@
 ```bash
 pip install -r requirements.txt
 
+# از .env.example یک کپی به نام .env بسازید و مقادیر محرمانه را فقط محلی تنظیم کنید.
 export ADMIN_USERNAME=admin
-export ADMIN_PASSWORD='یک-رمز-قوی-حداقل-۱۲-کاراکتر'
+export ADMIN_PASSWORD='REPLACE_WITH_A_PRIVATE_PASSWORD_AT_LEAST_12_CHARS'
 export DATA_DIR=./data
+export SECRET_KEY='REPLACE_WITH_A_LONG_RANDOM_SECRET'
 
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
@@ -90,10 +92,10 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 1. مخزن را به‌عنوان Source سرویس Web متصل کنید.
 2. یک Volume پایدار با مسیر `/data` بسازید.
-3. متغیرهای `ADMIN_USERNAME`، `ADMIN_PASSWORD` و `DATA_DIR=/data` را تنظیم کنید.
-4. یک مقدار محرمانه برای `SECRET_KEY` قرار دهید.
-5. در صورت نیاز، متغیرهای ربات تلگرام را اضافه کنید.
-6. مسیر سلامت سرویس `/health` است.
+3. در بخش Variables این مقادیر را وارد کنید: `ADMIN_USERNAME=admin`، `ADMIN_PASSWORD` (رمز اختصاصی حداقل ۱۲ کاراکتری خودتان)، `DATA_DIR=/data` و `SECRET_KEY` (یک کلید تصادفی محرمانه).
+4. Volume را دقیقاً روی `/data` متصل کنید تا اطلاعات ورود و داده‌ها پس از استقرار مجدد باقی بمانند.
+5. در صورت نیاز، `TELEGRAM_BOT_TOKEN` و `TELEGRAM_ADMIN_IDS` را جداگانه تنظیم کنید.
+6. مسیر سلامت سرویس `/health` است. نمونه متغیرها در `.env.example` قرار دارد؛ فایل `.env` واقعی را هرگز در GitHub بارگذاری نکنید.
 
 برنامه از متغیر `PORT` میزبان استفاده می‌کند. پورت عمومی HTTPS یا تنظیم پورت 443 به‌تنهایی تضمین‌کننده کارکرد همه پروتکل‌های VPN نیست؛ مسیر اتصال هر پروتکل باید از کلاینت تا سرور واقعی تست شود.
 
