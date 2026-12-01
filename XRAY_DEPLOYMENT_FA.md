@@ -25,6 +25,10 @@ Ubuntu VPS با دسترسی root، Xray Core نصب‌شده، systemd و Nginx
 - XRAY_LOCAL_HOST=127.0.0.1
 - XRAY_LOCAL_PORT_START=21000
 - XRAY_PUBLIC_PORT=443
+- XRAY_API_SERVER=127.0.0.1:10085
+- XRAY_API_PORT=10085
+- XRAY_USAGE_STATE=/data/xray-usage.json
+- XRAY_NGINX_ROUTING_READY=1 (فقط پس از include کردن snippet و تست واقعی مسیرها)
 - XRAY_RECONCILE_INTERVAL=30
 
 **هشدار:** فعال‌کردن XRAY_AUTO_APPLY باعث جایگزینی فایل XRAY_CONFIG تعیین‌شده می‌شود. قبل از فعال‌سازی، از کانفیگ موجود backup بگیرید و مطمئن شوید آن فایل فقط متعلق به همین integration است. هرگز فایل کانفیگ Xray سرویس دیگری را بدون backup و بررسی مسیر ExecStart انتخاب نکنید.
@@ -33,7 +37,7 @@ Ubuntu VPS با دسترسی root، Xray Core نصب‌شده، systemd و Nginx
 
 فایل تولیدشده pompnet-xray-map.conf شامل map مسیرها به پورت‌های داخلی است و باید در context بخش http بارگذاری شود (معمولاً include فایل‌های /etc/nginx/conf.d/*.conf همین کار را می‌کند).
 
-درون server مربوط به HTTPS دامنه، قبل از location عمومی پنل، این location را قرار دهید:
+فایل آماده nginx/pompnet-xray-location.conf را درون server مربوط به HTTPS دامنه include کنید، قبل از location عمومی پنل. همچنین فایل map تولیدشده باید در context http لود شود:
 
 ```nginx
 location ~ ^/(ws|xhttp-siz10)/ {
@@ -55,7 +59,8 @@ location ~ ^/(ws|xhttp-siz10)/ {
 پس از تنظیم سرویس‌ها و متغیرها، پنل را اجرا کنید. در صفحه ورود/داشبورد، با نشست ادمین:
 - GET /api/system/xray-core وضعیت واقعی باینری، اعتبار کانفیگ و سرویس‌ها را گزارش می‌کند.
 - POST /api/system/xray-core/sync همگام‌سازی فوری را اجرا می‌کند.
-- با XRAY_AUTO_APPLY=1، reconciler هر 30 ثانیه تغییر کاربران را اعمال می‌کند.
+- با XRAY_AUTO_APPLY=1، reconciler هر 30 ثانیه تغییر کاربران را اعمال می‌کند و StatsService واقعی Xray را برای ثبت اختلاف مصرف هر کاربر می‌خواند.
+- مقدار XRAY_NGINX_ROUTING_READY را فقط بعد از نصب و بررسی location در Nginx برابر 1 کنید؛ در غیر این صورت وضعیت ready نخواهد شد.
 
 ## محدودیت‌های صریح
 
