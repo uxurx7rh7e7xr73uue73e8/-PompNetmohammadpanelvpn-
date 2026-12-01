@@ -23,8 +23,8 @@ from pathlib import Path
 from typing import Any
 
 XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
-XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", "/etc/pompnet-xray/config.json"))
-NGINX_MAP = Path(os.environ.get("XRAY_NGINX_MAP", "/etc/nginx/conf.d/pompnet-xray-map.conf"))
+XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", "/var/lib/pompnet-xray/config.json"))
+NGINX_MAP = Path(os.environ.get("XRAY_NGINX_MAP", "/var/lib/pompnet-xray/nginx-map.conf"))
 XRAY_SERVICE = os.environ.get("XRAY_SERVICE", "pompnet-xray")
 XRAY_API_SERVER = os.environ.get("XRAY_API_SERVER", "127.0.0.1:10085")
 XRAY_API_PORT = int(os.environ.get("XRAY_API_PORT", "10085"))
@@ -166,7 +166,7 @@ def _atomic_write(path: Path, data: str) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         os.chmod(temp_name, int(os.environ.get("XRAY_CONFIG_MODE", "0640"), 8))
-        group_name = os.environ.get("XRAY_CONFIG_GROUP", "xray").strip()
+        group_name = os.environ.get("XRAY_CONFIG_GROUP", "pompnet-xray").strip()
         if group_name and grp is not None:
             try:
                 os.chown(temp_name, -1, grp.getgrnam(group_name).gr_gid)
@@ -226,7 +226,7 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
     previous_map = NGINX_MAP.read_text(encoding="utf-8") if NGINX_MAP.exists() else None
     try:
         _atomic_write(NGINX_MAP, map_text)
-        nginx_test = await _run("nginx", "-t")
+        nginx_test = await _run("sudo", "-n", "nginx", "-t")
         if not nginx_test.get("ok"):
             if previous_map is None:
                 NGINX_MAP.unlink(missing_ok=True)
