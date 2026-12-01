@@ -79,7 +79,8 @@ id xray >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/n
 id pompnet >/dev/null 2>&1 || useradd --system --home-dir "$APP_DIR" --no-create-home --shell /usr/sbin/nologin pompnet
 usermod -aG pompnet-xray xray
 usermod -aG pompnet-xray pompnet
-install -d -o root -g pompnet-xray -m 2770 "$XRAY_DIR"\nsetfacl -m u:www-data:--x "$XRAY_DIR"
+install -d -o root -g pompnet-xray -m 2770 "$XRAY_DIR"
+setfacl -m u:www-data:--x "$XRAY_DIR"
 install -d -o pompnet -g pompnet -m 0750 "$DATA_DIR"
 install -d -o root -g root -m 0755 "$ENV_DIR"
 install -d -o root -g root -m 0755 /var/www/certbot
