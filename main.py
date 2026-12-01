@@ -86,7 +86,7 @@ app.add_middleware(
 
 
 async def load_state():
-    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES
+    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES, NEWS
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         if DATA_FILE.exists():
@@ -96,6 +96,7 @@ async def load_state():
             loaded_links = data.get("links", {})
             loaded_subs = data.get("subs", {})
             loaded_representatives = data.get("representatives", {})
+            loaded_news = data.get("news", {})
             BOT_SETTINGS.update(data.get("telegram", {}))
 
             for item in loaded_links.values():
@@ -106,6 +107,8 @@ async def load_state():
             SUBS.update(loaded_subs)
             if isinstance(loaded_representatives, dict):
                 REPRESENTATIVES.update(loaded_representatives)
+            if isinstance(loaded_news, dict):
+                NEWS.update(loaded_news)
             if "password_hash" in data:
                 AUTH["password_hash"] = data["password_hash"]
                 AUTH_STATE_LOADED = True
@@ -124,6 +127,7 @@ async def save_state():
                 "links": dict(LINKS),
                 "subs": dict(SUBS),
                 "representatives": dict(REPRESENTATIVES),
+                "news": dict(NEWS),
                 "password_hash": AUTH["password_hash"],
                 "username": AUTH["username"],
                 "telegram": {**dict(BOT_SETTINGS), "token": ""},
@@ -156,6 +160,11 @@ SUBS: dict = {}
 SUBS_LOCK = asyncio.Lock()
 REPRESENTATIVES: dict = {}
 REPRESENTATIVES_LOCK = asyncio.Lock()
+NEWS: dict = {}
+NEWS_LOCK = asyncio.Lock()
+REP_SESSIONS: dict[str, tuple[str, float]] = {}
+REP_SESSIONS_LOCK = asyncio.Lock()
+REP_SESSION_COOKIE = "pompnet_rep_session"
 
 PROTOCOLS = ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
 DEFAULT_PROTOCOL = "vless-ws"
@@ -283,6 +292,27 @@ async def require_auth(request: Request):
     token = request.cookies.get(SESSION_COOKIE)
     if not await is_valid_session(token):
         raise HTTPException(status_code=401, detail="Unauthorized")
+    return token
+
+
+async def require_rep_auth(request: Request):
+    token = request.cookies.get(REP_SESSION_COOKIE)
+    async with REP_SESSIONS_LOCK:
+        session = REP_SESSIONS.get(token or "")
+        if not session or session[1] < time.time():
+            REP_SESSIONS.pop(token or "", None)
+            raise HTTPException(status_code=401, detail="ورود نماینده معتبر نیست")
+        rep_id = session[0]
+    rep = REPRESENTATIVES.get(rep_id)
+    if not rep or rep.get("status") != "active" or not rep.get("password_hash"):
+        raise HTTPException(status_code=403, detail="دسترسی نمایندگی فعال نیست")
+    return dict(rep)
+
+
+async def create_rep_session(rep_id: str) -> str:
+    token = secrets.token_urlsafe(36)
+    async with REP_SESSIONS_LOCK:
+        REP_SESSIONS[token] = (rep_id, time.time() + SESSION_TTL)
     return token
 
 
@@ -908,6 +938,117 @@ async def support_info(_=Depends(require_auth)):
         "configured": len(card_number) == 16,
     }
 
+
+@app.get("/api/news")
+async def public_news():
+    async with NEWS_LOCK:
+        items = [dict(item) for item in NEWS.values() if item.get("published", True)]
+    items.sort(key=lambda item: item.get("published_at", item.get("created_at", "")), reverse=True)
+    return {"news": items}
+
+@app.get("/api/admin/news")
+async def list_admin_news(_=Depends(require_auth)):
+    async with NEWS_LOCK:
+        items = [dict(item) for item in NEWS.values()]
+    items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
+    return {"news": items, "count": len(items)}
+
+@app.post("/api/admin/news")
+async def create_news(request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    title = str(body.get("title", "")).strip()[:140]
+    content = str(body.get("content", "")).strip()[:4000]
+    category = str(body.get("category", "اطلاعیه")).strip()[:50]
+    if len(title) < 4 or len(content) < 10:
+        raise HTTPException(status_code=400, detail="عنوان حداقل ۴ و متن خبر حداقل ۱۰ نویسه باشد")
+    news_id = secrets.token_urlsafe(9)
+    now = datetime.now().isoformat()
+    item = {"id": news_id, "title": title, "content": content, "category": category, "published": bool(body.get("published", True)), "created_at": now, "published_at": now}
+    async with NEWS_LOCK:
+        NEWS[news_id] = item
+    await save_state()
+    return {"ok": True, "news": item}
+
+@app.patch("/api/admin/news/{news_id}")
+async def update_news(news_id: str, request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    async with NEWS_LOCK:
+        item = NEWS.get(news_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="خبر پیدا نشد")
+        for key, limit in (("title", 140), ("content", 4000), ("category", 50)):
+            if key in body:
+                value = str(body[key]).strip()[:limit]
+                if key == "title" and len(value) < 4 or key == "content" and len(value) < 10:
+                    raise HTTPException(status_code=400, detail="عنوان یا متن خبر کوتاه است")
+                item[key] = value
+        if "published" in body:
+            item["published"] = bool(body["published"])
+            if item["published"]: item["published_at"] = datetime.now().isoformat()
+        result = dict(item)
+    await save_state()
+    return {"ok": True, "news": result}
+
+@app.delete("/api/admin/news/{news_id}")
+async def delete_news(news_id: str, _=Depends(require_auth)):
+    async with NEWS_LOCK: item = NEWS.pop(news_id, None)
+    if not item: raise HTTPException(status_code=404, detail="خبر پیدا نشد")
+    await save_state()
+    return {"ok": True}
+
+@app.post("/api/representatives/{rep_id}/credentials")
+async def provision_representative_credentials(rep_id: str, request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    username = str(body.get("username", "")).strip().lower() or ("rep_" + secrets.token_hex(4))
+    if len(username) < 4 or len(username) > 40 or not username.replace("_", "").replace("-", "").isalnum():
+        raise HTTPException(status_code=400, detail="نام کاربری باید ۴ تا ۴۰ نویسه و شامل حروف، عدد، خط تیره یا زیرخط باشد")
+    async with REPRESENTATIVES_LOCK:
+        for other_id, other in REPRESENTATIVES.items():
+            if other_id != rep_id and str(other.get("username", "")).casefold() == username.casefold():
+                raise HTTPException(status_code=409, detail="این نام کاربری قبلاً استفاده شده است")
+        item = REPRESENTATIVES.get(rep_id)
+        if not item: raise HTTPException(status_code=404, detail="نماینده پیدا نشد")
+        if item.get("status") != "active": raise HTTPException(status_code=409, detail="ابتدا وضعیت نماینده را فعال کنید")
+        password = secrets.token_urlsafe(12)
+        item["username"] = username
+        item["password_hash"] = hash_password(password)
+        item["credentials_created_at"] = datetime.now().isoformat()
+        safe_item = {k: v for k, v in item.items() if k != "password_hash"}
+    await save_state()
+    return {"ok": True, "representative": safe_item, "username": username, "temporary_password": password}
+
+@app.post("/api/representative/login")
+async def representative_login(request: Request):
+    body = await request.json()
+    ip = client_ip(request)
+    if await login_rate_limited(ip): raise HTTPException(status_code=429, detail="تعداد تلاش‌های ناموفق بیش از حد مجاز است")
+    username = str(body.get("username", "")).strip()
+    password = str(body.get("password", ""))
+    match = next(((rid, rep) for rid, rep in REPRESENTATIVES.items() if str(rep.get("username", "")).casefold() == username.casefold()), None)
+    if not match or match[1].get("status") != "active" or not verify_password(password, match[1].get("password_hash", "")):
+        await record_login_failure(ip)
+        raise HTTPException(status_code=401, detail="نام کاربری یا رمز عبور نمایندگی نادرست است")
+    token = secrets.token_urlsafe(36)
+    async with REP_SESSIONS_LOCK: REP_SESSIONS[token] = (match[0], time.time() + SESSION_TTL)
+    response = JSONResponse({"ok": True})
+    response.set_cookie(REP_SESSION_COOKIE, token, max_age=SESSION_TTL, httponly=True, secure=request.url.scheme == "https", samesite="lax", path="/")
+    return response
+
+@app.post("/api/representative/logout")
+async def representative_logout(request: Request):
+    token = request.cookies.get(REP_SESSION_COOKIE)
+    async with REP_SESSIONS_LOCK: REP_SESSIONS.pop(token or "", None)
+    response = JSONResponse({"ok": True})
+    response.delete_cookie(REP_SESSION_COOKIE, path="/")
+    return response
+
+@app.get("/api/representative/me")
+async def representative_me(rep=Depends(require_rep_auth)):
+    return {"representative": {k: v for k, v in rep.items() if k != "password_hash"}}
+
+@app.get("/api/representative/news")
+async def representative_news(_=Depends(require_rep_auth)):
+    return await public_news()
 
 @app.get("/api/representatives")
 async def list_representatives(_=Depends(require_auth)):
