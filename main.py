@@ -1233,6 +1233,32 @@ async def representative_logout(request: Request):
 async def representative_me(rep=Depends(require_rep_auth)):
     return {"representative": {k: v for k, v in rep.items() if k != "password_hash"}}
 
+
+@app.post("/api/representative/change-password")
+async def representative_change_password(request: Request, rep=Depends(require_rep_auth)):
+    body = await request.json()
+    current_password = str(body.get("current_password", ""))
+    new_password = str(body.get("new_password", ""))
+    if not verify_password(current_password, rep.get("password_hash", "")):
+        raise HTTPException(status_code=400, detail="رمز فعلی نماینده نادرست است")
+    if len(new_password) < 12:
+        raise HTTPException(status_code=400, detail="رمز جدید باید حداقل ۱۲ نویسه باشد")
+    rep_id = str(rep.get("id", ""))
+    async with REPRESENTATIVES_LOCK:
+        stored = REPRESENTATIVES.get(rep_id)
+        if not stored or stored.get("status") != "active":
+            raise HTTPException(status_code=403, detail="حساب نمایندگی فعال نیست")
+        stored["password_hash"] = hash_password(new_password)
+        stored["password_changed_at"] = datetime.now().isoformat()
+    current_token = request.cookies.get(REP_SESSION_COOKIE, "")
+    async with REP_SESSIONS_LOCK:
+        for token, session in list(REP_SESSIONS.items()):
+            if session[0] == rep_id and token != current_token:
+                REP_SESSIONS.pop(token, None)
+    await save_state()
+    return {"ok": True}
+
+
 @app.get("/api/representative/news")
 async def representative_news(rep=Depends(require_rep_auth)):
     if "news" not in rep.get("permissions", ["profile", "news"]):
@@ -1936,9 +1962,10 @@ async def api_logout(request: Request):
 
 @app.get("/api/me")
 async def api_me(request: Request):
+    authenticated = await is_valid_session(request.cookies.get(SESSION_COOKIE))
     return {
-        "authenticated": await is_valid_session(request.cookies.get(SESSION_COOKIE)),
-        "username": AUTH["username"],
+        "authenticated": authenticated,
+        "username": AUTH["username"] if authenticated else None,
         "app_name": APP_NAME,
         "version": APP_VERSION,
     }
