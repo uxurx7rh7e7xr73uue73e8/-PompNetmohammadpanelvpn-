@@ -1,0 +1,20 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime state and first-deploy credentials
+data/
+INITIAL_ADMIN_CREDENTIALS.txt
+**/INITIAL_ADMIN_CREDENTIALS.txt
+technamooz_state.json
+technamooz_secret.key
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
