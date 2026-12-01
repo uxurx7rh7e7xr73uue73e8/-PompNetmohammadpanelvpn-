@@ -301,7 +301,7 @@ async def xray_status() -> dict[str, Any]:
     }
 
 
-async def reconcile_loop(get_links, logger=None) -> None:
+async def reconcile_loop(get_links, logger=None, save_state_callback=None) -> None:
     """Opt-in reconciler: keeps Xray config aligned with panel users."""
     if not AUTO_APPLY:
         return
@@ -312,9 +312,8 @@ async def reconcile_loop(get_links, logger=None) -> None:
             traffic = await query_user_traffic()
             if traffic:
                 if apply_usage_deltas(live_links, traffic):
-                    save_callback = getattr(get_links, "save_state", None)
-                    if save_callback:
-                        await save_callback()
+                    if save_state_callback:
+                        await save_state_callback()
             links = {key: dict(value) for key, value in live_links.items()}
             config, routes = build_xray_config(links)
             digest = _fingerprint(config, build_nginx_map(routes))
