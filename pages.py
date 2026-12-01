@@ -2291,13 +2291,14 @@ async function loadSupportCard(){
   try{
     const r=await authF('/api/support-info'),d=await r.json();
     document.getElementById('support-card-holder').textContent=d.cardholder||'آقای محمدی';
+    window._pompSupportCardRaw=d.configured?d.card_number:'';
     const input=document.getElementById('support-card-input');if(input)input.value=d.configured?d.card_number:'';
-    if(d.configured){number.textContent=d.card_number;state.textContent='شماره کارت از فضای ذخیره‌سازی خصوصی سرویس دریافت شد.';copy.disabled=false;}
+    if(d.configured){number.textContent=d.card_number_formatted;state.textContent='شماره کارت از فضای ذخیره‌سازی خصوصی سرویس دریافت شد.';copy.disabled=false;}
     else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='مدیر می‌تواند شماره کارت را از فرم تنظیم محرمانه همین بخش ثبت کند.';}
   }catch(e){number.textContent='دریافت اطلاعات ناموفق بود';state.textContent='اتصال به سرویس را بررسی کنید.';}
 }
 async function copySupportCard(){
-  const value=document.getElementById('support-card-number')?.textContent||'';
+  const value=window._pompSupportCardRaw||'';
   if(!/^\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
   try{await navigator.clipboard.writeText(value);toast('شماره کارت کپی شد','ok')}catch(e){toast('کپی خودکار در این مرورگر در دسترس نیست','err')}
 }
@@ -2977,7 +2978,7 @@ def get_public_page_html(uuid_key: str) -> str:
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>POMP NET MOHAMMAD — اشتراک اختصاصی</title>
+<title>POMP NET MOHAMMAD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -3270,7 +3271,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP NET MOHAMMAD · SECURE SUBSCRIPTION</div></div>
+      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">SECURE SUBSCRIPTION</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>

@@ -341,6 +341,8 @@ class PanelSmokeTests(unittest.TestCase):
             self.assertEqual(data.status_code, 200)
             payload = data.json()
             self.assertTrue(payload.get("is_single"))
+            self.assertEqual(payload["sub_url"], f"https://panel.example.com:443/sub/{uid}")
+            self.assertEqual(payload["links"][0]["sub_url"], f"https://panel.example.com:443/sub/{uid}")
             self.assertEqual(len(payload.get("links", [])), 1)
             self.assertTrue(payload["links"][0]["vless_link"].startswith("vless://"))
             client = self.client.get(f"/sub/{uid}", headers={"accept": "text/plain"})
