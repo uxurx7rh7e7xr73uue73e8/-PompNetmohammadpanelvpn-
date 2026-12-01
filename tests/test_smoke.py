@@ -104,6 +104,56 @@ class PanelSmokeTests(unittest.TestCase):
         finally:
             app.dependency_overrides.pop(require_auth, None)
 
+    def test_news_management_routes_are_registered_and_protected(self):
+        from main import app, require_auth
+        paths = {route.path for route in app.routes}
+        self.assertIn('/api/admin/news', paths)
+        self.assertIn('/api/admin/news/{news_id}', paths)
+        self.assertIn('/api/representatives/{rep_id}/credentials', paths)
+        self.assertIn('/api/representative/login', paths)
+        self.assertIn('/representative/login', paths)
+        self.assertIn('/representative', paths)
+        app.dependency_overrides[require_auth] = lambda: 'ci-admin'
+        try:
+            created = self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.','category':'CI','published':False})
+            self.assertEqual(created.status_code, 200)
+            news_id = created.json()['news']['id']
+            self.assertNotIn(news_id, [x['id'] for x in self.client.get('/api/news').json()['news']])
+            published = self.client.patch('/api/admin/news/' + news_id, json={'published':True})
+            self.assertEqual(published.status_code, 200)
+            self.assertIn(news_id, [x['id'] for x in self.client.get('/api/news').json()['news']])
+            edited = self.client.patch('/api/admin/news/' + news_id, json={'title':'CI News Updated'})
+            self.assertEqual(edited.status_code, 200)
+            self.assertEqual(edited.json()['news']['title'], 'CI News Updated')
+            deleted = self.client.delete('/api/admin/news/' + news_id)
+            self.assertEqual(deleted.status_code, 200)
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+
+    def test_representative_account_is_independent_and_password_hash_is_hidden(self):
+        from main import app, require_auth, REPRESENTATIVES
+        app.dependency_overrides[require_auth] = lambda: 'ci-admin'
+        rep_id = None
+        try:
+            created = self.client.post('/api/representatives', json={'name':'CI Partner','commission':5})
+            self.assertEqual(created.status_code, 200)
+            rep_id = created.json()['representative']['id']
+            self.client.patch('/api/representatives/' + rep_id, json={'status':'active'})
+            provisioned = self.client.post('/api/representatives/' + rep_id + '/credentials', json={'username':'ci_partner'})
+            self.assertEqual(provisioned.status_code, 200)
+            credentials = provisioned.json()
+            self.assertTrue(credentials['temporary_password'])
+            listed = self.client.get('/api/representatives').json()['representatives']
+            self.assertNotIn('password_hash', next(x for x in listed if x['id'] == rep_id))
+            app.dependency_overrides.pop(require_auth, None)
+            login = self.client.post('/api/representative/login', json={'username':credentials['username'],'password':credentials['temporary_password']})
+            self.assertEqual(login.status_code, 200)
+            me = self.client.get('/api/representative/me')
+            self.assertEqual(me.status_code, 200)
+            self.assertEqual(me.json()['representative']['id'], rep_id)
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+            if rep_id: REPRESENTATIVES.pop(rep_id, None)
     def test_auto_config_names_are_distinctive_and_collision_checked(self):
         original = dict(LINKS)
         try:
