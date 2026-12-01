@@ -7,7 +7,7 @@ os.environ.setdefault("SECRET_KEY", "ci-only-secret-key-never-use-in-production"
 os.environ.setdefault("DATA_DIR", "/tmp/pompnet-ci-data")
 
 from fastapi.testclient import TestClient
-from main import app
+from main import app, PROTOCOLS, generate_config_link
 
 
 class PanelSmokeTests(unittest.TestCase):
@@ -50,6 +50,39 @@ class PanelSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertIn("/sub/{uuid}", paths)
         self.assertIn("/portal/{uuid}", paths)
+
+    def test_all_real_protocol_handlers_are_registered(self):
+        paths = {route.path for route in app.routes}
+        self.assertEqual(
+            set(PROTOCOLS),
+            {"vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up"},
+        )
+        self.assertIn("/ws/{uuid}", paths)
+        self.assertIn("/trojan/{uuid}", paths)
+        self.assertIn("/xhttp-siz10/{mode}/{uuid}/{session_id}", paths)
+        self.assertIn("/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}", paths)
+        self.assertIn("/xhttp-siz10/stream-up/{uuid}/{session_id}", paths)
+
+    def test_protocol_links_use_public_tls_port_and_expected_transport(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        uid = "12345678-1234-5678-1234-567812345678"
+        expected = {
+            "vless-ws": ("vless", "ws", f"/ws/{uid}"),
+            "trojan-ws": ("trojan", "ws", f"/ws/{uid}"),
+            "xhttp-packet-up": ("vless", "xhttp", f"/xhttp-siz10/packet-up/{uid}"),
+            "xhttp-stream-up": ("vless", "xhttp", f"/xhttp-siz10/stream-up/{uid}"),
+        }
+        for protocol, (scheme, transport, path) in expected.items():
+            with self.subTest(protocol=protocol):
+                link = generate_config_link(uid, "panel.example.com", protocol=protocol)
+                parsed = urlsplit(link)
+                query = parse_qs(parsed.query)
+                self.assertEqual(parsed.scheme, scheme)
+                self.assertEqual(parsed.port, 443)
+                self.assertEqual(query.get("type", [None])[0], transport)
+                self.assertEqual(query.get("path", [None])[0], path)
+                self.assertIn("POMP", parsed.fragment.upper())
 
 
 if __name__ == "__main__":
