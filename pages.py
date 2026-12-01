@@ -450,6 +450,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     .pomp-login-art{width:100%;margin:0 auto 18px;overflow:hidden;border-radius:20px;border:1px solid rgba(192,132,252,.55);box-shadow:0 0 34px rgba(139,53,255,.2),0 0 55px rgba(8,145,178,.12);background:#080511}
     .pomp-login-art img{display:block;width:100%;height:auto;max-height:180px;object-fit:cover}
     .glass-card{backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+.pomp-owner-credit{margin:0 auto 13px;padding:9px 13px;max-width:560px;text-align:center;border:1px solid rgba(139,53,255,.28);border-radius:12px;background:linear-gradient(100deg,rgba(139,53,255,.10),rgba(9,7,17,.62));color:#cdb5f4;font-size:11px;line-height:1.9;box-shadow:0 0 22px rgba(139,53,255,.07);animation:ownerGlow 7s ease-in-out infinite alternate}.pomp-owner-credit strong{color:#fff;font-weight:800}@keyframes ownerGlow{from{border-color:rgba(139,53,255,.18);box-shadow:0 0 12px rgba(139,53,255,.04)}to{border-color:rgba(189,140,255,.42);box-shadow:0 0 22px rgba(139,53,255,.12)}}@media(prefers-reduced-motion:reduce){.pomp-owner-credit{animation:none!important}}
 </style>
 </head>
 <body>
@@ -467,6 +468,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
   <div class="login-container">
     <div class="glass-card">
       <div class="brand-header">
+        <div class="pomp-owner-credit">کدنویسی شده توسط تیم <strong>POMP NET MOHAMMAD</strong> · مالک رسمی تیم: <strong>آقا محمد</strong></div>
         <div class="pomp-login-art"><img src="/assets/pompnet-login.svg" alt="POMP NET MOHAMMAD — Neon Glass Crown"></div>
         <h1 class="brand-title">
           <span>Panel POMP NET MOHAMMAD</span>
@@ -1265,40 +1267,40 @@ a{color:inherit;text-decoration:none}
 /* Panel POMP NET MOHAMMAD v1.0.0.0 stable — premium dark red / black visual system */
 :root{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#e11d48;--accent-2:#fb3b62;--accent-dark:#9f1239;
+  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
+  --accent:#8b35ff;--accent-2:#bd8cff;--accent-dark:#6121bd;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
-  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
+  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(139,53,255,.18)
 }
 html,body{background:var(--bg)!important;color:var(--text)!important}
-body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(225,29,72,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(159,18,57,.10),transparent 30%)!important}
+body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(139,53,255,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(97,33,189,.10),transparent 30%)!important}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 75%);opacity:.3}
 .card,.srv-panel,.modal,.panel,.stat-card,.box{background:linear-gradient(145deg,rgba(25,25,32,.96),rgba(13,13,17,.96))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:18px!important}
 .card:hover,.srv-tile:hover,.stat-card:hover{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.2s ease}
-.sidebar{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(225,29,72,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}
+.sidebar{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(139,53,255,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}
 .logo-name,.brand-name,.mob-title{color:#fff!important;letter-spacing:-.03em}
 .logo-sub,.brand-sub{color:var(--accent-2)!important;font-weight:700!important}
-.logo-img,.brand-img{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(225,29,72,.25)!important}
+.logo-img,.brand-img{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(139,53,255,.25)!important}
 .nav-it{color:#a1a1aa!important;border-radius:12px!important;margin:3px 10px!important}
-.nav-it:hover,.nav-it.active{background:linear-gradient(90deg,rgba(225,29,72,.22),rgba(225,29,72,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}
+.nav-it:hover,.nav-it.active{background:linear-gradient(90deg,rgba(139,53,255,.22),rgba(139,53,255,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}
 .nav-it i,.card-title i,.tb-title i{color:var(--accent-2)!important}
 .topbar{border-bottom:1px solid var(--border)!important;margin-bottom:18px!important}
 .tb-title{font-weight:900!important;color:#fff!important}.tb-sub{color:var(--muted)!important}
-.btn-p,.btn-primary,.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(225,29,72,.22)!important}
+.btn-p,.btn-primary,.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(139,53,255,.22)!important}
 .btn-p:hover,.btn-primary:hover,.btn-main:hover{background:linear-gradient(135deg,var(--accent-2),var(--accent))!important;transform:translateY(-1px)}
 .btn-s,.btn-secondary{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}
 input,select,textarea,.form-control{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}
-input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(225,29,72,.13)!important}
-.badge,.status,.tag{border-radius:999px!important}.bg-red{background:rgba(225,29,72,.16)!important;color:#fb7185!important}
-.srv-hero{background:linear-gradient(135deg,rgba(225,29,72,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(139,53,255,.13)!important}
+.badge,.status,.tag{border-radius:999px!important}.bg-red{background:rgba(139,53,255,.16)!important;color:#c7a6ff!important}
+.srv-hero{background:linear-gradient(135deg,rgba(139,53,255,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}
 .srv-tile{background:#15151b!important;border:1px solid var(--border)!important;border-radius:14px!important}
-.srv-tile-icon{color:var(--accent-2)!important;background:rgba(225,29,72,.11)!important}
+.srv-tile-icon{color:var(--accent-2)!important;background:rgba(139,53,255,.11)!important}
 .footer{color:var(--dim)!important}.footer a,.df-link{color:var(--accent-2)!important}
 .login-wrap,.wrap{filter:drop-shadow(0 30px 80px rgba(0,0,0,.35))}
-.login-card,.wrap .card{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}
-.hint{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#fb7185!important}
+.login-card,.wrap .card{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(139,53,255,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(139,53,255,.09)!important}
+.hint{background:rgba(139,53,255,.08)!important;border-color:rgba(139,53,255,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#c7a6ff!important}
 .login-card h1,.wrap h1{color:#fff!important}.login-card .sub,.wrap .sub{color:var(--muted)!important}
-@media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
+@media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
 
 
 
@@ -1361,6 +1363,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 @keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(33,201,135,.22)}50%{opacity:.68;box-shadow:0 0 0 5px rgba(33,201,135,0)}}
 @media(prefers-reduced-motion:reduce){body::before,.logo-img,.mob-logo,.pg.on,.conn-live-dot,.pulse{animation:none!important}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
+.pomp-owner-banner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;margin:0 0 16px;padding:9px 16px;overflow:hidden;border:1px solid rgba(139,53,255,.25);border-radius:13px;background:linear-gradient(100deg,rgba(139,53,255,.12),rgba(12,9,20,.72));color:#cdb5f4;font-size:11px;line-height:1.8;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.18)}.pomp-owner-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,rgba(189,140,255,.10) 50%,transparent 75%);transform:translateX(-110%);animation:ownerSweep 9s ease-in-out infinite}.pomp-owner-banner strong{color:#fff;font-weight:800}.pomp-owner-spark{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#a56bff;box-shadow:0 0 12px rgba(165,107,255,.75);animation:ownerSpark 3.5s ease-in-out infinite}@keyframes ownerSweep{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes ownerSpark{0%,100%{opacity:.55;box-shadow:0 0 5px rgba(165,107,255,.35)}50%{opacity:1;box-shadow:0 0 13px rgba(165,107,255,.9)}}@media(max-width:520px){.pomp-owner-banner{font-size:10px;padding:8px 10px;gap:7px}}@media(prefers-reduced-motion:reduce){.pomp-owner-banner:before,.pomp-owner-spark{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1511,6 +1514,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   </div>
 </aside>
 <main class="main">
+  <div class="pomp-owner-banner"><span class="pomp-owner-spark" aria-hidden="true"></span><span>کدنویسی شده توسط تیم <strong>POMP NET MOHAMMAD</strong> · مالک رسمی تیم: <strong>آقا محمد</strong></span></div>
 <section class="pg on" id="pg-overview">
   <div class="topbar">
     <div><div class="tb-title"><i class="ti ti-layout-dashboard"></i> داشبورد</div><div class="tb-sub" id="last-upd">در حال بارگذاری...</div></div>
@@ -3023,6 +3027,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
 @keyframes subBrandPulse{{0%,100%{{filter:drop-shadow(0 0 3px rgba(139,53,255,.2))}}50%{{filter:drop-shadow(0 0 13px rgba(139,53,255,.5))}}}}
 @media(prefers-reduced-motion:reduce){{body:after,.sub-info,.sub-info:after,.brand-img{{animation:none!important}}*,*::before,*::after{{transition:none!important;scroll-behavior:auto!important}}}}
 
+.sub-owner-credit{position:relative;z-index:2;margin:0 auto 12px;padding:8px 12px;max-width:720px;text-align:center;border:1px solid rgba(139,53,255,.26);border-radius:12px;background:linear-gradient(100deg,rgba(139,53,255,.11),rgba(9,7,17,.7));color:#cdb5f4;font-size:10.5px;line-height:1.9;box-shadow:0 0 18px rgba(139,53,255,.06);animation:subOwnerGlow 8s ease-in-out infinite alternate}.sub-owner-credit strong{color:#fff;font-weight:800}@keyframes subOwnerGlow{from{border-color:rgba(139,53,255,.16)}to{border-color:rgba(189,140,255,.4)}}@media(prefers-reduced-motion:reduce){.sub-owner-credit{animation:none!important}}
 </style>
 </head>
 <body>
@@ -3036,6 +3041,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   </div>
 </div>
 <div class="wrap">
+  <div class="pomp-owner-credit sub-owner-credit">کدنویسی شده توسط تیم <strong>POMP NET MOHAMMAD</strong> · مالک رسمی تیم: <strong>آقا محمد</strong></div>
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel POMP NET MOHAMMAD"></div>
