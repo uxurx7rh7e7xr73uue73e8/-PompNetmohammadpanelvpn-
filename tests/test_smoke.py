@@ -723,5 +723,38 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertFalse(response.json()["authenticated"])
         self.assertIsNone(response.json()["username"])
 
+
+    def test_unsupported_protocol_is_rejected_instead_of_silently_becoming_vless(self):
+        import asyncio
+        from fastapi import HTTPException
+        from main import make_link
+        with self.assertRaises(HTTPException) as ctx:
+            asyncio.run(make_link(label="unsupported protocol test", protocol="vmess"))
+        self.assertEqual(ctx.exception.status_code, 400)
+
+    def test_subscription_group_cannot_exceed_ten_configs(self):
+        import asyncio
+        from unittest.mock import AsyncMock, patch
+        from fastapi import HTTPException
+        from main import make_link, SUBS, LINKS
+        sub_id = "ten-config-limit-test"
+        original_sub = SUBS.get(sub_id)
+        original_links = dict(LINKS)
+        SUBS[sub_id] = {"name": "Limit test", "link_ids": [f"existing-{i}" for i in range(10)]}
+        try:
+            with patch("main.save_state", new=AsyncMock()):
+                with self.assertRaises(HTTPException) as ctx:
+                    asyncio.run(make_link(label="eleventh config", sub_id=sub_id, protocol="vless-ws"))
+                self.assertEqual(ctx.exception.status_code, 400)
+                self.assertEqual(len(SUBS[sub_id]["link_ids"]), 10)
+                self.assertFalse(any(x.get("label") == "eleventh config" for x in LINKS.values()))
+        finally:
+            if original_sub is None:
+                SUBS.pop(sub_id, None)
+            else:
+                SUBS[sub_id] = original_sub
+            LINKS.clear()
+            LINKS.update(original_links)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
