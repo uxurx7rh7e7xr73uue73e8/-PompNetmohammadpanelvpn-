@@ -1,45 +1,71 @@
 # راه‌اندازی هسته واقعی Xray برای POMP NET MOHAMMAD
 
-این integration کانفیگ واقعی Xray را از کاربران فعال پنل می‌سازد. پروتکل‌های فعلاً provision‌شونده: VLESS-WS، Trojan-WS و VLESS-XHTTP. فایل‌های قبلی پنل، دیتابیس و اشتراک‌ها حذف یا بازنویسی نمی‌شوند.
+این مسیر، یک سرویس مستقل و ایزوله Xray برای POMP NET می‌سازد. کاربران و اشتراک‌های پنل منبع اصلی داده باقی می‌مانند؛ فایل دیتابیس/State پاسارگارد یا Xray موجود نباید دست‌کاری شود.
 
-## معماری
+## وضعیت سازگاری را درست بدانید
 
-- TLS عمومی روی Nginx و پورت 443 خاتمه می‌یابد.
-- Nginx مسیرهای UUIDدار را به پورت‌های loopback مجزای Xray هدایت می‌کند.
-- Xray فقط روی 127.0.0.1 گوش می‌دهد؛ پورت‌های داخلی نباید عمومی شوند.
-- پنل همچنان مدیریت کاربران، حجم، انقضا و اشتراک‌ها را نگه می‌دارد.
-- حلقه همگام‌سازی، فقط با XRAY_AUTO_APPLY=1 فعال می‌شود.
+- این روش برای Ubuntu VPS با systemd و Nginx طراحی شده است.
+- این نسخه **اتصال مستقیم به Xray داخلی کانتینر PasarGuard را پیاده‌سازی نمی‌کند**. روی سروری که PasarGuard فعال دارد، تا زمان بررسی دقیق کانفیگ و پورت‌ها، نصب نکنید.
+- Railway فقط میزبان پنل وب است؛ Xray و TLS عمومی باید روی VPS اجرا شوند.
+- فقط VLESS-WS، Trojan-WS و VLESS-XHTTP در builder فعلی provision می‌شوند. Hysteria2، TUIC، REALITY و WireGuard در این ماژول پیاده‌سازی نشده‌اند.
 
-## نیازمندی‌ها
+## ایزوله‌سازی و حفاظت از کانفیگ
 
-Ubuntu VPS با دسترسی root، Xray Core نصب‌شده، systemd و Nginx با TLS معتبر برای دامنه پنل. این بخش روی Railway به‌تنهایی قابل اجرا نیست؛ Railway جایگزین VPS دارای پورت عمومی TCP/UDP نیست.
+مسیر پیش‌فرض Xray مخصوص POMP NET است: `/etc/pompnet-xray/config.json` و سرویس systemd مستقل `pompnet-xray`. برنامه از جایگزین‌کردن فایل پیش‌فرض Xray یا PasarGuard خودداری می‌کند. اگر فایل از قبل وجود داشته باشد و marker مالکیت POMP NET نداشته باشد، عملیات با خطا متوقف می‌شود.
+
+سرویس systemd در `deploy/pompnet-xray.service` قرار دارد. Xray به‌عنوان کاربر محدود `xray` اجرا می‌شود. نصب‌کننده باید باینری رسمی Xray را در `/usr/local/bin/xray` قرار دهد، کاربر و گروه `xray` را بسازد و سرویس را نصب کند.
+
+## پیش‌نیازهای VPS
+
+- Ubuntu با systemd
+- دامنه‌ای که A/AAAA آن به همین VPS اشاره کند
+- Nginx و گواهی TLS معتبر برای همان دامنه
+- Xray Core در `/usr/local/bin/xray`
+- کاربر و گروه سیستم `xray`
+- باز بودن TCP پورت 443 از اینترنت
+- پنل POMP NET روی همان سرور یا اتصال شبکه امن و قابل دسترس به API آن
 
 ## متغیرهای محیطی
 
-- XRAY_AUTO_APPLY=1
-- XRAY_BINARY=/usr/local/bin/xray (مسیر واقعی خروجی which xray)
-- XRAY_CONFIG=/usr/local/etc/xray/config.json (باید دقیقاً همان فایلی باشد که سرویس systemd اجرا می‌کند)
-- XRAY_CONFIG_GROUP=xray (گروهی که سرویس Xray با آن اجرا می‌شود و باید اجازه خواندن فایل کانفیگ داشته باشد)
-- XRAY_CONFIG_MODE=0640
-- XRAY_SERVICE=xray
-- XRAY_NGINX_MAP=/etc/nginx/conf.d/pompnet-xray-map.conf
-- NGINX_SERVICE=nginx
-- XRAY_LOCAL_HOST=127.0.0.1
-- XRAY_LOCAL_PORT_START=21000
-- XRAY_PUBLIC_PORT=443
-- XRAY_API_SERVER=127.0.0.1:10085
-- XRAY_API_PORT=10085
-- XRAY_USAGE_STATE=/data/xray-usage.json
-- XRAY_NGINX_ROUTING_READY=1 (فقط پس از include کردن snippet و تست واقعی مسیرها)
-- XRAY_RECONCILE_INTERVAL=30
+```env
+XRAY_AUTO_APPLY=1
+XRAY_BINARY=/usr/local/bin/xray
+XRAY_CONFIG=/etc/pompnet-xray/config.json
+XRAY_CONFIG_GROUP=xray
+XRAY_CONFIG_MODE=0640
+XRAY_SERVICE=pompnet-xray
+XRAY_NGINX_MAP=/etc/nginx/conf.d/pompnet-xray-map.conf
+NGINX_SERVICE=nginx
+XRAY_LOCAL_HOST=127.0.0.1
+XRAY_LOCAL_PORT_START=21000
+XRAY_PUBLIC_PORT=443
+XRAY_API_SERVER=127.0.0.1:10085
+XRAY_API_PORT=10085
+XRAY_USAGE_STATE=/data/xray-usage.json
+XRAY_RECONCILE_INTERVAL=30
+```
 
-**هشدار:** فعال‌کردن XRAY_AUTO_APPLY باعث جایگزینی فایل XRAY_CONFIG تعیین‌شده می‌شود. قبل از فعال‌سازی، از کانفیگ موجود backup بگیرید و مطمئن شوید آن فایل فقط متعلق به همین integration است. هرگز فایل کانفیگ Xray سرویس دیگری را بدون backup و بررسی مسیر ExecStart انتخاب نکنید.
+**هشدار:** `XRAY_ALLOW_UNMANAGED_CONFIG=1` را فعال نکنید مگر اینکه مالکیت و مسیر فایل سفارشی را خودتان بررسی کرده باشید. فایل کانفیگ سرویس دیگر را به این integration ندهید.
 
-## تنظیم Nginx
+## نصب سرویس مستقل Xray
 
-فایل تولیدشده pompnet-xray-map.conf شامل map مسیرها به پورت‌های داخلی است و باید در context بخش http بارگذاری شود (معمولاً include فایل‌های /etc/nginx/conf.d/*.conf همین کار را می‌کند).
+نمونه مراحل (پس از اطمینان از اینکه پورت‌ها و سرویس‌ها با PasarGuard تداخل ندارند):
 
-فایل آماده nginx/pompnet-xray-location.conf را درون server مربوط به HTTPS دامنه include کنید، قبل از location عمومی پنل. همچنین فایل map تولیدشده باید در context http لود شود:
+```bash
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin xray 2>/dev/null || true
+sudo install -d -o root -g xray -m 0750 /etc/pompnet-xray
+sudo install -m 0644 deploy/pompnet-xray.service /etc/systemd/system/pompnet-xray.service
+sudo systemctl daemon-reload
+sudo systemctl enable pompnet-xray
+```
+
+سرویس تا زمانی که پنل اولین کانفیگ معتبر را تولید نکند، ممکن است شروع نشود. ابتدا نصب Nginx/TLS و مسیرهای زیر را آماده کنید، سپس از API همگام‌سازی پنل استفاده کنید.
+
+## Nginx و TLS روی دامنه
+
+فایل `nginx/pompnet-xray-location.conf` باید داخل server block مربوط به HTTPS دامنه و قبل از location عمومی پنل include شود. فایل map تولیدی در `/etc/nginx/conf.d/pompnet-xray-map.conf` باید در context `http` بارگذاری شود (در Ubuntu معمولاً include فایل‌های conf.d در http از قبل فعال است).
+
+نمونه location:
 
 ```nginx
 location ~ ^/(ws|xhttp-siz10)/ {
@@ -49,25 +75,39 @@ location ~ ^/(ws|xhttp-siz10)/ {
     proxy_set_header Connection "upgrade";
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
+    proxy_buffering off;
     proxy_read_timeout 3600s;
     proxy_send_timeout 3600s;
 }
 ```
 
-این location فقط مسیرهای WS/XHTTP را به Xray می‌فرستد؛ سایر مسیرها به پنل فعلی می‌رسند. سپس ابتدا nginx -t و بعد systemctl reload nginx را اجرا کنید.
+پیش از reload:
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
 
-## همگام‌سازی و بررسی
+## مجوز محدود برای کنترل سرویس
 
-پس از تنظیم سرویس‌ها و متغیرها، پنل را اجرا کنید. در صفحه ورود/داشبورد، با نشست ادمین:
-- GET /api/system/xray-core وضعیت واقعی باینری، اعتبار کانفیگ و سرویس‌ها را گزارش می‌کند.
-- POST /api/system/xray-core/sync همگام‌سازی فوری را اجرا می‌کند.
-- با XRAY_AUTO_APPLY=1، reconciler هر 30 ثانیه تغییر کاربران را اعمال می‌کند و StatsService واقعی Xray را برای ثبت اختلاف مصرف هر کاربر می‌خواند.
-- مقدار XRAY_NGINX_ROUTING_READY را فقط بعد از نصب و بررسی location در Nginx برابر 1 کنید؛ در غیر این صورت وضعیت ready نخواهد شد.
+فرآیند پنل باید بتواند فقط دو فرمان مشخص را با sudo اجرا کند. نام کاربر اجرای پنل را جایگزین `PANEL_USER` کنید و فایل sudoers را با `visudo` اعتبارسنجی کنید:
 
-## محدودیت‌های صریح
+```sudoers
+PANEL_USER ALL=(root) NOPASSWD: /bin/systemctl restart pompnet-xray, /bin/systemctl reload nginx
+```
 
-- ساخت کانفیگ JSON و پاس‌شدن xray run -test به معنی تست اتصال کلاینت نیست.
-- XHTTP نیازمند نسخه Xray دارای transport xhttp است.
-- TLS، DNS، فایروال و مسیر Nginx باید روی VPS واقعی تنظیم شوند.
-- مصرف واقعی حجم و قطع لحظه‌ای کاربر باید با Xray stats/API یا ابزار accounting متصل شود؛ آمار قدیمی relay پنل به‌صورت خودکار معادل مصرف Xray نیست.
-- تا پیش از تست v2rayNG از شبکه بیرونی، اتصال واقعی را تأییدشده اعلام نکنید.
+مسیر واقعی systemctl را با `command -v systemctl` بررسی کنید؛ اگر `/usr/bin/systemctl` بود، همان را در sudoers قرار دهید. هرگز دسترسی sudo عمومی به پنل ندهید.
+
+## اتصال و تست واقعی
+
+- وضعیت: `GET /api/system/xray-core` (نیازمند ورود ادمین)
+- همگام‌سازی دستی: `POST /api/system/xray-core/sync`
+- حلقه خودکار: فقط با `XRAY_AUTO_APPLY=1`
+- Nginx باید مسیرهای UUIDدار را به پورت‌های loopback بفرستد.
+- برای تست عمومی 443 از یک شبکه بیرونی استفاده کنید؛ چک loopback به‌تنهایی دسترسی اینترنتی را ثابت نمی‌کند.
+- لینک را در v2rayNG وارد و handshake واقعی را بررسی کنید.
+- مصرف فقط وقتی واقعی است که ترافیک از Xray همین سرویس عبور کند و StatsService آن را گزارش دهد.
+- قطع کاربر منقضی/تمام‌حجم با حذف او از کانفیگ Xray در چرخه reconcile انجام می‌شود؛ بازه پیش‌فرض حداکثر حدود 30 ثانیه است، نه قطع آنی.
+
+## محدودیت‌های تأیید
+
+پاس‌شدن unit test یا `xray run -test` اتصال عمومی، TLS، v2rayNG، مصرف واقعی یا انقضای end-to-end را تأیید نمی‌کند. این موارد فقط پس از نصب روی VPS هدف و تست از اینترنت قابل علامت‌زدن به‌عنوان موفق هستند.
