@@ -2706,7 +2706,7 @@ def get_public_page_html(uuid_key: str) -> str:
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>POMP NET MOHAMMAD Subscription</title>
+<title>POMP NET MOHAMMAD — SUPER JINX</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -2916,8 +2916,53 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 .hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#fb7185!important}}
 .login-card h1,.wrap h1{{color:#fff!important}}.login-card .sub,.wrap .sub{{color:var(--muted)!important}}
 @media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
-
-
+/* SUPER JINX — final premium black / electric purple subscription skin */
+:root{{
+ --bg:#050509;--bg2:#090711;--bg3:#100b1b;--card:#100d18;
+ --card-b:rgba(160,105,255,.19);--card-bh:rgba(174,123,255,.48);
+ --accent:#8b35ff;--accent2:#bd8cff;--accent-d:rgba(139,53,255,.13);
+ --green:#21c987;--green-bg:rgba(33,201,135,.12);--green-t:#55e6ae;
+ --red:#ff647c;--red-bg:rgba(255,100,124,.12);--red-t:#ff9aaa;
+ --amber:#f5b84b;--amber-bg:rgba(245,184,75,.12);--amber-t:#ffd17b;
+ --purple:#a56bff;--purple-bg:rgba(139,53,255,.14);--purple-t:#c7a6ff;
+ --t1:#f7f2ff;--t2:#b8a9ce;--t3:#78688e;
+ --border:rgba(160,105,255,.17);--border-red:rgba(160,105,255,.24);
+ --shadow:0 18px 55px rgba(0,0,0,.52);--glow:0 0 34px rgba(139,53,255,.16)
+}}
+[data-theme="light"]{{
+ --bg:#f4efff;--bg2:#eee6ff;--bg3:#e5d9ff;--card:#fff;
+ --card-b:rgba(111,55,190,.18);--card-bh:rgba(111,55,190,.38);
+ --accent:#7134c8;--accent2:#5e2eaa;--accent-d:rgba(113,52,200,.09);
+ --green:#0c9461;--green-bg:rgba(12,148,97,.09);--green-t:#08734b;
+ --red:#d83d5a;--red-bg:rgba(216,61,90,.08);--red-t:#a92640;
+ --amber:#a96b08;--amber-bg:rgba(169,107,8,.08);--amber-t:#875407;
+ --purple:#7134c8;--purple-bg:rgba(113,52,200,.09);--purple-t:#59269f;
+ --t1:#211531;--t2:#57476b;--t3:#847596;--shadow:0 14px 40px rgba(50,25,90,.12)
+}}
+html,body{{background:var(--bg)!important;color:var(--t1)!important}}
+body{{background-image:radial-gradient(ellipse at 50% -10%,rgba(139,53,255,.18),transparent 55%),radial-gradient(circle at 100% 100%,rgba(139,53,255,.08),transparent 32%)!important}}
+.bg-fx{{background:radial-gradient(ellipse 75% 48% at 50% -8%,rgba(139,53,255,.18),transparent 65%),var(--bg)!important}}
+.grid-fx{{background-image:linear-gradient(rgba(160,105,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(160,105,255,.035) 1px,transparent 1px)!important}}
+.sub-info,.stat-card,.cfg-card,.lock-card,.qr-box{{background:linear-gradient(145deg,rgba(20,14,31,.97),rgba(9,7,14,.98))!important;border-color:var(--card-b)!important;box-shadow:var(--shadow)!important}}
+[data-theme="light"] .sub-info,[data-theme="light"] .stat-card,[data-theme="light"] .cfg-card,[data-theme="light"] .lock-card,[data-theme="light"] .qr-box{{background:linear-gradient(145deg,#fff,#f8f3ff)!important}}
+.sub-info::before{{background:radial-gradient(circle at top right,rgba(139,53,255,.18),transparent 70%)!important}}
+.sub-eyebrow,.cfg-title i,.brand-sub,.footer a{{color:var(--accent2)!important}}
+.brand-img{{border-color:var(--card-bh)!important;box-shadow:0 0 22px rgba(139,53,255,.35)!important}}
+.copy-all-bar{{background:linear-gradient(120deg,#6820c9,#32106d)!important;box-shadow:0 10px 32px rgba(105,32,201,.28)!important}}
+.copy-all-btn{{color:#4f1b91!important}}
+.btn-p{{background:linear-gradient(135deg,#9b4dff,#6121bd)!important;color:#fff!important;box-shadow:0 4px 18px rgba(139,53,255,.28)!important}}
+.btn-g,.btn-pur{{background:var(--accent-d)!important;border-color:var(--card-b)!important;color:var(--accent2)!important}}
+.cfg-link-toggle:hover{{background:var(--accent-d)!important;border-color:var(--card-bh)!important;color:var(--accent2)!important}}
+.cfg-vless{{color:#c5a2ff!important;border-color:var(--card-b)!important}}
+.cfg-tear{{border-color:var(--card-b)!important}}
+.cfg-tear:before,.cfg-tear:after{{border-color:var(--card-b)!important}}
+.lock-banner{{background:linear-gradient(150deg,rgba(139,53,255,.2),rgba(20,10,35,.02) 70%)!important}}
+.lock-shield{{background:var(--accent-d)!important;border-color:var(--card-bh)!important}}
+.lock-shield i{{color:var(--accent2)!important}}
+.lock-inp{{border-color:var(--card-b)!important}}
+.toast.ok{{border-color:rgba(33,201,135,.35)!important}}
+.footer{{color:var(--t3)!important}}
+@media(max-width:520px){{.sub-info{{padding:20px 16px}}.stat-card{{padding:14px}}.cfg-top,.cfg-bottom{{padding-left:15px;padding-right:15px}}}}
 </style>
 </head>
 <body>
@@ -2934,7 +2979,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP-NET-MOHAMMAD stable</div></div>
+      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">SUPER JINX · SECURE SUBSCRIPTION</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>
@@ -2944,7 +2989,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · POMP NET MOHAMMAD POMP-NET-MOHAMMAD stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · POMP NET MOHAMMAD · SUPER JINX</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
@@ -3049,7 +3094,7 @@ function renderContent(d){{
 
   document.getElementById('root').innerHTML=`
     <div class="sub-info">
-      <div class="sub-eyebrow"><i class="ti ti-folders"></i> گروه دسترسی</div>
+      <div class="sub-eyebrow"><i class="ti ti-crown"></i> SUPER JINX · گروه دسترسی</div>
       <div class="sub-name">${{esc(d.name)}}</div>
       ${{d.desc ? `<div class="sub-desc">${{esc(d.desc)}}</div>` : ''}}
       <div class="sub-meta-row"><i class="ti ti-clock"></i> آخرین بروزرسانی: ${{new Date().toLocaleTimeString('fa-IR')}}</div>
@@ -3092,7 +3137,7 @@ function renderContent(d){{
       </div>
     </div>
 
-    <div class="cfg-title"><i class="ti ti-link"></i> کانفیگ‌ها (${{toFa(d.links.length)}} عدد)</div>
+    <div class="cfg-title"><i class="ti ti-link"></i> کانفیگ‌های واقعی · ${{toFa(d.links.length)}} از ۱۰</div>
     <div class="cfg-grid">
       ${{d.links.map((l, i) => {{
         const pct = l.limit_bytes === 0 ? 0 : Math.min(100, l.used_bytes / l.limit_bytes * 100);
