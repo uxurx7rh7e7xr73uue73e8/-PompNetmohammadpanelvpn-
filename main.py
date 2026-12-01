@@ -1616,13 +1616,13 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
                 raise HTTPException(status_code=404, detail="کانفیگ یافت نشد")
             lids = sub.setdefault("link_ids", [])
             if action == "add":
+                if link_id not in lids and len(lids) >= 10:
+                    raise HTTPException(status_code=400, detail="ظرفیت گروه تکمیل است؛ حداکثر ۱۰ کانفیگ مجاز است")
                 old_sub_id = link.get("sub_id")
                 if old_sub_id and old_sub_id != sub_id and old_sub_id in SUBS:
                     old_sub = SUBS[old_sub_id]
                     old_sub["link_ids"] = [x for x in old_sub.get("link_ids", []) if x != link_id]
                 if link_id not in lids:
-                    if len(lids) >= 10:
-                        raise HTTPException(status_code=400, detail="ظرفیت گروه تکمیل است؛ حداکثر ۱۰ کانفیگ مجاز است")
                     lids.append(link_id)
                 link["sub_id"] = sub_id
             else:
