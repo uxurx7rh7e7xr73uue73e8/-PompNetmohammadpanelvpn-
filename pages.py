@@ -491,8 +491,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <section class="pomp-welcome" id="welcome-screen">
         <div class="welcome-mark">✦ SUPER JINX ✦</div>
-        <h2>قدرت ساخت، آزادی انتخاب، کنترل در دستان تو</h2>
-        <p>به فضای اختصاصی POMP NET MOHAMMAD خوش آمدید؛ یک محیط امن، مستقل و تحت کنترل شما. برای ادامه، ورود به پنل را انتخاب کنید.</p>
+        <h2>دروازه اختصاصی POMP NET MOHAMMAD</h2>
+        <p>قدرت ساخت، آزادی انتخاب، کنترل در دستان تو. اینجا نقطه ورود به فضای مدیریتی اختصاصی توست؛ در نصب تازه، رمز دائمی خودت را یک‌بار بساز و بعد از آن همیشه با همان نام کاربری و رمز وارد شو.</p>
         <button type="button" id="enter-panel-btn" onclick="enterPanelAccess()"><i class="ti ti-door-enter"></i> ورود به پنل</button>
       </section>
 
