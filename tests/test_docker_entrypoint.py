@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import tempfile
@@ -35,6 +36,14 @@ class DockerEntrypointTests(unittest.TestCase):
             )
             args = capture.read_text(encoding="utf-8").splitlines() if capture.exists() else []
             return result, args
+
+    def test_docker_and_railway_configuration_preserve_safe_entrypoint(self):
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        railway = json.loads((ROOT / "railway.json").read_text(encoding="utf-8"))
+        self.assertIn('ENTRYPOINT ["/app/docker-entrypoint.sh"]', dockerfile)
+        self.assertEqual(railway["deploy"]["startCommand"], "sh ./docker-entrypoint.sh")
+        self.assertEqual(railway["deploy"]["healthcheckPath"], "/health")
+        self.assertIn("EXPOSE 8080", dockerfile)
 
     def test_always_binds_fixed_panel_port_8080(self):
         for port_value in (None, "8080", "49152", "$PORT", "70000"):
