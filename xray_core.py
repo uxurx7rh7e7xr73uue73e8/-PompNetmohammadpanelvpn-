@@ -235,7 +235,7 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
             return {"ok": False, "state": "nginx_config_error", "nginx": nginx_test,
                     "note": "Add the generated map include and proxy location to the existing TLS server before applying."}
         _atomic_write(XRAY_CONFIG, json.dumps(config, ensure_ascii=False, indent=2))
-        xray_restart = await _run("systemctl", "restart", XRAY_SERVICE)
+        xray_restart = await _run("sudo", "-n", "systemctl", "restart", XRAY_SERVICE)
         if not xray_restart.get("ok"):
             if previous_config is None:
                 XRAY_CONFIG.unlink(missing_ok=True)
@@ -247,7 +247,7 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
                 _atomic_write(NGINX_MAP, previous_map)
             return {"ok": False, "state": "xray_restart_failed", "service": xray_restart}
         marker.write_text("Managed by POMP NET MOHAMMAD. Do not edit as a shared Xray config.\\n", encoding="utf-8")
-        nginx_reload = await _run("systemctl", "reload", NGINX_SERVICE)
+        nginx_reload = await _run("sudo", "-n", "systemctl", "reload", NGINX_SERVICE)
         if not nginx_reload.get("ok"):
             return {"ok": False, "state": "nginx_reload_failed", "nginx": nginx_reload,
                     "note": "Xray was restarted; check nginx include and reload manually."}
