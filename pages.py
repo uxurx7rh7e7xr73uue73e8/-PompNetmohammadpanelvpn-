@@ -483,12 +483,23 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <span id="err-text"></span>
       </div>
 
-      <div class="hint-box">
-        <span class="hint-title" id="i18n-hint">SUPER JINX ACCESS</span>
-        <span class="hint-creds">دسترسی اختصاصی مدیر · اطلاعات ورود را خودتان وارد کنید</span>
-      </div>
+      <section id="welcome-gate" class="hint-box" style="text-align:center;display:grid;gap:12px">
+        <span class="hint-title">POMP NET MOHAMMAD · SUPER JINX</span>
+        <strong style="font-size:17px;line-height:2;color:var(--text-main)">قدرت ساخت، آزادی انتخاب، کنترل در دستان تو</strong>
+        <span class="hint-creds" id="welcome-message">به فضای مدیریت اختصاصی خودت خوش آمدی؛ امنیت از اولین ورود آغاز می‌شود.</span>
+        <button type="button" class="submit-btn" id="enter-panel-btn" onclick="openAuthGate()"><i class="ti ti-door-enter"></i> ورود به پنل</button>
+      </section>
 
-      <form id="login-form">
+      <form id="setup-form" hidden>
+        <div class="hint-box"><span class="hint-title">FIRST ACCESS · CREATE YOUR KEY</span><span class="hint-creds">برای اولین ورود، نام کاربری و رمز اختصاصی خودت را بساز. این رمز به‌صورت امن ذخیره می‌شود.</span></div>
+        <div class="field-group"><label class="field-label">نام کاربری مدیر</label><div class="input-wrapper"><input type="text" id="setup-username" value="ADMIN_tanel9990" minlength="3" maxlength="64" required autocomplete="username"></div></div>
+        <div class="field-group"><label class="field-label">ساخت رمز عبور دائمی</label><div class="input-wrapper"><input type="password" id="setup-password" minlength="12" required autocomplete="new-password"></div></div>
+        <div class="field-group"><label class="field-label">تکرار رمز عبور</label><div class="input-wrapper"><input type="password" id="setup-confirm" minlength="12" required autocomplete="new-password"></div></div>
+        <div class="field-group"><label class="field-label">کد امنیتی</label><div class="captcha-row"><div class="captcha-badge" id="setup-captcha-display">__CAPTCHA_CODE__</div><button type="button" class="reload-captcha-btn" onclick="refreshSetupCaptcha()"><i class="ti ti-reload"></i></button><div class="input-wrapper" style="width:120px"><input type="text" id="setup-captcha" maxlength="5" required placeholder="CODE"></div></div><input type="hidden" id="setup-captcha-id" value="__CAPTCHA_ID__"></div>
+        <button type="submit" class="submit-btn" id="setup-submit"><i class="ti ti-shield-lock"></i> ذخیره رمز و ورود به پنل</button>
+      </form>
+
+      <form id="login-form" hidden>
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
@@ -615,6 +626,61 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       }
     }
 
+    let authSetupRequired = false;
+    let authGateOpened = false;
+    async function openAuthGate() {
+      if (!authGateOpened) {
+        authGateOpened = true;
+        const r = await fetch('/api/auth-status');
+        const status = await r.json();
+        authSetupRequired = !!status.setup_required;
+        document.getElementById('welcome-gate').hidden = true;
+        document.getElementById(authSetupRequired ? 'setup-form' : 'login-form').hidden = false;
+        if (authSetupRequired) {
+          document.getElementById('welcome-message').textContent = 'اولین ورود است؛ رمز دائمی پنل را خودت بساز.';
+          document.getElementById('setup-username').value = status.username || 'ADMIN_tanel9990';
+        } else {
+          document.getElementById('username').value = status.username || '';
+        }
+      }
+    }
+
+    async function refreshSetupCaptcha() {
+      try {
+        const r = await fetch('/api/captcha');
+        const d = await r.json();
+        document.getElementById('setup-captcha-display').textContent = d.captcha_code;
+        document.getElementById('setup-captcha-id').value = d.captcha_id;
+        document.getElementById('setup-captcha').value = '';
+      } catch (e) { showAuthError('دریافت کد امنیتی ناموفق بود'); }
+    }
+
+    function showAuthError(message) {
+      document.getElementById('err-text').textContent = message;
+      document.getElementById('err-box').classList.add('show');
+    }
+
+    document.getElementById('setup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('setup-submit');
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/setup-admin', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+          username:document.getElementById('setup-username').value.trim(),
+          password:document.getElementById('setup-password').value,
+          confirm_password:document.getElementById('setup-confirm').value,
+          captcha_id:document.getElementById('setup-captcha-id').value,
+          captcha_code:document.getElementById('setup-captcha').value.trim()
+        })});
+        const d = await r.json().catch(()=>({}));
+        if(!r.ok) throw new Error(d.detail || 'ذخیره رمز ناموفق بود');
+        location.href='/dashboard';
+      } catch(err) {
+        showAuthError(err.message);
+        refreshSetupCaptcha();
+      } finally { btn.disabled = false; }
+    });
+
     async function refreshCaptcha() {
       const icon = document.getElementById('captcha-reload-icon');
       icon.style.animation = 'spin 0.6s linear infinite';
@@ -672,6 +738,13 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     applyTheme(currentTheme);
     applyLanguage(currentLang);
+    fetch('/api/auth-status').then(r=>r.json()).then(status=>{
+      authSetupRequired=!!status.setup_required;
+      document.getElementById('welcome-message').textContent = authSetupRequired
+        ? 'اولین ورود است؛ روی دکمه ورود بزن و رمز دائمی پنل را بساز.'
+        : 'حساب مدیر آماده است؛ برای ورود نام کاربری و رمز همیشگی را وارد کن.';
+    }).catch(()=>{});
+    </script>
   </script>
 </body>
 </html>"""
