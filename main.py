@@ -201,7 +201,7 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(legacy, stored)
 
 
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin").strip()
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 if len(ADMIN_PASSWORD) < 12:
     raise RuntimeError("Set ADMIN_PASSWORD in the deployment environment (minimum 12 characters).")
