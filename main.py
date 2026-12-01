@@ -87,7 +87,7 @@ app.add_middleware(
 
 
 async def load_state():
-    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES, NEWS
+    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES, NEWS, ADMIN_SETUP_COMPLETED
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         if DATA_FILE.exists():
@@ -113,6 +113,8 @@ async def load_state():
             if "password_hash" in data:
                 AUTH["password_hash"] = data["password_hash"]
                 AUTH_STATE_LOADED = True
+            # Existing installations without this key are treated as already initialized.
+            ADMIN_SETUP_COMPLETED = bool(data.get("admin_setup_completed", True))
             if data.get("username"):
                 AUTH["username"] = str(data["username"]).strip()
             logger.info(f"Loaded state: {len(LINKS)} links, {len(SUBS)} subs")
@@ -131,6 +133,7 @@ async def save_state():
                 "news": dict(NEWS),
                 "password_hash": AUTH["password_hash"],
                 "username": AUTH["username"],
+                "admin_setup_completed": ADMIN_SETUP_COMPLETED,
                 "telegram": {**dict(BOT_SETTINGS), "token": ""},
                 "saved_at": datetime.now().isoformat(),
             }
@@ -222,6 +225,8 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12:
     raise RuntimeError("ADMIN_PASSWORD must contain at least 12 characters.")
+ADMIN_SETUP_COMPLETED = bool(ADMIN_PASSWORD)
+AUTH_SETUP_LOCK = asyncio.Lock()
 
 # Each fresh deployment gets its own cryptographically random password unless
 # the operator explicitly supplies ADMIN_PASSWORD through the hosting secret store.
@@ -362,6 +367,12 @@ async def startup():
             "title": "واقعی بودن یعنی قابل‌آزمایش بودن",
             "category": "شفافیت فنی",
             "content": "سبز شدن تست‌های نرم‌افزاری به‌تنهایی اثبات‌کننده فعال بودن VPN، پورت عمومی ۴۴۳ یا اتصال v2rayNG نیست. این موارد باید روی سرور و کلاینت واقعی جداگانه آزمایش شوند.",
+        },
+        {
+            "id": "pompnet-news-free-not-for-sale",
+            "title": "POMP NET MOHAMMAD رایگان است؛ نه برای فروش",
+            "category": "تعهد رسمی مالک پروژه",
+            "content": "این پنل با هدف دسترسی آزاد و یادگیری ساخته شده است؛ استفاده از نسخه اصلی POMP NET MOHAMMAD رایگان است و برای فروش عرضه نمی‌شود. هیچ‌کس مجاز نیست با نام مالک پروژه، دسترسی یا نسخه‌ای را به‌عنوان فروش رسمی جا بزند. هزینه‌های احتمالی زیرساخت، دامنه یا سرورِ شخصیِ هر نصب مستقل از خود نرم‌افزار است. اخبار رسمی فقط از طریق تغییرات تأییدشده مخزن GitHub مالک پروژه به‌روزرسانی می‌شوند و در پنل امکان ثبت یا ویرایش خبر وجود ندارد.",
         },
     ]
     news_changed = False
@@ -1025,50 +1036,23 @@ async def list_admin_news(_=Depends(require_auth)):
     async with NEWS_LOCK:
         items = [dict(item) for item in NEWS.values()]
     items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
-    return {"news": items, "count": len(items)}
+    return {"news": items, "count": len(items), "read_only": True}
+
 
 @app.post("/api/admin/news")
-async def create_news(request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    title = str(body.get("title", "")).strip()[:140]
-    content = str(body.get("content", "")).strip()[:4000]
-    category = str(body.get("category", "اطلاعیه")).strip()[:50]
-    if len(title) < 4 or len(content) < 10:
-        raise HTTPException(status_code=400, detail="عنوان حداقل ۴ و متن خبر حداقل ۱۰ نویسه باشد")
-    news_id = secrets.token_urlsafe(9)
-    now = datetime.now().isoformat()
-    item = {"id": news_id, "title": title, "content": content, "category": category, "published": bool(body.get("published", True)), "created_at": now, "published_at": now}
-    async with NEWS_LOCK:
-        NEWS[news_id] = item
-    await save_state()
-    return {"ok": True, "news": item}
+async def create_news_disabled(_=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="انتشار خبر جدید در این نسخه غیرفعال است؛ اخبار رسمی فقط توسط مالک پروژه و از نسخه تأییدشده منتشر می‌شوند.")
+
 
 @app.patch("/api/admin/news/{news_id}")
-async def update_news(news_id: str, request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    async with NEWS_LOCK:
-        item = NEWS.get(news_id)
-        if not item:
-            raise HTTPException(status_code=404, detail="خبر پیدا نشد")
-        for key, limit in (("title", 140), ("content", 4000), ("category", 50)):
-            if key in body:
-                value = str(body[key]).strip()[:limit]
-                if key == "title" and len(value) < 4 or key == "content" and len(value) < 10:
-                    raise HTTPException(status_code=400, detail="عنوان یا متن خبر کوتاه است")
-                item[key] = value
-        if "published" in body:
-            item["published"] = bool(body["published"])
-            if item["published"]: item["published_at"] = datetime.now().isoformat()
-        result = dict(item)
-    await save_state()
-    return {"ok": True, "news": result}
+async def update_news_disabled(news_id: str, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="ویرایش و تغییر وضعیت اخبار از داخل پنل غیرفعال است.")
+
 
 @app.delete("/api/admin/news/{news_id}")
-async def delete_news(news_id: str, _=Depends(require_auth)):
-    async with NEWS_LOCK: item = NEWS.pop(news_id, None)
-    if not item: raise HTTPException(status_code=404, detail="خبر پیدا نشد")
-    await save_state()
-    return {"ok": True}
+async def delete_news_disabled(news_id: str, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="حذف اخبار رسمی از داخل پنل غیرفعال است.")
+
 
 @app.post("/api/representatives/{rep_id}/credentials")
 async def provision_representative_credentials(rep_id: str, request: Request, _=Depends(require_auth)):
@@ -1288,14 +1272,14 @@ async def subscription_portal(uuid: str, request: Request):
     document = """<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090511">
 <title>اشتراک POMP NET MOHAMMAD</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 10% 5%,#55208b66,transparent 38%),radial-gradient(ellipse at 90% 90%,#087e8b44,transparent 35%),#07050c;color:#f8f5ff;font-family:Tahoma,Arial,sans-serif}
-.card{width:min(700px,100%);padding:26px;border-radius:28px;border:1px solid #b66cff66;background:linear-gradient(145deg,#241039ee,#10101dee 58%,#10252bee);box-shadow:0 25px 90px #6d28d944,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
-.brand{display:flex;align-items:center;gap:14px}.crown{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#a855f7,#6d28d9 55%,#0891b2);box-shadow:0 0 30px #9333ea66}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 10% 5%,#6d28d966,transparent 38%),radial-gradient(ellipse at 90% 90%,#4c1d9566,transparent 35%),#050309;color:#f8f5ff;font-family:Tahoma,Arial,sans-serif}
+.card{width:min(700px,100%);padding:26px;border-radius:28px;border:1px solid #b66cff66;background:linear-gradient(145deg,#1b0b2fee,#100b1dee 58%,#090711ee);box-shadow:0 25px 90px #6d28d944,inset 0 1px #ffffff20;backdrop-filter:blur(20px)}
+.brand{display:flex;align-items:center;gap:14px}.crown{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;font-size:30px;background:linear-gradient(135deg,#a855f7,#6d28d9 55%,#3b0764);box-shadow:0 0 30px #9333ea66}
 h1{font-size:clamp(20px,4vw,28px);margin:0}.tag{font-size:11px;color:#d8b4fe;letter-spacing:2px;margin-top:8px}.status{display:inline-block;margin-top:22px;padding:8px 14px;border:1px solid #ffffff25;border-radius:99px;background:#ffffff0c;font-size:12px}.good{color:#86efac}.bad{color:#fda4af}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.tile{padding:17px;border-radius:18px;border:1px solid #ffffff20;background:linear-gradient(145deg,#ffffff12,#ffffff05)}.k{font-size:11px;color:#c4b5fd}.v{font-size:16px;font-weight:800;margin-top:9px;overflow-wrap:anywhere}
-.track{height:9px;background:#ffffff18;border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:__PERCENT__%;background:linear-gradient(90deg,#8b5cf6,#d946ef,#06b6d4);border-radius:99px}
+.track{height:9px;background:#ffffff18;border-radius:99px;margin-top:12px;overflow:hidden}.bar{height:100%;width:__PERCENT__%;background:linear-gradient(90deg,#6d28d9,#a855f7,#c084fc);border-radius:99px}
 .link{margin-top:16px;padding:16px;border-radius:18px;background:#080610aa;border:1px solid #8b5cf655}.url{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:12px;color:#ddd6fe;line-height:1.8}
-button{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px;color:#fff;font-weight:800;background:linear-gradient(100deg,#7c3aed,#c026d3,#0891b2);cursor:pointer}
+button{width:100%;margin-top:12px;border:0;border-radius:13px;padding:14px;color:#fff;font-weight:800;background:linear-gradient(100deg,#6d28d9,#8b5cf6,#a855f7);cursor:pointer}
 footer{text-align:center;color:#9b8bb4;font-size:11px;margin-top:18px}@media(max-width:480px){.grid{grid-template-columns:1fr}.card{padding:19px}}
 </style></head><body><main class="card"><div class="brand"><div class="crown">♛</div><div><h1>POMP NET MOHAMMAD</h1><div class="tag">SMART SUBSCRIPTION · SECURE ACCESS</div></div></div>
 <div class="status __STATE_CLASS__">● __STATE__</div><section class="grid">
@@ -1337,6 +1321,12 @@ async def subscription_single(uuid: str, request: Request):
         link = LINKS.get(uuid)
     if not link or not is_link_allowed(link):
         raise HTTPException(status_code=404, detail="Config not found or inactive")
+
+    # Browsers opening a subscription URL see the branded portal; VPN clients
+    # continue receiving the machine-readable Base64 profile.
+    accept = request.headers.get("accept", "").lower()
+    if "text/html" in accept and not request.url.path.endswith(("/clash", "/singbox")):
+        return RedirectResponse(url=f"/portal/{quote(uuid)}", status_code=307)
 
     host = get_host(request)
     fmt = request.query_params.get("format", "").lower()
@@ -1380,6 +1370,12 @@ async def sub_group_subscription(uuid_key: str, request: Request):
         sub = next((s for s in SUBS.values() if s.get("uuid_key") == uuid_key), None)
     if not sub:
         raise HTTPException(status_code=404, detail="Group not found")
+
+    # Browser visitors should reach the branded subscription portal first.
+    # The portal's JSON endpoint enforces the subscription password and reveals
+    # no configurations until the correct password is supplied.
+    if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
+        return RedirectResponse(url=f"/p/{quote(uuid_key)}", status_code=307)
 
     if sub.get("password_hash"):
         pw = request.query_params.get("pw", "")
@@ -1452,8 +1448,65 @@ async def get_captcha():
     return {"captcha_id": cid, "captcha_code": code}
 
 
+@app.get("/api/auth/status")
+async def admin_auth_status():
+    return JSONResponse(
+        {"setup_required": not ADMIN_SETUP_COMPLETED},
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.post("/api/auth/initialize")
+async def initialize_admin_credentials(request: Request):
+    global ADMIN_SETUP_COMPLETED
+    body = await request.json()
+    ip = client_ip(request)
+    if await login_rate_limited(ip):
+        raise HTTPException(status_code=429, detail="تلاش‌های زیاد؛ چند دقیقه دیگر دوباره امتحان کنید")
+
+    async with AUTH_SETUP_LOCK:
+        if ADMIN_SETUP_COMPLETED:
+            raise HTTPException(status_code=409, detail="راه‌اندازی اولیه قبلاً انجام شده است")
+        bootstrap_password = str(body.get("bootstrap_password", ""))
+        username = str(body.get("username", "")).strip()
+        new_password = str(body.get("new_password", ""))
+        if not verify_password(bootstrap_password, AUTH["password_hash"]):
+            await record_login_failure(ip)
+            raise HTTPException(status_code=401, detail="رمز اولیه نصب نادرست است")
+        if len(username) < 3 or len(username) > 64:
+            raise HTTPException(status_code=400, detail="نام کاربری باید بین ۳ تا ۶۴ نویسه باشد")
+        if len(new_password) < 12:
+            raise HTTPException(status_code=400, detail="رمز جدید باید حداقل ۱۲ نویسه باشد")
+
+        previous_username = AUTH["username"]
+        previous_password_hash = AUTH["password_hash"]
+        AUTH["username"] = username
+        AUTH["password_hash"] = hash_password(new_password)
+        ADMIN_SETUP_COMPLETED = True
+        await save_state()
+        try:
+            persisted = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            if persisted.get("admin_setup_completed") is not True or persisted.get("username") != username:
+                raise RuntimeError("credential state was not persisted")
+        except Exception as exc:
+            AUTH["username"] = previous_username
+            AUTH["password_hash"] = previous_password_hash
+            ADMIN_SETUP_COMPLETED = False
+            raise HTTPException(status_code=500, detail="ذخیره امن اطلاعات ورود ناموفق بود؛ فضای ذخیره‌سازی پایدار را بررسی کنید") from exc
+
+        try:
+            INITIAL_CREDENTIALS_FILE.unlink(missing_ok=True)
+        except OSError:
+            logger.warning("Could not remove the one-time bootstrap credential file after setup.")
+        LOGIN_FAILURES.pop(ip, None)
+        log_activity("auth", "رمز دائمی مدیر در راه‌اندازی اولیه ثبت شد", "ok")
+        return {"ok": True, "username": username}
+
+
 @app.post("/api/login")
 async def api_login(request: Request):
+    if not ADMIN_SETUP_COMPLETED:
+        raise HTTPException(status_code=403, detail="ابتدا راه‌اندازی اولیه و ساخت رمز دائمی را انجام دهید")
     body = await request.json()
     ip = client_ip(request)
 

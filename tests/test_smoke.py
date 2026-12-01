@@ -1,5 +1,8 @@
+import json
 import os
+import tempfile
 import unittest
+from pathlib import Path
 
 os.environ.setdefault("ADMIN_USERNAME", "ci-admin")
 os.environ.setdefault("ADMIN_PASSWORD", "CI-Only-Test-Password-123")
@@ -28,12 +31,81 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("status"), "ok")
 
+    def test_first_run_password_setup_is_server_side_and_persistent(self):
+        import main
+        from pathlib import Path
+        from main import app, verify_password
+
+        old_values = {
+            "username": main.AUTH["username"],
+            "password_hash": main.AUTH["password_hash"],
+            "setup_completed": main.ADMIN_SETUP_COMPLETED,
+            "data_dir": main.DATA_DIR,
+            "data_file": main.DATA_FILE,
+            "bootstrap_file": main.INITIAL_CREDENTIALS_FILE,
+        }
+        try:
+            with tempfile.TemporaryDirectory() as temp_dir:
+                main.DATA_DIR = Path(temp_dir)
+                main.DATA_FILE = main.DATA_DIR / "technamooz_state.json"
+                main.INITIAL_CREDENTIALS_FILE = main.DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
+                main.INITIAL_CREDENTIALS_FILE.write_text("one-time bootstrap", encoding="utf-8")
+                main.AUTH["username"] = "bootstrap-admin"
+                main.AUTH["password_hash"] = main.hash_password("One-Time-Bootstrap-Password")
+                main.ADMIN_SETUP_COMPLETED = False
+
+                response = self.client.post("/api/auth/initialize", json={
+                    "bootstrap_password": "One-Time-Bootstrap-Password",
+                    "username": "permanent-admin",
+                    "new_password": "Permanent-Panel-Password-123",
+                })
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertTrue(main.ADMIN_SETUP_COMPLETED)
+                self.assertEqual(main.AUTH["username"], "permanent-admin")
+                self.assertTrue(verify_password("Permanent-Panel-Password-123", main.AUTH["password_hash"]))
+                self.assertFalse(main.INITIAL_CREDENTIALS_FILE.exists())
+                saved = json.loads(main.DATA_FILE.read_text(encoding="utf-8"))
+                self.assertTrue(saved["admin_setup_completed"])
+                self.assertEqual(saved["username"], "permanent-admin")
+                self.assertEqual(
+                    self.client.post("/api/auth/initialize", json={
+                        "bootstrap_password": "One-Time-Bootstrap-Password",
+                        "username": "attacker",
+                        "new_password": "Another-Panel-Password-123",
+                    }).status_code,
+                    409,
+                )
+        finally:
+            main.AUTH["username"] = old_values["username"]
+            main.AUTH["password_hash"] = old_values["password_hash"]
+            main.ADMIN_SETUP_COMPLETED = old_values["setup_completed"]
+            main.DATA_DIR = old_values["data_dir"]
+            main.DATA_FILE = old_values["data_file"]
+            main.INITIAL_CREDENTIALS_FILE = old_values["bootstrap_file"]
+
+
+        from main import app
+        from pages import LOGIN_HTML
+        paths = {route.path for route in app.routes}
+        self.assertIn('/api/auth/status', paths)
+        self.assertIn('/api/auth/initialize', paths)
+        self.assertIn('admin_setup_completed', (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8'))
+        self.assertIn('INITIAL_CREDENTIALS_FILE.unlink', (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8'))
+        self.assertIn('id="welcome-screen"', LOGIN_HTML)
+        self.assertIn('id="setup-form"', LOGIN_HTML)
+        self.assertIn("fetch('/api/auth/initialize'", LOGIN_HTML)
+        self.assertIn("fetch('/api/login'", LOGIN_HTML)
+
     def test_login_page_has_brand_and_creator_credit(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 200)
         self.assertIn("POMP NET MOHAMMAD", response.text)
         self.assertIn("کدنویسی شده توسط", response.text)
         self.assertIn("آقا محمد", response.text)
+        self.assertIn('id="welcome-screen"', response.text)
+        self.assertIn('id="enter-panel-btn"', response.text)
+        self.assertIn('id="setup-form"', response.text)
+        self.assertIn("/api/auth/initialize", response.text)
         self.assertIn('id="username" value=""', response.text)
         self.assertNotIn('value="ADMIN_tanel9990"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
@@ -42,6 +114,9 @@ class PanelSmokeTests(unittest.TestCase):
         from pages import LOGIN_HTML
 
         self.assertIn("محمد پمپ نت", LOGIN_HTML)
+        self.assertIn('id="welcome-screen"', LOGIN_HTML)
+        self.assertIn('id="enter-panel-btn"', LOGIN_HTML)
+        self.assertIn('id="setup-form"', LOGIN_HTML)
         self.assertIn('id="username" value=""', LOGIN_HTML)
         self.assertNotIn('value="ADMIN_tanel9990"', LOGIN_HTML)
         self.assertIn("دسترسی اختصاصی مدیر", LOGIN_HTML)
@@ -115,18 +190,16 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('/representative', paths)
         app.dependency_overrides[require_auth] = lambda: 'ci-admin'
         try:
-            created = self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.','category':'CI','published':False})
-            self.assertEqual(created.status_code, 200)
-            news_id = created.json()['news']['id']
-            self.assertNotIn(news_id, [x['id'] for x in self.client.get('/api/news').json()['news']])
-            published = self.client.patch('/api/admin/news/' + news_id, json={'published':True})
-            self.assertEqual(published.status_code, 200)
-            self.assertIn(news_id, [x['id'] for x in self.client.get('/api/news').json()['news']])
-            edited = self.client.patch('/api/admin/news/' + news_id, json={'title':'CI News Updated'})
-            self.assertEqual(edited.status_code, 200)
-            self.assertEqual(edited.json()['news']['title'], 'CI News Updated')
-            deleted = self.client.delete('/api/admin/news/' + news_id)
-            self.assertEqual(deleted.status_code, 200)
+            archive = self.client.get('/api/admin/news')
+            self.assertEqual(archive.status_code, 200)
+            self.assertTrue(archive.json().get('read_only'))
+            self.assertEqual(self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.'}).status_code, 403)
+            self.assertEqual(self.client.patch('/api/admin/news/pompnet-news-free-not-for-sale', json={'title':'changed'}).status_code, 403)
+            self.assertEqual(self.client.delete('/api/admin/news/pompnet-news-free-not-for-sale').status_code, 403)
+            from pathlib import Path
+            source = (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
+            self.assertIn('POMP NET MOHAMMAD رایگان است؛ نه برای فروش', source)
+            self.assertIn('pompnet-news-free-not-for-sale', source)
         finally:
             app.dependency_overrides.pop(require_auth, None)
 
@@ -200,6 +273,49 @@ class PanelSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertIn("/sub/{uuid}", paths)
         self.assertIn("/portal/{uuid}", paths)
+
+    def test_password_protected_group_subscription_opens_portal_in_browser(self):
+        from main import SUBS, hash_password
+        key = "sub-group-browser-portal-test"
+        original = SUBS.get("ci-group-browser-portal")
+        SUBS["ci-group-browser-portal"] = {
+            "uuid_key": key, "name": "POMP NET TEST", "link_ids": [],
+            "password_hash": hash_password("CI-Group-Password-123"),
+        }
+        try:
+            browser = self.client.get(f"/sub-group/{key}", headers={"accept": "text/html"}, follow_redirects=False)
+            self.assertEqual(browser.status_code, 307)
+            self.assertEqual(browser.headers.get("location"), f"/p/{key}")
+            portal = self.client.get(f"/p/{key}")
+            self.assertEqual(portal.status_code, 200)
+            self.assertIn("POMP NET", portal.text)
+        finally:
+            if original is None:
+                SUBS.pop("ci-group-browser-portal", None)
+            else:
+                SUBS["ci-group-browser-portal"] = original
+
+    def test_browser_subscription_link_opens_branded_portal_but_client_gets_profile(self):
+        uid = "sub-browser-portal-test"
+        original = LINKS.get(uid)
+        LINKS[uid] = {
+            "label": "POMP NET PORTAL TEST", "active": True, "created_at": "2026-01-01T00:00:00",
+            "used_bytes": 0, "limit_bytes": 1024 * 1024, "expires_at": None,
+            "protocol": "vless-ws", "fingerprint": "chrome", "alpn": "http/1.1",
+            "port": 443, "clean_ip": "", "ip_limit": 0, "speed_limit_bytes": 0,
+        }
+        try:
+            browser = self.client.get(f"/sub/{uid}", headers={"accept": "text/html"}, follow_redirects=False)
+            self.assertEqual(browser.status_code, 307)
+            self.assertEqual(browser.headers.get("location"), f"/portal/{uid}")
+            client = self.client.get(f"/sub/{uid}", headers={"accept": "text/plain"})
+            self.assertEqual(client.status_code, 200)
+            self.assertTrue(client.text)
+        finally:
+            if original is None:
+                LINKS.pop(uid, None)
+            else:
+                LINKS[uid] = original
 
     def test_single_subscription_is_live_protocol_aware_and_not_cached(self):
         import base64
