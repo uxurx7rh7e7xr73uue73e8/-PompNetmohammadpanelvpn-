@@ -35,8 +35,26 @@ jobs:
         run: python -m compileall -q .
       - name: Run application smoke tests
         run: python -m unittest discover -s tests -v
+      - name: Download official Xray Core release
+        run: |
+          ASSET_URL=$(python - <<'PY'
+          import json
+          import urllib.request
+          release = json.load(urllib.request.urlopen("https://api.github.com/repos/XTLS/Xray-core/releases/latest"))
+          asset = next(a for a in release["assets"] if a["name"] == "Xray-linux-64.zip")
+          print(asset["browser_download_url"])
+          PY
+          )
+          curl -fsSL "$ASSET_URL" -o /tmp/xray.zip
+          mkdir -p /tmp/xray-core
+          unzip -q /tmp/xray.zip -d /tmp/xray-core
+          chmod +x /tmp/xray-core/xray
+      - name: Validate generated configuration with real Xray Core
+        run: |
+          python tests/export_xray_test_config.py /tmp/pompnet-xray-ci.json
+          /tmp/xray-core/xray run -test -config /tmp/pompnet-xray-ci.json
       - name: Generate release checksums
-        run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile > SHA256SUMS
+        run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py xray_core.py requirements.txt railway.json Procfile tests/test_xray_core.py > SHA256SUMS
       - name: Upload checksum manifest
         uses: actions/upload-artifact@v4
         with:
