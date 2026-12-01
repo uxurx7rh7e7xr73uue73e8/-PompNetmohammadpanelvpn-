@@ -462,7 +462,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">POMP NET MOHAMMAD / POMP NET MOHAMMAD</span>
+        <span class="hint-creds">ورود با اطلاعات مدیر تنظیم‌شده در متغیرهای محیطی</span>
       </div>
 
       <form id="login-form">
@@ -596,8 +596,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     }
 
     function fillDefaults() {
-      document.getElementById('username').value = 'POMP NET MOHAMMAD';
-      document.getElementById('password').value = 'POMP NET MOHAMMAD';
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
     }
 
     async function refreshCaptcha() {
