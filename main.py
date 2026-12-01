@@ -1003,8 +1003,9 @@ def _get_support_card_number() -> str:
 
 
 @app.get("/api/support-info")
-async def support_info(_=Depends(require_auth)):
-    # Admin-only endpoint. The card is stored in the persistent data volume, never in Git.
+async def support_info():
+    # Public read-only endpoint: reveal only the card explicitly configured by the owner.
+    # Never place the card number in source control; persist it on the private DATA_DIR volume.
     card_number = _get_support_card_number()
     return {
         "cardholder": "آقای محمدی",
