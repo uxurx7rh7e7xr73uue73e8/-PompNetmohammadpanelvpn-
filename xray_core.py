@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import grp
+try:
+    import grp
+except ImportError:  # Windows development environments
+    grp = None
 import json
 import os
 import re
@@ -164,7 +167,7 @@ def _atomic_write(path: Path, data: str) -> None:
             os.fsync(handle.fileno())
         os.chmod(temp_name, int(os.environ.get("XRAY_CONFIG_MODE", "0640"), 8))
         group_name = os.environ.get("XRAY_CONFIG_GROUP", "xray").strip()
-        if group_name:
+        if group_name and grp is not None:
             try:
                 os.chown(temp_name, -1, grp.getgrnam(group_name).gr_gid)
             except KeyError:
