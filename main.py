@@ -69,16 +69,11 @@ def _load_or_create_secret() -> str:
 
 
 def _read_runtime_port() -> int:
-    """Read the host-injected web port without crashing on an unexpanded token."""
+    """The panel listens internally on 8080; public HTTPS 443 is the host edge."""
     raw_port = os.environ.get("PORT", "8080").strip()
-    if not raw_port.isdecimal():
-        logger.warning("Ignoring invalid PORT value %r; using safe fallback 8080", raw_port)
-        return 8080
-    port = int(raw_port)
-    if not 1 <= port <= 65535:
-        logger.warning("Ignoring out-of-range PORT value %r; using safe fallback 8080", raw_port)
-        return 8080
-    return port
+    if raw_port != "8080":
+        logger.warning("Ignoring PORT=%r; POMP NET web listener is fixed at 8080", raw_port)
+    return 8080
 
 
 CONFIG = {
