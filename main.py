@@ -1047,8 +1047,15 @@ async def representative_me(rep=Depends(require_rep_auth)):
     return {"representative": {k: v for k, v in rep.items() if k != "password_hash"}}
 
 @app.get("/api/representative/news")
-async def representative_news(_=Depends(require_rep_auth)):
+async def representative_news(rep=Depends(require_rep_auth)):
+    if "news" not in rep.get("permissions", ["profile", "news"]):
+        raise HTTPException(status_code=403, detail="دسترسی اخبار برای این نماینده فعال نیست")
     return await public_news()
+
+@app.get("/api/representative/sections")
+async def representative_sections(rep=Depends(require_rep_auth)):
+    permissions = rep.get("permissions", ["profile", "news"])
+    return {"sections": [x for x in ("profile", "news", "support") if x in permissions]}
 
 @app.get("/api/representatives")
 async def list_representatives(_=Depends(require_auth)):
@@ -1082,6 +1089,7 @@ async def create_representative(request: Request, _=Depends(require_auth)):
         "note": note,
         "commission": commission,
         "status": "pending",
+        "permissions": ["profile", "news"],
         "created_at": datetime.now().isoformat(),
         "updated_at": datetime.now().isoformat(),
     }
@@ -1114,6 +1122,12 @@ async def update_representative(rep_id: str, request: Request, _=Depends(require
             item["commission"] = commission
         if "note" in body:
             item["note"] = str(body["note"]).strip()[:300]
+        if "permissions" in body:
+            allowed = {"profile", "news", "support"}
+            requested = body["permissions"]
+            if not isinstance(requested, list) or any(x not in allowed for x in requested):
+                raise HTTPException(status_code=400, detail="فهرست دسترسی نماینده نامعتبر است")
+            item["permissions"] = sorted(set(requested) | {"profile"})
         item["updated_at"] = datetime.now().isoformat()
         result = dict(item)
     await save_state()
