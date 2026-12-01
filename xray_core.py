@@ -23,9 +23,9 @@ from pathlib import Path
 from typing import Any
 
 XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
-XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", "/usr/local/etc/xray/config.json"))
+XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", "/etc/pompnet-xray/config.json"))
 NGINX_MAP = Path(os.environ.get("XRAY_NGINX_MAP", "/etc/nginx/conf.d/pompnet-xray-map.conf"))
-XRAY_SERVICE = os.environ.get("XRAY_SERVICE", "xray")
+XRAY_SERVICE = os.environ.get("XRAY_SERVICE", "pompnet-xray")
 XRAY_API_SERVER = os.environ.get("XRAY_API_SERVER", "127.0.0.1:10085")
 XRAY_API_PORT = int(os.environ.get("XRAY_API_PORT", "10085"))
 XRAY_USAGE_STATE = Path(os.environ.get("XRAY_USAGE_STATE", str(Path(os.environ.get("DATA_DIR", "/data")) / "xray-usage.json")) )
@@ -36,7 +36,7 @@ PUBLIC_PORT = int(os.environ.get("XRAY_PUBLIC_PORT", "443"))
 AUTO_APPLY = os.environ.get("XRAY_AUTO_APPLY", "0").lower() in {"1", "true", "yes"}
 NGINX_ROUTING_READY = os.environ.get("XRAY_NGINX_ROUTING_READY", "0").lower() in {"1", "true", "yes"}
 RECONCILE_INTERVAL = max(10, int(os.environ.get("XRAY_RECONCILE_INTERVAL", "30")))
-TIMEOUT = 15
+TIMEOUT = 15\nMANAGED_MARKER = ".pompnet-managed-by-pompnet"\nDEFAULT_MANAGED_CONFIG = Path("/etc/pompnet-xray/config.json")
 
 
 def _active(link: dict) -> bool:
@@ -197,6 +197,18 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
         return {"ok": False, "state": "no_active_users", "reason": "No active supported links to provision."}
     map_text = build_nginx_map(route_map)
 
+    # Never overwrite a pre-existing Xray/PasarGuard config owned by another service.
+    # A dedicated POMP NET config is the default. Custom paths require an explicit opt-in,
+    # and an existing file must carry our ownership marker before it can be replaced.
+    allow_custom = os.environ.get("XRAY_ALLOW_UNMANAGED_CONFIG", "0").lower() in {"1", "true", "yes"}
+    marker = XRAY_CONFIG.parent / MANAGED_MARKER
+    if XRAY_CONFIG != DEFAULT_MANAGED_CONFIG and not allow_custom:
+        return {"ok": False, "state": "unsafe_config_path",
+                "reason": "Custom XRAY_CONFIG is blocked. Use /etc/pompnet-xray/config.json or explicitly review and enable XRAY_ALLOW_UNMANAGED_CONFIG=1."}
+    if XRAY_CONFIG.exists() and not marker.is_file():
+        return {"ok": False, "state": "unowned_config",
+                "reason": "Existing Xray config has no POMP NET ownership marker; it was not modified."}
+
     # Validate a temporary config before touching the configured live file.
     XRAY_CONFIG.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False, dir=str(XRAY_CONFIG.parent)) as handle:
@@ -234,6 +246,7 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
             else:
                 _atomic_write(NGINX_MAP, previous_map)
             return {"ok": False, "state": "xray_restart_failed", "service": xray_restart}
+        marker.write_text("Managed by POMP NET MOHAMMAD. Do not edit as a shared Xray config.\\n", encoding="utf-8")
         nginx_reload = await _run("systemctl", "reload", NGINX_SERVICE)
         if not nginx_reload.get("ok"):
             return {"ok": False, "state": "nginx_reload_failed", "nginx": nginx_reload,
