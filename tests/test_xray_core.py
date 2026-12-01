@@ -14,11 +14,13 @@ class XrayCoreConfigTests(unittest.TestCase):
             UID3: {"protocol": "xhttp-packet-up", "active": True},
         }
         config, routes = build_xray_config(links, port_start=22000)
-        self.assertEqual(len(config["inbounds"]), 3)
+        self.assertEqual(len([x for x in config["inbounds"] if x.get("tag") != "api-in"]), 3)
+        self.assertTrue(any(x.get("tag") == "api-in" for x in config["inbounds"]))
         self.assertEqual([x["protocol"] for x in config["inbounds"]], ["vless", "trojan", "vless"])
         self.assertEqual(config["inbounds"][0]["settings"]["clients"][0]["id"], UID1)
         self.assertEqual(config["inbounds"][1]["settings"]["clients"][0]["password"], UID2)
         self.assertEqual(config["inbounds"][2]["streamSettings"]["network"], "xhttp")
+        self.assertEqual(config["inbounds"][2]["streamSettings"]["xhttpSettings"]["mode"], "packet-up")
         self.assertEqual(routes[f"/ws/{UID1}"], 22000)
         self.assertEqual(routes[f"/ws/{UID2}"], 22001)
         self.assertEqual(routes[f"/xhttp-siz10/packet-up/{UID3}"], 22002)
