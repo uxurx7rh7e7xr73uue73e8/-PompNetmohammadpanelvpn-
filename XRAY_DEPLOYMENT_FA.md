@@ -11,7 +11,7 @@
 
 ## ایزوله‌سازی و حفاظت از کانفیگ
 
-مسیر پیش‌فرض Xray مخصوص POMP NET است: `/etc/pompnet-xray/config.json` و سرویس systemd مستقل `pompnet-xray`. برنامه از جایگزین‌کردن فایل پیش‌فرض Xray یا PasarGuard خودداری می‌کند. اگر فایل از قبل وجود داشته باشد و marker مالکیت POMP NET نداشته باشد، عملیات با خطا متوقف می‌شود.
+مسیر پیش‌فرض Xray مخصوص POMP NET است: `/var/lib/pompnet-xray/config.json` و سرویس systemd مستقل `pompnet-xray`. برنامه از جایگزین‌کردن فایل پیش‌فرض Xray یا PasarGuard خودداری می‌کند. اگر فایل از قبل وجود داشته باشد و marker مالکیت POMP NET نداشته باشد، عملیات با خطا متوقف می‌شود.
 
 سرویس systemd در `deploy/pompnet-xray.service` قرار دارد. Xray به‌عنوان کاربر محدود `xray` اجرا می‌شود. نصب‌کننده باید باینری رسمی Xray را در `/usr/local/bin/xray` قرار دهد، کاربر و گروه `xray` را بسازد و سرویس را نصب کند.
 
@@ -30,11 +30,11 @@
 ```env
 XRAY_AUTO_APPLY=1
 XRAY_BINARY=/usr/local/bin/xray
-XRAY_CONFIG=/etc/pompnet-xray/config.json
-XRAY_CONFIG_GROUP=xray
+XRAY_CONFIG=/var/lib/pompnet-xray/config.json
+XRAY_CONFIG_GROUP=pompnet-xray
 XRAY_CONFIG_MODE=0640
 XRAY_SERVICE=pompnet-xray
-XRAY_NGINX_MAP=/etc/nginx/conf.d/pompnet-xray-map.conf
+XRAY_NGINX_MAP=/var/lib/pompnet-xray/nginx-map.conf
 NGINX_SERVICE=nginx
 XRAY_LOCAL_HOST=127.0.0.1
 XRAY_LOCAL_PORT_START=21000
@@ -63,7 +63,7 @@ sudo systemctl enable pompnet-xray
 
 ## Nginx و TLS روی دامنه
 
-فایل `nginx/pompnet-xray-location.conf` باید داخل server block مربوط به HTTPS دامنه و قبل از location عمومی پنل include شود. فایل map تولیدی در `/etc/nginx/conf.d/pompnet-xray-map.conf` باید در context `http` بارگذاری شود (در Ubuntu معمولاً include فایل‌های conf.d در http از قبل فعال است).
+فایل `nginx/pompnet-xray-location.conf` باید داخل server block مربوط به HTTPS دامنه و قبل از location عمومی پنل include شود. فایل map تولیدی در `/var/lib/pompnet-xray/nginx-map.conf` باید با یک دستور `include /var/lib/pompnet-xray/nginx-map.conf;` در context `http` بارگذاری شود. مسیر `/var/lib` عمداً برای دسترسی نوشتن محدود پنل و خواندن توسط Nginx انتخاب شده است.
 
 نمونه location:
 
@@ -92,7 +92,7 @@ sudo systemctl reload nginx
 فرآیند پنل باید بتواند فقط دو فرمان مشخص را با sudo اجرا کند. نام کاربر اجرای پنل را جایگزین `PANEL_USER` کنید و فایل sudoers را با `visudo` اعتبارسنجی کنید:
 
 ```sudoers
-PANEL_USER ALL=(root) NOPASSWD: /bin/systemctl restart pompnet-xray, /bin/systemctl reload nginx
+PANEL_USER ALL=(root) NOPASSWD: /usr/sbin/nginx -t, /bin/systemctl restart pompnet-xray, /bin/systemctl reload nginx
 ```
 
 مسیر واقعی systemctl را با `command -v systemctl` بررسی کنید؛ اگر `/usr/bin/systemctl` بود، همان را در sudoers قرار دهید. هرگز دسترسی sudo عمومی به پنل ندهید.
