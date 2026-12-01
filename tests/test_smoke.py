@@ -47,7 +47,7 @@ class PanelSmokeTests(unittest.TestCase):
 
         import re
         for html in (LOGIN_HTML, DASHBOARD_HTML):
-            compact = re.sub(r"\\s+", "", html)
+            compact = re.sub(r"\s+", "", html)
             self.assertIn("--accent:#8B35FF", compact)
             self.assertIn("--accent-2:#B78CFF", compact)
             self.assertNotIn("#e11d48", html.lower())
