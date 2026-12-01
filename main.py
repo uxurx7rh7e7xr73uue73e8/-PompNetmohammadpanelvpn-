@@ -316,6 +316,24 @@ def get_host(request: Request | None = None) -> str:
     return configured
 
 
+CONFIG_NAME_STEMS = (
+    "OBSIDIAN", "NOCTIS", "ECLIPSE", "AETHER", "ONYX",
+    "VORTEX", "PHANTOM", "SPECTRA", "ZENITH", "UMBRA",
+)
+
+
+def generate_config_label() -> str:
+    """Create a distinctive, collision-checked POMP NET label for new configs."""
+    used = {str(item.get("label", "")).casefold() for item in LINKS.values()}
+    sequence = max(1, len(LINKS) + 1)
+    while sequence < 1_000_000:
+        stem = CONFIG_NAME_STEMS[(sequence - 1) % len(CONFIG_NAME_STEMS)]
+        candidate = f"👑 POMP NET • {stem}-{sequence:03d}"
+        if candidate.casefold() not in used:
+            return candidate
+        sequence += 1
+    return f"👑 POMP NET • NODE-{secrets.token_hex(4).upper()}"
+
 def generate_uuid() -> str:
     h = secrets.token_hex(16)
     return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
@@ -493,7 +511,7 @@ async def ensure_default_link():
     if not LINKS:
         uid = generate_uuid()
         LINKS[uid] = {
-            "label": "👑 MOHAMMAD | POMP NET",
+            "label": generate_config_label(),
             "active": True,
             "created_at": datetime.now().isoformat(),
             "used_bytes": 0,
@@ -1282,7 +1300,7 @@ async def make_link(
         fp = DEFAULT_FINGERPRINT
 
     link_data = {
-        "label": label or "کانفیگ POMP NET MOHAMMAD",
+        "label": (label or generate_config_label()).strip(),
         "active": True,
         "created_at": datetime.now().isoformat(),
         "used_bytes": 0,
@@ -1309,7 +1327,7 @@ async def make_link(
                 sub["link_ids"].append(uid)
 
     await save_state()
-    log_activity("create", f"کانفیگ «{label}» ({proto}) ساخته شد", "ok")
+    log_activity("create", f"کانفیگ «{link_data['label']}» ({proto}) ساخته شد", "ok")
     return uid, link_data
 
 
