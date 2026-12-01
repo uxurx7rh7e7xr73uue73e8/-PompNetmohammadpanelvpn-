@@ -96,6 +96,23 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("fetch('/api/auth/initialize'", LOGIN_HTML)
         self.assertIn("fetch('/api/login'", LOGIN_HTML)
 
+    def test_login_returns_direct_credentials_form_after_first_setup(self):
+        from unittest.mock import patch
+        with patch("main.ADMIN_SETUP_COMPLETED", True):
+            response = self.client.get("/login")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<section class="pomp-welcome" id="welcome-screen" hidden>', response.text)
+        self.assertIn('<form id="login-form">', response.text)
+        self.assertNotIn('<form id="login-form" hidden>', response.text)
+
+    def test_login_shows_welcome_gate_before_first_setup(self):
+        from unittest.mock import patch
+        with patch("main.ADMIN_SETUP_COMPLETED", False):
+            response = self.client.get("/login")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<section class="pomp-welcome" id="welcome-screen">', response.text)
+        self.assertIn('<form id="login-form" hidden>', response.text)
+
     def test_login_page_has_brand_and_creator_credit(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 200)

@@ -2139,6 +2139,21 @@ async def login_page(request: Request):
     LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
 
     html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_CODE__", code)
+    # First install: show the branded welcome gate and one-time setup form.
+    # After initialization: go straight to the familiar username/password form.
+    if ADMIN_SETUP_COMPLETED:
+        html = html.replace(
+            '<section class="pomp-welcome" id="welcome-screen">',
+            '<section class="pomp-welcome" id="welcome-screen" hidden>',
+        )
+        html = html.replace(
+            '<div class="hint-box" id="login-hint" hidden>',
+            '<div class="hint-box" id="login-hint">',
+        )
+        html = html.replace(
+            '<form id="login-form" hidden>',
+            '<form id="login-form">',
+        )
     return HTMLResponse(content=html)
 
 
