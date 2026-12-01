@@ -1514,12 +1514,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   </div>
   <div class="g2">
     <div class="card">
-      <div class="card-title"><i class="ti ti-activity"></i> وضعیت سرویس</div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-shield-check"></i> UUID Auth</span><span class="sr-v" style="color:var(--green-t)">● فعال · سخت‌گیرانه</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-circle-check"></i> VLESS / WS Tunnel</span><span class="sr-v" style="color:var(--green-t)">● فعال</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-bolt"></i> Siz10a XHTTP Ultra</span><span class="sr-v" style="color:var(--green-t)">● فعال · 3 mode</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-folders"></i> Sub Groups</span><span class="sr-v" style="color:var(--green-t)">● فعال v9</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-rss"></i> Subscription API</span><span class="sr-v" style="color:var(--green-t)">● فعال</span></div>
+      <div class="card-title"><i class="ti ti-code-circle"></i> قابلیت‌های موجود در هسته</div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-shield-check"></i> احراز هویت UUID</span><span class="sr-v" style="color:var(--accent)">در کد موجود</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-circle-check"></i> VLESS / WS Tunnel</span><span class="sr-v" style="color:var(--accent)">پیاده‌سازی شده</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-bolt"></i> XHTTP Transport</span><span class="sr-v" style="color:var(--accent)">ماژول موجود</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-folders"></i> گروه‌های اشتراک</span><span class="sr-v" style="color:var(--accent)">در کد موجود</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-rss"></i> Subscription API</span><span class="sr-v" style="color:var(--accent)">مسیرهای API موجود</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-clock"></i> آپتایم</span><span class="sr-v" id="uptime-inline">—</span></div>
       <div class="sr" style="flex-direction:column;align-items:flex-start;gap:4px">
         <div style="width:100%;display:flex;justify-content:space-between"><span class="sr-k"><i class="ti ti-gauge"></i> بار نسبی</span><span class="sr-v" id="bw-pct">—%</span></div>
