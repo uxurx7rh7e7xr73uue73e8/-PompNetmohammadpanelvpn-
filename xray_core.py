@@ -170,7 +170,7 @@ def _atomic_write(path: Path, data: str) -> None:
         if group_name and grp is not None:
             try:
                 os.chown(temp_name, -1, grp.getgrnam(group_name).gr_gid)
-            except KeyError:
+            except (KeyError, PermissionError, OSError):
                 # The deployment must ensure the Xray service can read its config.
                 pass
         os.replace(temp_name, path)
@@ -238,7 +238,7 @@ async def apply_xray_config(links: dict[str, dict]) -> dict[str, Any]:
         if not nginx_reload.get("ok"):
             return {"ok": False, "state": "nginx_reload_failed", "nginx": nginx_reload,
                     "note": "Xray was restarted; check nginx include and reload manually."}
-        return {"ok": True, "state": "applied", "users": len(route_map), "ports": sorted(set(route_map.values())),
+        return {"ok": True, "state": "applied", "users": max(0, len(config["inbounds"]) - 1), "ports": sorted(set(route_map.values())),
                 "fingerprint": _fingerprint(config, map_text), "xray_validation": validation}
     except Exception as exc:
         return {"ok": False, "state": "apply_error", "error": str(exc)}
@@ -309,7 +309,8 @@ async def xray_status() -> dict[str, Any]:
     config_exists = XRAY_CONFIG.is_file()
     config_test = await _run(binary, "run", "-test", "-config", str(XRAY_CONFIG)) if config_exists else {"ok": False}
     public_listener = _tcp_listener(PUBLIC_PORT)
-    ready = bool(version.get("ok") and service.get("output", "").strip() == "active" and nginx.get("output", "").strip() == "active" and config_test.get("ok") and public_listener and NGINX_ROUTING_READY)
+    api_listener = _tcp_listener(XRAY_API_PORT)
+    ready = bool(version.get("ok") and service.get("output", "").strip() == "active" and nginx.get("output", "").strip() == "active" and config_test.get("ok") and public_listener and api_listener and NGINX_ROUTING_READY)
     return {
         "available": True,
         "ready": ready,
@@ -321,6 +322,7 @@ async def xray_status() -> dict[str, Any]:
         "config_valid": bool(config_test.get("ok")),
         "public_port": PUBLIC_PORT,
         "public_port_listening": public_listener,
+        "xray_api_listening": api_listener,
         "nginx_routing_configured": NGINX_ROUTING_READY,
         "nginx_map": str(NGINX_MAP),
         "auto_apply": AUTO_APPLY,
