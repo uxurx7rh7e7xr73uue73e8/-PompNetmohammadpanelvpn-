@@ -37,6 +37,30 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build production Docker image
         run: docker build --tag pomp-net-mohammad:ci .
+      - name: Run production container and verify health endpoint
+        run: |
+          set -eu
+          docker run --detach --name pomp-net-container-smoke \
+            --publish 18080:18080 \
+            --env PORT=18080 \
+            --env DATA_DIR=/tmp/pompnet-ci-data \
+            --env ADMIN_USERNAME=ci-admin \
+            --env ADMIN_PASSWORD=CI-Only-Test-Password-123 \
+            --env SECRET_KEY=ci-only-secret-key-never-use-in-production \
+            pomp-net-mohammad:ci
+          cleanup() {
+            docker logs pomp-net-container-smoke || true
+            docker rm --force pomp-net-container-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18080/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Container did not become healthy on PORT=18080." >&2
+          exit 1
       - name: Generate release checksums
         run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile Dockerfile .dockerignore > SHA256SUMS
       - name: Upload checksum manifest
