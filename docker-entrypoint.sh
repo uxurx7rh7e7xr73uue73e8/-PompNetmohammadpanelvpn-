@@ -15,4 +15,5 @@ if [ "$PORT_VALUE" -lt 1 ] || [ "$PORT_VALUE" -gt 65535 ]; then
   exit 1
 fi
 
+echo "[POMP NET MOHAMMAD] Starting web application on 0.0.0.0:$PORT_VALUE"
 exec python -m uvicorn main:app --host 0.0.0.0 --port "$PORT_VALUE"
