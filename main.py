@@ -459,7 +459,8 @@ def is_link_expired(link: dict) -> bool:
             dt = dt.replace(tzinfo=IRAN_TZ)
         return now_ir() > dt
     except Exception:
-        return False
+        # Fail closed: malformed expiry metadata must never grant indefinite access.
+        return True
 
 
 def is_link_allowed(link: dict | None) -> bool:
@@ -1003,9 +1004,12 @@ async def subscription_single(uuid: str, request: Request):
 
     headers = {
         "profile-title": quote(link.get("label", "POMP NET MOHAMMAD")),
+        "profile-web-page-url": f"https://{host}/portal/{quote(uuid)}",
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
         "Subscription-UserInfo": f"upload={used}; download=0; total={total}; expire={exp_ts}",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
     }
     return Response(content=b64, media_type="text/plain", headers=headers)
 
@@ -1048,8 +1052,11 @@ async def sub_group_subscription(uuid_key: str, request: Request):
 
     headers = {
         "profile-title": quote(sub.get("name", "POMP NET MOHAMMAD Group")),
+        "profile-web-page-url": f"https://{host}/p/{quote(uuid_key)}",
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "Pragma": "no-cache",
     }
     return Response(content=content, media_type="text/plain", headers=headers)
 
@@ -1317,14 +1324,20 @@ async def make_link(
         "clean_ip": (clean_ip or "").strip(),
     }
 
-    async with LINKS_LOCK:
-        LINKS[uid] = link_data
-
+    # Keep group membership and each link's sub_id in sync. Lock order is
+    # SUBS -> LINKS everywhere to avoid deadlocks with group editing endpoints.
     if sub_id:
         async with SUBS_LOCK:
             sub = SUBS.get(sub_id)
-            if sub and uid not in sub.setdefault("link_ids", []):
-                sub["link_ids"].append(uid)
+            if sub is None:
+                raise HTTPException(status_code=400, detail="گروه اشتراک انتخاب‌شده وجود ندارد")
+            async with LINKS_LOCK:
+                LINKS[uid] = link_data
+                if uid not in sub.setdefault("link_ids", []):
+                    sub["link_ids"].append(uid)
+    else:
+        async with LINKS_LOCK:
+            LINKS[uid] = link_data
 
     await save_state()
     log_activity("create", f"کانفیگ «{link_data['label']}» ({proto}) ساخته شد", "ok")
@@ -1587,6 +1600,8 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
     link_id = body.get("link_id")
     action = body.get("action", "add")
 
+    if action not in {"add", "remove"}:
+        raise HTTPException(status_code=400, detail="عملیات باید add یا remove باشد")
     async with SUBS_LOCK:
         sub = SUBS.get(sub_id)
         if not sub:
@@ -1594,13 +1609,23 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
         if not isinstance(link_id, str):
             raise HTTPException(status_code=400, detail="شناسه کانفیگ نامعتبر است")
         async with LINKS_LOCK:
-            if link_id not in LINKS:
+            link = LINKS.get(link_id)
+            if link is None:
                 raise HTTPException(status_code=404, detail="کانفیگ یافت نشد")
-        lids = sub.setdefault("link_ids", [])
-        if action == "add" and link_id not in lids:
-            lids.append(link_id)
-        elif action == "remove" and link_id in lids:
-            lids.remove(link_id)
+            lids = sub.setdefault("link_ids", [])
+            if action == "add":
+                old_sub_id = link.get("sub_id")
+                if old_sub_id and old_sub_id != sub_id and old_sub_id in SUBS:
+                    old_sub = SUBS[old_sub_id]
+                    old_sub["link_ids"] = [x for x in old_sub.get("link_ids", []) if x != link_id]
+                if link_id not in lids:
+                    lids.append(link_id)
+                link["sub_id"] = sub_id
+            else:
+                if link_id in lids:
+                    lids.remove(link_id)
+                if link.get("sub_id") == sub_id:
+                    link["sub_id"] = None
 
     await save_state()
     return {"ok": True}
