@@ -11,18 +11,23 @@ from main import app
 
 
 class PanelSmokeTests(unittest.TestCase):
-    def setUp(self):
-        self.client = TestClient(app)
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(app)
 
     def test_health_endpoint(self):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json().get("status"), "ok")
 
-    def test_login_page_has_pompnet_brand(self):
+    def test_login_page_has_brand_and_creator_credit(self):
         response = self.client.get("/login")
         self.assertEqual(response.status_code, 200)
         self.assertIn("POMP NET MOHAMMAD", response.text)
-        self.assertIn("کدنویسی شده توسط آقا محمد", response.text)
+        self.assertIn("کدنویسی شده توسط", response.text)
+        self.assertIn("آقا محمد", response.text)
+        self.assertIn('value="admin"', response.text)
+        self.assertNotIn('value="Technamooz"', response.text)
 
     def test_login_art_asset_is_served(self):
         response = self.client.get("/assets/pompnet-login.svg")
@@ -30,6 +35,11 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("image/svg+xml", response.headers.get("content-type", ""))
         self.assertIn("<svg", response.text)
 
+    def test_subscription_routes_are_registered(self):
+        paths = {route.path for route in app.routes}
+        self.assertIn("/sub/{uuid}", paths)
+        self.assertIn("/portal/{uuid}", paths)
+
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)
