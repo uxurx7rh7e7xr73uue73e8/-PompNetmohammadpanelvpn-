@@ -163,8 +163,8 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('data-pg="support-project"', DASHBOARD_HTML)
         self.assertIn('data-pg="representatives"', DASHBOARD_HTML)
         self.assertIn('data-pg="news"', DASHBOARD_HTML)
-        self.assertIn("قدرت ساخت، آزادی انتخاب، کنترل در دستان تو", DASHBOARD_HTML)
-        self.assertIn("POMP_SUPPORT_CARD_NUMBER", DASHBOARD_HTML)
+        self.assertIn("SUPER JINX motion layer", DASHBOARD_HTML)
+        self.assertIn("شماره کارت هنوز تنظیم نشده", DASHBOARD_HTML)
         self.assertIn("loadRepresentatives", DASHBOARD_HTML)
 
     def test_representative_and_support_api_routes_are_registered(self):
