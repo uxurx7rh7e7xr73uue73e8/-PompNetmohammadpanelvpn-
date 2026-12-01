@@ -30,6 +30,7 @@ LOCAL_HOST = os.environ.get("XRAY_LOCAL_HOST", "127.0.0.1")
 PORT_START = int(os.environ.get("XRAY_LOCAL_PORT_START", "21000"))
 PUBLIC_PORT = int(os.environ.get("XRAY_PUBLIC_PORT", "443"))
 AUTO_APPLY = os.environ.get("XRAY_AUTO_APPLY", "0").lower() in {"1", "true", "yes"}
+NGINX_ROUTING_READY = os.environ.get("XRAY_NGINX_ROUTING_READY", "0").lower() in {"1", "true", "yes"}
 RECONCILE_INTERVAL = max(10, int(os.environ.get("XRAY_RECONCILE_INTERVAL", "30")))
 TIMEOUT = 15
 
@@ -277,6 +278,15 @@ def apply_usage_deltas(links: dict[str, dict], current: dict[str, dict[str, int]
     return changed
 
 
+def _tcp_listener(port: int) -> bool:
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", int(port)), timeout=1.0):
+            return True
+    except OSError:
+        return False
+
+
 async def xray_status() -> dict[str, Any]:
     binary = shutil.which(XRAY_BINARY) if not Path(XRAY_BINARY).is_absolute() else XRAY_BINARY
     if not binary or not Path(binary).is_file():
@@ -286,16 +296,20 @@ async def xray_status() -> dict[str, Any]:
     nginx = await _run("systemctl", "is-active", NGINX_SERVICE)
     config_exists = XRAY_CONFIG.is_file()
     config_test = await _run(binary, "run", "-test", "-config", str(XRAY_CONFIG)) if config_exists else {"ok": False}
+    public_listener = _tcp_listener(PUBLIC_PORT)
+    ready = bool(version.get("ok") and service.get("output", "").strip() == "active" and nginx.get("output", "").strip() == "active" and config_test.get("ok") and public_listener and NGINX_ROUTING_READY)
     return {
         "available": True,
-        "ready": bool(version.get("ok") and service.get("output", "").strip() == "active" and nginx.get("output", "").strip() == "active" and config_test.get("ok")),
-        "state": "ready" if (version.get("ok") and service.get("output", "").strip() == "active" and nginx.get("output", "").strip() == "active" and config_test.get("ok")) else "not_ready",
+        "ready": ready,
+        "state": "ready" if ready else "not_ready",
         "version": version.get("output", "").strip(),
         "xray_service": service.get("output", "").strip() or service.get("error"),
         "nginx_service": nginx.get("output", "").strip() or nginx.get("error"),
         "config": str(XRAY_CONFIG),
         "config_valid": bool(config_test.get("ok")),
         "public_port": PUBLIC_PORT,
+        "public_port_listening": public_listener,
+        "nginx_routing_configured": NGINX_ROUTING_READY,
         "nginx_map": str(NGINX_MAP),
         "auto_apply": AUTO_APPLY,
     }
