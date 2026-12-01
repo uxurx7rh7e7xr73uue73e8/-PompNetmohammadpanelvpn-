@@ -166,6 +166,12 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("SUPER JINX motion layer", DASHBOARD_HTML)
         self.assertIn("شماره کارت هنوز تنظیم نشده", DASHBOARD_HTML)
         self.assertIn("loadRepresentatives", DASHBOARD_HTML)
+        for section in ("telegram", "support-project", "representatives", "news", "support", "inbounds"):
+            self.assertIn('id="pg-' + section + '"', DASHBOARD_HTML)
+        self.assertIn('id="tg-token"', DASHBOARD_HTML)
+        self.assertIn('id="representative-form"', DASHBOARD_HTML)
+        self.assertIn('id="news-form"', DASHBOARD_HTML)
+        self.assertIn('id="support-card-number"', DASHBOARD_HTML)
 
     def test_representative_and_support_api_routes_are_registered(self):
         from main import app
@@ -755,6 +761,29 @@ class PanelSmokeTests(unittest.TestCase):
                 SUBS[sub_id] = original_sub
             LINKS.clear()
             LINKS.update(original_links)
+
+
+    def test_protocol_distribution_chart_uses_real_counts_not_fixed_demo_values(self):
+        from pages import DASHBOARD_HTML
+        self.assertIn("d.protocol_counts", DASHBOARD_HTML)
+        self.assertNotIn("data:[55,35,10]", DASHBOARD_HTML)
+        self.assertNotIn("'HTTP Proxy'", DASHBOARD_HTML)
+
+    def test_stats_api_returns_actual_protocol_counts(self):
+        from main import app, require_auth, LINKS
+        original = dict(LINKS)
+        try:
+            LINKS.clear()
+            LINKS["stats-vless"] = {"protocol": "vless-ws", "active": True, "used_bytes": 0}
+            LINKS["stats-trojan"] = {"protocol": "trojan-ws", "active": True, "used_bytes": 0}
+            app.dependency_overrides[require_auth] = lambda: "ci-admin"
+            response = self.client.get("/stats")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["protocol_counts"], {"vless-ws": 1, "trojan-ws": 1})
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+            LINKS.clear()
+            LINKS.update(original)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
