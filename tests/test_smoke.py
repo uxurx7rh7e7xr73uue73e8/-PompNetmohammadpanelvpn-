@@ -26,7 +26,8 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("POMP NET MOHAMMAD", response.text)
         self.assertIn("کدنویسی شده توسط", response.text)
         self.assertIn("آقا محمد", response.text)
-        self.assertIn('value="ADMIN_tanel9990"', response.text)
+        self.assertIn('id="username" value=""', response.text)
+        self.assertNotIn('value="ADMIN_tanel9990"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
 
     def test_login_branding_and_manual_username_entry(self):
