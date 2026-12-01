@@ -947,9 +947,10 @@ async def pompnet_login_art():
                     headers={"Cache-Control": "public, max-age=86400"})
 
 # ── Basic Endpoints ───────────────────────────────────────────────────────────
-@app.get("/")
+@app.get("/", include_in_schema=False)
 async def root():
-    return RedirectResponse(url="/dashboard")
+    """Open the panel login directly when a visitor enters the service domain."""
+    return RedirectResponse(url="/login", status_code=307)
 
 
 @app.get("/health")
