@@ -105,6 +105,8 @@ XRAY_NGINX_MAP=$XRAY_DIR/nginx-map.conf
 XRAY_SERVICE=pompnet-xray
 XRAY_CONFIG_GROUP=pompnet-xray
 XRAY_CONFIG_MODE=0640
+XRAY_NGINX_MAP_GROUP=www-data
+XRAY_NGINX_MAP_MODE=0640
 XRAY_PUBLIC_PORT=443
 XRAY_API_SERVER=127.0.0.1:10085
 XRAY_API_PORT=10085
@@ -162,14 +164,13 @@ map $uri $pompnet_xray_backend {
     default 127.0.0.1:9;
 }
 EOF
-chown root:pompnet-xray "$XRAY_DIR/nginx-map.conf"
+chown root:www-data "$XRAY_DIR/nginx-map.conf"
 chmod 0640 "$XRAY_DIR/nginx-map.conf"
 ln -sfn "$XRAY_DIR/nginx-map.conf" /etc/nginx/conf.d/pompnet-xray-map.conf
 
 cat > "/etc/nginx/sites-available/pompnet" <<EOF
 server {
     listen 80;
-    listen [::]:80;
     server_name $DOMAIN;
     location /.well-known/acme-challenge/ { root /var/www/certbot; }
     location / { return 301 https://\$host\$request_uri; }
@@ -190,13 +191,12 @@ server {
 }
 server {
     listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;
+    listen 443 ssl http2;
     server_name $DOMAIN;
     ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
-    include /etc/letsencrypt/options-ssl-nginx.conf;
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
 
     location ~ ^/(ws|xhttp-siz10)/ {
         proxy_pass http://\$pompnet_xray_backend;
