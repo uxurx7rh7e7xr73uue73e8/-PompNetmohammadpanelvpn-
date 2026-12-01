@@ -23,9 +23,9 @@
 ## آزمون‌های CI
 
 آخرین commit آزموده‌شده:
-d2498bf659f2ff38615ea1b4aa57a1646f9ff4a4
+3a5d6014914699644e03b17436600e777735e958
 
-- ۴۵ تست خودکار Python: موفق
+- ۴۹ تست خودکار Python: موفق
 - Compile کدهای Python: موفق
 - ساخت Docker image: موفق
 - اجرای کانتینر production: موفق
