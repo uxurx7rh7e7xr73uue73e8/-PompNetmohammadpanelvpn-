@@ -502,5 +502,24 @@ class PanelSmokeTests(unittest.TestCase):
                 self.assertIn("POMP", parsed.fragment.upper())
 
 
+    def test_vless_header_requires_the_uuid_bound_to_the_route(self):
+        import asyncio
+        from relay_vless import parse_vless_header
+
+        expected_uuid = "12345678-1234-5678-1234-567812345678"
+        uuid_bytes = bytes.fromhex(expected_uuid.replace("-", ""))
+        domain = b"example.com"
+        header = (
+            b"\\x00" + uuid_bytes + b"\\x00" + b"\\x01"
+            + (443).to_bytes(2, "big") + b"\\x02"
+            + bytes([len(domain)]) + domain + b"payload"
+        )
+        parsed = asyncio.run(parse_vless_header(header, expected_uuid))
+        self.assertEqual(parsed, (1, "example.com", 443, b"payload"))
+
+        other_uuid = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        with self.assertRaisesRegex(ValueError, "UUID mismatch"):
+            asyncio.run(parse_vless_header(header, other_uuid))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
