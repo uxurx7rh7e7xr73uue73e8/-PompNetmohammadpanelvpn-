@@ -12,7 +12,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel POMP NET MOHAMMAD · Sign In</title>
+  <title>محمد پمپ نت · ورود مدیر</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,10 +22,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     :root, [data-theme="dark"] {
       --bg: #07070a;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(225, 29, 72, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(159, 18, 57, 0.14), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(139, 53, 255, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(97, 33, 189, 0.14), transparent 60%);
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-glow: rgba(225, 29, 72, 0.4);
+      --card-border-glow: rgba(139, 53, 255, 0.4);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
@@ -40,7 +40,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     [data-theme="light"] {
       --bg: #f8fafc;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(225, 29, 72, 0.06), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(139, 53, 255, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(139, 53, 255, 0.06), transparent 60%);
       --card-bg: rgba(255, 255, 255, 0.84);
       --card-border: rgba(114, 9, 183, 0.14);
       --card-border-glow: rgba(114, 9, 183, 0.35);
@@ -471,10 +471,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <div class="pomp-owner-credit">کدنویسی شده توسط تیم <strong>POMP NET MOHAMMAD</strong> · مالک رسمی تیم: <strong>آقا محمد</strong></div>
         <div class="pomp-login-art"><img src="/assets/pompnet-login.svg" alt="POMP NET MOHAMMAD — Neon Glass Crown"></div>
         <h1 class="brand-title">
-          <span>Panel POMP NET MOHAMMAD</span>
+          <span>محمد پمپ نت</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">POMP-NET-MOHAMMAD</div>
+        <div class="version-tag">MOHAMMAD POMP NET</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
@@ -485,14 +485,14 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Admin login</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">نام کاربری: admin · رمز در زمان استقرار تعیین می‌شود</span>
+        <span class="hint-creds">نام کاربری و رمز عبور خود را وارد کنید</span>
       </div>
 
       <form id="login-form">
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" value="ADMIN_tanel9990" required autocomplete="username" autofocus>
+            <input type="text" id="username" value="" placeholder="نام کاربری" required autocomplete="off" autocapitalize="none" spellcheck="false">
             <i class="ti ti-user input-icon"></i>
           </div>
         </div>
@@ -546,7 +546,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     const translations = {
       en: {
-        title: "Panel POMP NET MOHAMMAD · Sign In",
+        title: "محمد پمپ نت · ورود مدیر",
         sub: "Enterprise VPN Config Generator & Traffic Controller",
         hint: "Admin login",
         userLabel: "Username",
@@ -613,11 +613,6 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         pwInput.type = 'password';
         icon.className = 'ti ti-eye';
       }
-    }
-
-    function fillDefaults() {
-      document.getElementById('username').value = 'admin';
-      document.getElementById('password').value = '';
     }
 
     async function refreshCaptcha() {
