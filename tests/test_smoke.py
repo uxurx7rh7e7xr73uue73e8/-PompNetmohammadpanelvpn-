@@ -1,4 +1,6 @@
+import json
 import os
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,6 +32,58 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertEqual(response.json().get("status"), "ok")
 
     def test_first_run_password_setup_is_server_side_and_persistent(self):
+        import main
+        from pathlib import Path
+        from main import app, verify_password
+
+        old_values = {
+            "username": main.AUTH["username"],
+            "password_hash": main.AUTH["password_hash"],
+            "setup_completed": main.ADMIN_SETUP_COMPLETED,
+            "data_dir": main.DATA_DIR,
+            "data_file": main.DATA_FILE,
+            "bootstrap_file": main.INITIAL_CREDENTIALS_FILE,
+        }
+        try:
+            with tempfile.TemporaryDirectory() as temp_dir:
+                main.DATA_DIR = Path(temp_dir)
+                main.DATA_FILE = main.DATA_DIR / "technamooz_state.json"
+                main.INITIAL_CREDENTIALS_FILE = main.DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
+                main.INITIAL_CREDENTIALS_FILE.write_text("one-time bootstrap", encoding="utf-8")
+                main.AUTH["username"] = "bootstrap-admin"
+                main.AUTH["password_hash"] = main.hash_password("One-Time-Bootstrap-Password")
+                main.ADMIN_SETUP_COMPLETED = False
+
+                response = self.client.post("/api/auth/initialize", json={
+                    "bootstrap_password": "One-Time-Bootstrap-Password",
+                    "username": "permanent-admin",
+                    "new_password": "Permanent-Panel-Password-123",
+                })
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertTrue(main.ADMIN_SETUP_COMPLETED)
+                self.assertEqual(main.AUTH["username"], "permanent-admin")
+                self.assertTrue(verify_password("Permanent-Panel-Password-123", main.AUTH["password_hash"]))
+                self.assertFalse(main.INITIAL_CREDENTIALS_FILE.exists())
+                saved = json.loads(main.DATA_FILE.read_text(encoding="utf-8"))
+                self.assertTrue(saved["admin_setup_completed"])
+                self.assertEqual(saved["username"], "permanent-admin")
+                self.assertEqual(
+                    self.client.post("/api/auth/initialize", json={
+                        "bootstrap_password": "One-Time-Bootstrap-Password",
+                        "username": "attacker",
+                        "new_password": "Another-Panel-Password-123",
+                    }).status_code,
+                    409,
+                )
+        finally:
+            main.AUTH["username"] = old_values["username"]
+            main.AUTH["password_hash"] = old_values["password_hash"]
+            main.ADMIN_SETUP_COMPLETED = old_values["setup_completed"]
+            main.DATA_DIR = old_values["data_dir"]
+            main.DATA_FILE = old_values["data_file"]
+            main.INITIAL_CREDENTIALS_FILE = old_values["bootstrap_file"]
+
+
         from main import app
         from pages import LOGIN_HTML
         paths = {route.path for route in app.routes}
