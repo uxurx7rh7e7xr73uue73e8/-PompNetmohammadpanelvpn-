@@ -223,14 +223,17 @@ def verify_password(pw: str, stored: str) -> bool:
 
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
+POMP_SETUP_PASSWORD = os.environ.get("POMP_SETUP_PASSWORD", "").strip()
 if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12:
     raise RuntimeError("ADMIN_PASSWORD must contain at least 12 characters.")
+if POMP_SETUP_PASSWORD and len(POMP_SETUP_PASSWORD) < 12:
+    raise RuntimeError("POMP_SETUP_PASSWORD must contain at least 12 characters.")
 ADMIN_SETUP_COMPLETED = bool(ADMIN_PASSWORD)
 AUTH_SETUP_LOCK = asyncio.Lock()
 
-# Each fresh deployment gets its own cryptographically random password unless
-# the operator explicitly supplies ADMIN_PASSWORD through the hosting secret store.
-INITIAL_ADMIN_PASSWORD = ADMIN_PASSWORD or secrets.token_urlsafe(18)
+# ADMIN_PASSWORD skips first-run setup; POMP_SETUP_PASSWORD is a temporary
+# one-time bootstrap secret that lets the owner create a different permanent password in the UI.
+INITIAL_ADMIN_PASSWORD = ADMIN_PASSWORD or POMP_SETUP_PASSWORD or secrets.token_urlsafe(18)
 INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
 AUTH_STATE_LOADED = False
 
@@ -333,7 +336,7 @@ async def startup():
         raise RuntimeError("Persistent panel state exists but has no readable admin credential hash; refusing unsafe reinitialization.")
 
     if not AUTH_STATE_LOADED:
-        if not ADMIN_PASSWORD:
+        if not ADMIN_PASSWORD and not POMP_SETUP_PASSWORD:
             DATA_DIR.mkdir(parents=True, exist_ok=True)
             credential_text = (
                 "POMP NET MOHAMMAD — FIRST DEPLOY ADMIN CREDENTIALS\n"
