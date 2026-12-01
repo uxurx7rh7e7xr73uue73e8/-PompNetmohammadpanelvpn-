@@ -1522,8 +1522,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   </div>
   <div class="dash-footer">
     <span class="df-text">Panel POMP NET MOHAMMAD v1.0.0.0 stable · POMP-NET-MOHAMMAD stable · Developed by POMP NET MOHAMMAD Team (Managed by آقا محمد)</span>
-    <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت آقا محمد</span>
-    <a class="df-link" href="https://t.me/technamooz_support" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
+    <span class="df-text">کدنویسی شده توسط آقا محمد · POMP NET MOHAMMAD</span>
+    <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
 </section>
 <section class="pg" id="pg-links">
@@ -1923,21 +1923,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </div>
     </div>
     <div class="srv-tiles">
-      <a class="srv-tile" href="https://t.me/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/PompNett" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@PompNett</div></div>
       </a>
-      <a class="srv-tile" href="https://www.instagram.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@PompNett</div></div>
       </a>
-      <a class="srv-tile" href="https://www.youtube.com/@technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://www.youtube.com/@PompNett" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@PompNett</div></div>
       </a>
       <a class="srv-tile" href="https://x.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@PompNett</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/آقا محمد" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
@@ -1945,15 +1945,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </a>
       <a class="srv-tile" href="https://technamooz.ir" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD.ir</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://t.me/technamooz_support" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@technamooz_support</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@PompNett_support</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">POMP NET MOHAMMAD@gmail.com</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
     </div>
   </div>
@@ -2944,7 +2944,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/technamooz" target="_blank">@technamooz</a> · POMP NET MOHAMMAD POMP-NET-MOHAMMAD stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · POMP NET MOHAMMAD POMP-NET-MOHAMMAD stable</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
