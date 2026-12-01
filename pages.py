@@ -31,8 +31,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       --text-muted: #64748b;
       --accent: #8B35FF;
       --accent-hover: #6D28D9;
-      --accent-soft: rgba(239, 35, 60, 0.12);
-      --accent-glow: 0 0 25px rgba(239, 35, 60, 0.35);
+      --accent-soft: rgba(139, 53, 255, 0.16);
+      --accent-glow: 0 0 25px rgba(139, 53, 255, 0.38);
       --input-bg: rgba(8, 8, 12, 0.6);
       --input-border: rgba(255, 255, 255, 0.12);
       --glass-line: rgba(255, 255, 255, 0.08);
@@ -49,8 +49,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       --text-muted: #94a3b8;
       --accent: #7209b7;
       --accent-hover: #560bad;
-      --accent-soft: rgba(114, 9, 183, 0.1);
-      --accent-glow: 0 0 25px rgba(114, 9, 183, 0.25);
+      --accent-soft: rgba(114, 9, 183, 0.14);
+      --accent-glow: 0 0 25px rgba(114, 9, 183, 0.32);
       --input-bg: rgba(255, 255, 255, 0.9);
       --input-border: rgba(114, 9, 183, 0.2);
       --glass-line: rgba(114, 9, 183, 0.12);
@@ -132,6 +132,12 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     @keyframes pompGlow{0%,100%{opacity:.55;width:54px}50%{opacity:1;width:110px}}
     @media(max-width:480px){.pomp-login-hero{height:160px;margin:-18px -10px 18px}.pomp-login-hero .hero-title{font-size:16px}}
 
+    .glass-card,.card,.srv-panel,.stat-card,.modal-box{backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%)}
+    .logo-img,.mob-logo,.srv-hero-icon{filter:drop-shadow(0 0 14px rgba(139,53,255,.42))}
+    .btn-p,.pw-submit{background:linear-gradient(105deg,#6d28d9,#a21caf 48%,#0e7490);background-size:180% 180%;animation:pompColorShift 8s ease infinite}
+    .badge-stable,.nav-badge{background:linear-gradient(110deg,#7c3aed,#a21caf,#0e7490);color:#fff}
+    .pomp-login-hero{border-color:rgba(192,132,252,.65);box-shadow:0 0 35px rgba(139,53,255,.2),0 0 70px rgba(8,145,178,.09)}
+    @keyframes pompColorShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
     .login-container {
       position: relative;
       z-index: 10;
@@ -318,7 +324,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       letter-spacing: 0.25em;
       text-align: center;
       color: #fff;
-      background: linear-gradient(135deg, rgba(239, 35, 60, 0.35), rgba(30, 30, 45, 0.8));
+      background: linear-gradient(135deg, rgba(139, 53, 255, 0.38), rgba(30, 30, 45, 0.8));
       border: 1px solid var(--card-border-glow);
       border-radius: 12px;
       user-select: none;
@@ -1254,7 +1260,7 @@ a{color:inherit;text-decoration:none}
   .main{padding:62px 12px 50px}
   .sub-grid,.cfg-grid,.conn-grid{grid-template-columns:1fr}
 }
-/* Panel POMP NET MOHAMMAD v1.0.0.0 stable — premium dark red / black visual system */
+/* Panel POMP NET MOHAMMAD v1.0.0.0 stable — animated multichrome glass visual system */
 :root{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
   --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
@@ -1892,7 +1898,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         </div>
         <div class="pw-field" style="margin-bottom:6px">
           <label>رمز جدید</label>
-          <input class="pw-input" type="password" id="cp-new" placeholder="حداقل ۱۰ کاراکتر" oninput="checkPwStrength(this.value)">
+          <input class="pw-input" type="password" id="cp-new" placeholder="حداقل ۱۲ کاراکتر" oninput="checkPwStrength(this.value)">
           <button class="pw-eye" type="button" onclick="togglePwField('cp-new',this)"><i class="ti ti-eye"></i></button>
         </div>
         <div class="pw-strength" id="pw-strength-bar">
@@ -1900,7 +1906,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         </div>
         <div class="pw-strength-label" id="pw-strength-label"><i class="ti ti-shield"></i> قدرت رمز</div>
         <div class="pw-reqs">
-          <span class="pw-req" id="req-len"><i class="ti ti-circle-dashed"></i> حداقل ۱۰ کاراکتر</span>
+          <span class="pw-req" id="req-len"><i class="ti ti-circle-dashed"></i> حداقل ۱۲ کاراکتر</span>
           <span class="pw-req" id="req-num"><i class="ti ti-circle-dashed"></i> شامل عدد</span>
           <span class="pw-req" id="req-case"><i class="ti ti-circle-dashed"></i> حروف بزرگ/کوچک</span>
         </div>
@@ -1912,7 +1918,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         <button class="pw-submit" onclick="changePw()"><i class="ti ti-shield-check"></i> ذخیره رمز جدید</button>
       </div>
     </div>
-    <div class="card credential-card"><div class="card-title"><i class="ti ti-user-cog"></i> مشخصات ورود · Login credentials</div><p class="tb-sub" style="line-height:1.8;margin-bottom:14px">نام کاربری و رمز ورود مدیر را تغییر دهید. رمز جدید حداقل ۱۰ کاراکتر باشد.</p><input class="fi" id="cred-username" placeholder="نام کاربری جدید" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-current" type="password" placeholder="رمز فعلی" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-new" type="password" placeholder="رمز جدید (اختیاری)" style="width:100%;margin-bottom:12px"><button class="btn btn-p" onclick="saveCredentials()"><i class="ti ti-shield-check"></i> ذخیره مشخصات</button></div>
+    <div class="card credential-card"><div class="card-title"><i class="ti ti-user-cog"></i> مشخصات ورود · Login credentials</div><p class="tb-sub" style="line-height:1.8;margin-bottom:14px">نام کاربری و رمز ورود مدیر را تغییر دهید. رمز جدید حداقل ۱۲ کاراکتر باشد.</p><input class="fi" id="cred-username" placeholder="نام کاربری جدید" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-current" type="password" placeholder="رمز فعلی" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-new" type="password" placeholder="رمز جدید (اختیاری)" style="width:100%;margin-bottom:12px"><button class="btn btn-p" onclick="saveCredentials()"><i class="ti ti-shield-check"></i> ذخیره مشخصات</button></div>
   </div>
 </section>
 <section class="pg" id="pg-telegram">
@@ -2530,7 +2536,7 @@ function refreshAll(){fetchStats();fetchDefaultVless();loadLinks();if(document.g
 async function changePw(){
   const cur=document.getElementById('cp-cur').value,nw=document.getElementById('cp-new').value,cf=document.getElementById('cp-cf').value;
   if(!cur||!nw||!cf){toast('همه فیلدها را پر کنید','err');return}
-  if(nw.length<4){toast('حداقل ۱۰ کاراکتر','err');return}
+  if(nw.length<4){toast('حداقل ۱۲ کاراکتر','err');return}
   if(nw!==cf){toast('تکرار رمز اشتباه','err');return}
   try{
     const r=await authF('/api/change-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current_password:cur,new_password:nw})});
