@@ -371,6 +371,17 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       transform: none;
     }
 
+    .pomp-welcome{width:100%;padding:22px 18px;margin:0 0 18px;text-align:center;border:1px solid rgba(168,85,247,.35);border-radius:18px;background:linear-gradient(145deg,rgba(109,40,217,.16),rgba(8,5,17,.72));box-shadow:0 12px 38px rgba(109,40,217,.12)}
+    .pomp-welcome .welcome-mark{font-size:26px;margin-bottom:8px;color:#c4b5fd;text-shadow:0 0 22px rgba(168,85,247,.65)}
+    .pomp-welcome h2{font-size:19px;color:var(--text-main);margin-bottom:9px}
+    .pomp-welcome p{font-size:12px;line-height:2;color:var(--text-sub);margin-bottom:16px}
+    .pomp-welcome button,.setup-submit{width:100%;padding:13px;border:1px solid rgba(216,180,254,.35);border-radius:12px;background:linear-gradient(110deg,#6d28d9,#8b5cf6,#a855f7);color:white;font-family:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 26px rgba(109,40,217,.24)}
+    .pomp-setup-form{padding:16px;border:1px solid rgba(168,85,247,.32);border-radius:16px;background:rgba(12,8,22,.58);margin-bottom:18px}
+    .pomp-setup-form h3{font-size:16px;margin-bottom:8px;color:var(--text-main)}
+    .pomp-setup-form p{font-size:11px;line-height:2;color:var(--text-sub);margin-bottom:14px}
+    .pomp-setup-form .field-group{margin-bottom:13px}
+    .pomp-setup-status{font-size:12px;line-height:1.9;color:#c4b5fd;margin-top:10px}
+    [hidden]{display:none!important}
     .error-alert {
       display: none;
       background: rgba(239, 68, 68, 0.12);
@@ -478,17 +489,35 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
+      <section class="pomp-welcome" id="welcome-screen">
+        <div class="welcome-mark">✦ SUPER JINX ✦</div>
+        <h2>قدرت ساخت، آزادی انتخاب، کنترل در دستان تو</h2>
+        <p>به فضای اختصاصی POMP NET MOHAMMAD خوش آمدید؛ یک محیط امن، مستقل و تحت کنترل شما. برای ادامه، ورود به پنل را انتخاب کنید.</p>
+        <button type="button" id="enter-panel-btn" onclick="enterPanelAccess()"><i class="ti ti-door-enter"></i> ورود به پنل</button>
+      </section>
+
       <div class="error-alert" id="err-box">
         <i class="ti ti-alert-circle"></i>
         <span id="err-text"></span>
       </div>
 
-      <div class="hint-box">
+      <div class="hint-box" id="login-hint" hidden>
         <span class="hint-title" id="i18n-hint">SUPER JINX ACCESS</span>
         <span class="hint-creds">دسترسی اختصاصی مدیر · اطلاعات ورود را خودتان وارد کنید</span>
       </div>
 
-      <form id="login-form">
+      <form id="setup-form" class="pomp-setup-form" hidden>
+        <h3><i class="ti ti-shield-lock"></i> ساخت رمز دائمی پنل</h3>
+        <p>این مرحله فقط یک‌بار برای نصب تازه نمایش داده می‌شود. رمز اولیه نصب را از فایل خصوصی INITIAL_ADMIN_CREDENTIALS.txt در فضای ذخیره‌سازی سرور وارد کنید؛ سپس نام کاربری و رمز دائمی خود را بسازید. رمز اولیه پس از ثبت موفق حذف می‌شود.</p>
+        <div class="field-group"><label class="field-label" for="bootstrap-password">رمز اولیه نصب</label><div class="input-wrapper"><input type="password" id="bootstrap-password" required autocomplete="one-time-code"></div></div>
+        <div class="field-group"><label class="field-label" for="setup-username">نام کاربری مدیر</label><div class="input-wrapper"><input type="text" id="setup-username" value="ADMIN_tanel9990" minlength="3" maxlength="64" required autocomplete="username"></div></div>
+        <div class="field-group"><label class="field-label" for="setup-password">رمز دائمی جدید (حداقل ۱۲ نویسه)</label><div class="input-wrapper"><input type="password" id="setup-password" minlength="12" required autocomplete="new-password"></div></div>
+        <div class="field-group"><label class="field-label" for="setup-password-confirm">تکرار رمز دائمی</label><div class="input-wrapper"><input type="password" id="setup-password-confirm" minlength="12" required autocomplete="new-password"></div></div>
+        <button class="setup-submit" type="submit"><i class="ti ti-key"></i> ثبت امن رمز و ادامه</button>
+        <div class="pomp-setup-status" id="setup-status" aria-live="polite"></div>
+      </form>
+
+      <form id="login-form" hidden>
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
@@ -630,6 +659,59 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         setTimeout(() => { icon.style.animation = 'none'; }, 400);
       }
     }
+
+    async function enterPanelAccess(){
+      const button=document.getElementById('enter-panel-btn');
+      button.disabled=true;button.textContent='در حال بررسی وضعیت امن پنل...';
+      try{
+        const response=await fetch('/api/auth/status',{cache:'no-store'});
+        const state=await response.json();
+        document.getElementById('welcome-screen').hidden=true;
+        document.getElementById('login-hint').hidden=false;
+        if(state.setup_required){
+          document.getElementById('setup-form').hidden=false;
+          document.getElementById('login-form').hidden=true;
+          document.getElementById('setup-username').focus();
+        }else{
+          document.getElementById('setup-form').hidden=true;
+          document.getElementById('login-form').hidden=false;
+          refreshCaptcha();
+          document.getElementById('username').focus();
+        }
+      }catch(error){
+        button.disabled=false;button.innerHTML='<i class="ti ti-door-enter"></i> ورود به پنل';
+        const box=document.getElementById('err-box');document.getElementById('err-text').textContent='ارتباط با سرویس برقرار نشد؛ دوباره تلاش کنید.';box.classList.add('show');
+      }
+    }
+
+    document.getElementById('setup-form').addEventListener('submit',async(e)=>{
+      e.preventDefault();
+      const status=document.getElementById('setup-status');
+      const button=e.currentTarget.querySelector('button[type="submit"]');
+      const password=document.getElementById('setup-password').value;
+      if(password!==document.getElementById('setup-password-confirm').value){status.textContent='تکرار رمز با رمز جدید یکسان نیست.';return;}
+      if(password.length<12){status.textContent='رمز دائمی باید حداقل ۱۲ نویسه داشته باشد.';return;}
+      button.disabled=true;status.textContent='در حال ثبت امن اطلاعات ورود...';
+      try{
+        const response=await fetch('/api/auth/initialize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+          bootstrap_password:document.getElementById('bootstrap-password').value,
+          username:document.getElementById('setup-username').value.trim(),
+          new_password:password
+        })});
+        const data=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(data.detail||'ثبت رمز انجام نشد');
+        document.getElementById('setup-form').hidden=true;
+        document.getElementById('login-form').hidden=false;
+        document.getElementById('username').value=data.username||document.getElementById('setup-username').value.trim();
+        document.getElementById('password').value='';
+        status.textContent='رمز دائمی با موفقیت ذخیره شد؛ اکنون با نام کاربری و رمز جدید وارد شوید.';
+        document.getElementById('err-text').textContent='رمز دائمی ثبت شد. حالا وارد پنل شوید.';
+        document.getElementById('err-box').classList.add('show');
+        await refreshCaptcha();
+        document.getElementById('password').focus();
+      }catch(error){status.textContent=error.message||'خطا در ثبت اطلاعات';}
+      finally{button.disabled=false;}
+    });
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
