@@ -35,12 +35,9 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("image/svg+xml", response.headers.get("content-type", ""))
         self.assertIn("<svg", response.text)
 
-    def test_demo_preview_is_served_without_auth(self):
-        response = self.client.get("/demo")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("محیط آزمایشی", response.text)
-        self.assertIn("localStorage", response.text)
-        self.assertIn("هیچ VPN یا سرور واقعی متصل نیست", response.text)
+    def test_demo_route_is_disabled_by_default(self):
+        response = self.client.get("/demo", follow_redirects=False)
+        self.assertEqual(response.status_code, 404)
 
     def test_subscription_routes_are_registered(self):
         paths = {route.path for route in app.routes}
