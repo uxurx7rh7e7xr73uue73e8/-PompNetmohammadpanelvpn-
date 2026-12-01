@@ -46,6 +46,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 DATA_FILE = DATA_DIR / "technamooz_state.json"
 SECRET_FILE = DATA_DIR / "technamooz_secret.key"
 SUPPORT_CARD_FILE = DATA_DIR / "pompnet_support_card.txt"
+TELEGRAM_TOKEN_FILE = DATA_DIR / "telegram_bot_token.txt"
 SAVE_LOCK = asyncio.Lock()
 
 
@@ -111,7 +112,18 @@ async def load_state():
             loaded_subs = data.get("subs", {})
             loaded_representatives = data.get("representatives", {})
             loaded_news = data.get("news", {})
-            BOT_SETTINGS.update(data.get("telegram", {}))
+            saved_telegram = data.get("telegram", {})
+            if isinstance(saved_telegram, dict):
+                BOT_SETTINGS.update({k: v for k, v in saved_telegram.items() if k != "token"})
+            env_bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+            if env_bot_token:
+                BOT_SETTINGS["token"] = env_bot_token
+            else:
+                try:
+                    BOT_SETTINGS["token"] = TELEGRAM_TOKEN_FILE.read_text(encoding="utf-8").strip()
+                except (OSError, UnicodeError):
+                    BOT_SETTINGS["token"] = ""
+            BOT_SETTINGS["enabled"] = bool(BOT_SETTINGS.get("token"))
 
             for item in loaded_links.values():
                 if item.get("protocol") == "xhttp-stream-one":
@@ -364,6 +376,13 @@ async def startup():
             logger.warning("A unique first-deploy admin password was generated. Read it from %s; the password is not printed to logs.", INITIAL_CREDENTIALS_FILE)
         await save_state()
 
+    # Migrate the old contradictory launch note: news can and should be managed by the owner in-panel.
+    legacy_news_note = NEWS.get("pompnet-news-free-not-for-sale")
+    if legacy_news_note and "در پنل امکان ثبت یا ویرایش خبر وجود ندارد" in str(legacy_news_note.get("content", "")):
+        legacy_news_note["content"] = "نسخه اصلی POMP NET MOHAMMAD برای استفاده آزاد و رایگان منتشر می‌شود و برای فروش عرضه نمی‌شود. هزینه‌های احتمالی زیرساخت، دامنه یا سرورِ شخصی هر نصب مستقل از نرم‌افزار است. مدیر اصلی می‌تواند اخبار رسمی را از بخش «اخبار رسمی» داخل پنل ثبت، ویرایش، پیش‌نویس، منتشر یا حذف کند."
+        legacy_news_note["updated_at"] = datetime.now().isoformat()
+        await save_state()
+
     # Add the three official launch posts once. Existing news and admin-created posts are preserved.
     official_posts = [
         {
@@ -388,7 +407,7 @@ async def startup():
             "id": "pompnet-news-free-not-for-sale",
             "title": "POMP NET MOHAMMAD رایگان است؛ نه برای فروش",
             "category": "تعهد رسمی مالک پروژه",
-            "content": "این پنل با هدف دسترسی آزاد و یادگیری ساخته شده است؛ استفاده از نسخه اصلی POMP NET MOHAMMAD رایگان است و برای فروش عرضه نمی‌شود. هیچ‌کس مجاز نیست با نام مالک پروژه، دسترسی یا نسخه‌ای را به‌عنوان فروش رسمی جا بزند. هزینه‌های احتمالی زیرساخت، دامنه یا سرورِ شخصیِ هر نصب مستقل از خود نرم‌افزار است. اخبار رسمی فقط از طریق تغییرات تأییدشده مخزن GitHub مالک پروژه به‌روزرسانی می‌شوند و در پنل امکان ثبت یا ویرایش خبر وجود ندارد.",
+            "content": "نسخه اصلی POMP NET MOHAMMAD برای استفاده آزاد و رایگان منتشر می‌شود و برای فروش عرضه نمی‌شود. هزینه‌های احتمالی زیرساخت، دامنه یا سرورِ شخصی هر نصب مستقل از نرم‌افزار است. مدیر اصلی می‌تواند اخبار رسمی را از بخش «اخبار رسمی» داخل پنل ثبت، ویرایش، پیش‌نویس، منتشر یا حذف کند.",
         },
     ]
     news_changed = False
@@ -447,14 +466,29 @@ async def shutdown():
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def get_host(request: Request | None = None) -> str:
-    configured = os.environ.get("RAILWAY_PUBLIC_DOMAIN") or CONFIG["host"]
+    configured = (
+        os.environ.get("PANEL_DOMAIN", "").strip()
+        or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+        or str(CONFIG.get("host") or "").strip()
+    )
+    configured = configured.split(",", 1)[0].strip().lower().rstrip(".")
+    allowed = set(ALLOWED_PUBLIC_HOSTS)
+    if configured and configured != "localhost":
+        allowed.add(configured)
+
     if request is not None:
         header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
-        candidate = request.headers.get(header_name, "").split(",", 1)[0].strip().split(":", 1)[0].lower()
-        if candidate:
+        raw = request.headers.get(header_name, "").split(",", 1)[0].strip()
+        candidate = raw.split(":", 1)[0].strip().lower().rstrip(".")
+        valid_host = (
+            1 <= len(candidate) <= 253
+            and all(part and len(part) <= 63 and part[0] != "-" and part[-1] != "-" and all(ch.isalnum() or ch == "-" for ch in part) for part in candidate.split("."))
+        )
+        if valid_host and (not allowed or candidate in allowed):
             CONFIG["host"] = candidate
             return candidate
-    return configured
+
+    return configured or "localhost"
 
 
 CONFIG_NAME_STEMS = (
@@ -637,15 +671,15 @@ def is_ip_allowed(link: dict | None, uuid: str, ip: str) -> bool:
 
 
 def client_ip(request: Request) -> str:
-    cf_ip = request.headers.get("cf-connecting-ip")
-    if cf_ip:
-        return cf_ip.strip()
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
-    real_ip = request.headers.get("x-real-ip")
-    if real_ip:
-        return real_ip.strip()
+    # Forwarded headers are attacker-controlled unless the reverse proxy is trusted.
+    if TRUST_PROXY_HEADERS:
+        for header in ("cf-connecting-ip", "x-forwarded-for", "x-real-ip"):
+            value = request.headers.get(header, "").split(",", 1)[0].strip()
+            if value:
+                try:
+                    return str(ipaddress.ip_address(value))
+                except ValueError:
+                    continue
     return request.client.host if request.client else "نامشخص"
 
 
@@ -1277,45 +1311,90 @@ async def delete_representative(rep_id: str, _=Depends(require_auth)):
 # ── Backup / Restore ──────────────────────────────────────────────────────────
 @app.get("/api/backup")
 async def download_backup(_=Depends(require_auth)):
-    async with LINKS_LOCK, SUBS_LOCK:
+    async with SUBS_LOCK, LINKS_LOCK, REPRESENTATIVES_LOCK, NEWS_LOCK:
         data = {
+            "backup_schema": 2,
             "version": APP_VERSION,
             "exported_at": datetime.now().isoformat(),
             "links": dict(LINKS),
             "subs": dict(SUBS),
-            "telegram": dict(BOT_SETTINGS),
-            "author": "POMP NET MOHAMMAD (POMP NET MOHAMMAD)",
+            "representatives": dict(REPRESENTATIVES),
+            "news": dict(NEWS),
+            "support_card_number": _get_support_card_number(),
+            "telegram": {k: v for k, v in BOT_SETTINGS.items() if k != "token"},
+            "author": "POMP NET MOHAMMAD · SUPER JINX",
         }
     content = json.dumps(data, ensure_ascii=False, indent=2)
     filename = f"pompnetmohammad_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     return Response(
         content=content,
         media_type="application/json",
-        headers={"Content-Disposition": f"attachment; filename={filename}"},
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}",
+            "Cache-Control": "no-store, private",
+            "Pragma": "no-cache",
+        },
     )
 
 
 @app.post("/api/restore")
 async def restore_backup(request: Request, _=Depends(require_auth)):
     body = await request.json()
-    new_links = body.get("links", {})
-    new_subs = body.get("subs", {})
-    if not isinstance(new_links, dict):
-        raise HTTPException(status_code=400, detail="فرمت فایل بکاپ نامعتبر است")
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="ساختار فایل بکاپ نامعتبر است")
 
-    async with LINKS_LOCK, SUBS_LOCK:
-        LINKS.clear()
-        LINKS.update(new_links)
-        SUBS.clear()
-        SUBS.update(new_subs)
-        if "telegram" in body and isinstance(body["telegram"], dict):
+    fields = {
+        "links": LINKS,
+        "subs": SUBS,
+        "representatives": REPRESENTATIVES,
+        "news": NEWS,
+    }
+    incoming = {}
+    for key in fields:
+        if key in body:
+            if not isinstance(body[key], dict):
+                raise HTTPException(status_code=400, detail=f"بخش {key} در بکاپ نامعتبر است")
+            if any(not isinstance(value, dict) for value in body[key].values()):
+                raise HTTPException(status_code=400, detail=f"داده‌های بخش {key} نامعتبر هستند")
+            incoming[key] = body[key]
+
+    if not incoming:
+        raise HTTPException(status_code=400, detail="هیچ بخش قابل‌بازیابی در فایل بکاپ وجود ندارد")
+    if "telegram" in body and not isinstance(body["telegram"], dict):
+        raise HTTPException(status_code=400, detail="تنظیمات تلگرام در بکاپ نامعتبر است")
+
+    card = None
+    if "support_card_number" in body:
+        card = "".join(ch for ch in str(body.get("support_card_number", "")) if ch.isdigit())
+        if card and len(card) != 16:
+            raise HTTPException(status_code=400, detail="شماره کارت ذخیره‌شده در بکاپ معتبر نیست")
+
+    async with SUBS_LOCK, LINKS_LOCK, REPRESENTATIVES_LOCK, NEWS_LOCK:
+        for key, values in incoming.items():
+            target = fields[key]
+            target.clear()
+            target.update(values)
+        if "telegram" in body:
             imported_telegram = dict(body["telegram"])
             imported_telegram.pop("token", None)
-            BOT_SETTINGS.update(imported_telegram)
+            for key in ("admin_ids", "enabled"):
+                if key in imported_telegram:
+                    BOT_SETTINGS[key] = imported_telegram[key]
+
+    if card is not None:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        if card:
+            tmp_card = SUPPORT_CARD_FILE.with_suffix(".tmp")
+            tmp_card.write_text(card, encoding="utf-8")
+            os.chmod(tmp_card, 0o600)
+            tmp_card.replace(SUPPORT_CARD_FILE)
+        else:
+            SUPPORT_CARD_FILE.unlink(missing_ok=True)
 
     await save_state()
-    log_activity("restore", f"بکاپ بازیابی شد: {len(LINKS)} کانفیگ و {len(SUBS)} گروه", "ok")
-    return {"ok": True, "links_restored": len(LINKS), "subs_restored": len(SUBS)}
+    counts = {key: len(values) for key, values in incoming.items()}
+    log_activity("restore", "بکاپ با حفظ بخش‌های خارج از فایل بازیابی شد", "ok")
+    return {"ok": True, "restored": counts, "support_card_restored": card is not None}
 
 
 # ── Subscriptions ─────────────────────────────────────────────────────────────
@@ -1464,6 +1543,19 @@ async def subscription_all(request: Request, _=Depends(require_auth)):
 
 
 # ── Captcha & Auth Endpoints ──────────────────────────────────────────────────
+def captcha_image_data_uri(code: str) -> str:
+    safe = "".join(ch for ch in code.upper() if ch in "23456789ABCDEFGHJKLMNPQRSTUVWXYZ")[:5]
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64">'
+        '<rect width="220" height="64" rx="12" fill="#100B1A"/>'
+        '<path d="M8 48L52 9M65 58L112 8M130 58L180 8M170 58L214 16" stroke="#8B35FF" stroke-width="2" opacity=".4"/>'
+        '<path d="M8 18Q55 50 110 20T212 42" fill="none" stroke="#B78AFF" stroke-width="2" opacity=".45"/>'
+        f'<text x="110" y="43" text-anchor="middle" font-family="monospace" font-size="30" font-weight="800" letter-spacing="8" fill="#FFFFFF">{safe}</text>'
+        '</svg>'
+    )
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
+
+
 @app.get("/api/captcha")
 async def get_captcha():
     alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -1471,13 +1563,12 @@ async def get_captcha():
     code = "".join(secrets.choice(alphabet) for _ in range(5))
     LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
 
-    # Clean old captchas
     now = time.time()
     for k in list(LOGIN_CAPTCHAS.keys()):
         if LOGIN_CAPTCHAS[k][1] < now:
             LOGIN_CAPTCHAS.pop(k, None)
 
-    return {"captcha_id": cid, "captcha_code": code}
+    return {"captcha_id": cid, "captcha_image": captcha_image_data_uri(code)}
 
 
 @app.get("/api/auth/status")
@@ -1625,9 +1716,15 @@ async def change_credentials(request: Request, token=Depends(require_auth)):
 async def telegram_status(_=Depends(require_auth)):
     try:
         from telegram_bot import get_bot_status
-        return get_bot_status()
+        runtime = get_bot_status()
     except Exception:
-        return {"configured": False, "running": False}
+        runtime = {"running": False, "polling": False, "admins_count": 0}
+    return {
+        **runtime,
+        "configured": bool(BOT_SETTINGS.get("token")),
+        "enabled": bool(BOT_SETTINGS.get("token")),
+        "admin_ids": BOT_SETTINGS.get("admin_ids", ""),
+    }
 
 
 @app.post("/api/telegram/settings")
@@ -1635,6 +1732,31 @@ async def telegram_settings(request: Request, _=Depends(require_auth)):
     body = await request.json()
     token = str(body.get("token", "")).strip()
     admin_ids = str(body.get("admin_ids", "")).strip()
+    if len(admin_ids) > 1000 or any(not part.isdigit() for part in admin_ids.replace(" ", "").split(",") if part):
+        raise HTTPException(status_code=400, detail="شناسه مدیران تلگرام باید فقط شامل عدد و جداشده با ویرگول باشد")
+
+    if token:
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0)) as client:
+                response = await client.get(f"https://api.telegram.org/bot{token}/getMe")
+                payload = response.json()
+            if not response.is_success or not payload.get("ok"):
+                raise HTTPException(status_code=400, detail="توکن ربات تلگرام توسط API تلگرام تأیید نشد")
+        except HTTPException:
+            raise
+        except Exception as exc:
+            logger.warning("Telegram token validation could not reach Telegram API: %s", type(exc).__name__)
+            raise HTTPException(status_code=502, detail="ارتباط با API تلگرام برقرار نشد؛ توکن ذخیره نشد")
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if token:
+        tmp_token = TELEGRAM_TOKEN_FILE.with_suffix(".tmp")
+        tmp_token.write_text(token, encoding="utf-8")
+        os.chmod(tmp_token, 0o600)
+        tmp_token.replace(TELEGRAM_TOKEN_FILE)
+    else:
+        TELEGRAM_TOKEN_FILE.unlink(missing_ok=True)
+
     BOT_SETTINGS["token"] = token
     BOT_SETTINGS["admin_ids"] = admin_ids
     BOT_SETTINGS["enabled"] = bool(token)
@@ -1643,11 +1765,12 @@ async def telegram_settings(request: Request, _=Depends(require_auth)):
     try:
         from telegram_bot import configure_bot
         await configure_bot(token, admin_ids)
-    except Exception as e:
-        logger.warning(f"Could not configure Telegram bot: {e}")
+    except Exception as exc:
+        logger.warning("Telegram bot runtime configuration failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=502, detail="تنظیمات ذخیره شد اما اجرای ربات موفق نبود؛ وضعیت ربات را بررسی کنید")
 
     log_activity("telegram", "تنظیمات ربات تلگرام به‌روزرسانی شد", "ok")
-    return {"ok": True}
+    return {"ok": True, "configured": bool(token)}
 
 
 # ── Stats, Activity, Connections ──────────────────────────────────────────────
@@ -2193,7 +2316,11 @@ async def login_page(request: Request):
     code = "".join(secrets.choice(alphabet) for _ in range(5))
     LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
 
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_CODE__", code)
+    captcha_markup = '<div class="captcha-badge" id="captcha-display"><img id="captcha-image" alt="کد امنیتی" src="__CAPTCHA_IMAGE__" style="width:100%;height:42px;object-fit:contain;border-radius:8px"></div>'
+    html = LOGIN_HTML.replace(
+        '<div class="captcha-badge" id="captcha-display">__CAPTCHA_CODE__</div>',
+        captcha_markup.replace("__CAPTCHA_IMAGE__", captcha_image_data_uri(code)),
+    ).replace("__CAPTCHA_ID__", cid)
     # First install: show the branded welcome gate and one-time setup form.
     # After initialization: go straight to the familiar username/password form.
     if ADMIN_SETUP_COMPLETED:
