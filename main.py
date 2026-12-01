@@ -2664,11 +2664,7 @@ async def login_page(request: Request):
     code = "".join(secrets.choice(alphabet) for _ in range(5))
     LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
 
-    captcha_markup = '<div class="captcha-badge" id="captcha-display"><img id="captcha-image" alt="کد امنیتی" src="__CAPTCHA_IMAGE__" style="width:100%;height:42px;object-fit:contain;border-radius:8px"></div>'
-    html = LOGIN_HTML.replace(
-        '<div class="captcha-badge" id="captcha-display">__CAPTCHA_CODE__</div>',
-        captcha_markup.replace("__CAPTCHA_IMAGE__", captcha_image_data_uri(code)),
-    ).replace("__CAPTCHA_ID__", cid)
+    html = LOGIN_HTML.replace("__CAPTCHA_IMAGE__", captcha_image_data_uri(code)).replace("__CAPTCHA_ID__", cid)
     # First install: show the branded welcome gate and one-time setup form.
     # After initialization: go straight to the familiar username/password form.
     if ADMIN_SETUP_COMPLETED:
