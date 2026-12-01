@@ -2216,12 +2216,12 @@ async function loadSupportCard(){
 }
 async function copySupportCard(){
   const value=document.getElementById('support-card-number')?.textContent||'';
-  if(!/^\\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
+  if(!/^\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
   try{await navigator.clipboard.writeText(value);toast('شماره کارت کپی شد','ok')}catch(e){toast('کپی خودکار در این مرورگر در دسترس نیست','err')}
 }
 async function saveSupportCard(){
   const input=document.getElementById('support-card-input'),button=document.getElementById('support-card-save'),state=document.getElementById('support-card-save-state');
-  const card=(input?.value||'').replace(/\\D/g,'');
+  const card=(input?.value||'').replace(/\D/g,'');
   if(card.length!==16){toast('شماره کارت باید دقیقاً ۱۶ رقم باشد','err');return}
   button.disabled=true;state.textContent='در حال ذخیره امن...';
   try{
@@ -3239,7 +3239,7 @@ function toast(msg,type=''){{
 }}
 function esc(s){{return String(s||'').replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]))}}
 function fmtB(b){{if(!b||b===0)return '0 B';if(b<1024)return b+' B';if(b<1024**2)return (b/1024).toFixed(1)+' KB';if(b<1024**3)return (b/1024**2).toFixed(2)+' MB';return (b/1024**3).toFixed(2)+' GB'}}
-function toFa(n){{return String(n).replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}}
+function toFa(n){{return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}}
 function protoChip(p){{
   if(p==='xhttp-stream-up')return '<span class="proto-chip pc-ultra"><i class="ti ti-bolt"></i> XHTTP ULTRA</span>';
   if(p&&p.startsWith('xhttp'))return '<span class="proto-chip pc-xhttp">'+esc(p)+'</span>';
