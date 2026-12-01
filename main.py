@@ -322,7 +322,6 @@ async def startup():
     global http_client
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
-
     # Never overwrite an existing data file that cannot supply its saved admin hash.
     if DATA_FILE.exists() and not AUTH_STATE_LOADED:
         raise RuntimeError("Persistent panel state exists but has no readable admin credential hash; refusing unsafe reinitialization.")
@@ -341,6 +340,19 @@ async def startup():
             with os.fdopen(fd, "w", encoding="utf-8") as credential_file:
                 credential_file.write(credential_text)
             logger.warning("A unique first-deploy admin password was generated. Read it from %s; the password is not printed to logs.", INITIAL_CREDENTIALS_FILE)
+        await save_state()
+
+    if not NEWS:
+        seed_id = "pompnet-official-launch-note"
+        NEWS[seed_id] = {
+            "id": seed_id,
+            "title": "تعهد POMP NET MOHAMMAD؛ توسعه با شفافیت، نه وعده",
+            "category": "بیانیه رسمی تیم",
+            "content": "در POMP NET MOHAMMAD هر قابلیت باید قابل بررسی باشد. تغییرات پنل، اخبار رسمی و دسترسی همکاران از مسیرهای مشخص مدیریت می‌شوند. موفقیت تست‌های کد به‌تنهایی به معنی تأیید استقرار آنلاین یا اتصال واقعی VPN نیست؛ هرکدام جداگانه آزمایش و اعلام خواهند شد. از همراهی شما برای ساخت تجربه‌ای پایدارتر و مسئولانه سپاسگزاریم.",
+            "published": True,
+            "created_at": datetime.now().isoformat(),
+            "published_at": datetime.now().isoformat(),
+        }
         await save_state()
 
     await ensure_default_link()
@@ -1047,8 +1059,15 @@ async def representative_me(rep=Depends(require_rep_auth)):
     return {"representative": {k: v for k, v in rep.items() if k != "password_hash"}}
 
 @app.get("/api/representative/news")
-async def representative_news(_=Depends(require_rep_auth)):
+async def representative_news(rep=Depends(require_rep_auth)):
+    if "news" not in rep.get("permissions", ["profile", "news"]):
+        raise HTTPException(status_code=403, detail="دسترسی اخبار برای این نماینده فعال نیست")
     return await public_news()
+
+@app.get("/api/representative/sections")
+async def representative_sections(rep=Depends(require_rep_auth)):
+    permissions = rep.get("permissions", ["profile", "news"])
+    return {"sections": [x for x in ("profile", "news", "support") if x in permissions]}
 
 @app.get("/api/representatives")
 async def list_representatives(_=Depends(require_auth)):
@@ -1082,6 +1101,7 @@ async def create_representative(request: Request, _=Depends(require_auth)):
         "note": note,
         "commission": commission,
         "status": "pending",
+        "permissions": ["profile", "news"],
         "created_at": datetime.now().isoformat(),
         "updated_at": datetime.now().isoformat(),
     }
@@ -1114,6 +1134,12 @@ async def update_representative(rep_id: str, request: Request, _=Depends(require
             item["commission"] = commission
         if "note" in body:
             item["note"] = str(body["note"]).strip()[:300]
+        if "permissions" in body:
+            allowed = {"profile", "news", "support"}
+            requested = body["permissions"]
+            if not isinstance(requested, list) or any(x not in allowed for x in requested):
+                raise HTTPException(status_code=400, detail="فهرست دسترسی نماینده نامعتبر است")
+            item["permissions"] = sorted(set(requested) | {"profile"})
         item["updated_at"] = datetime.now().isoformat()
         result = dict(item)
     await save_state()
@@ -1983,7 +2009,7 @@ async def representative_portal(request: Request):
         session = REP_SESSIONS.get(token or "")
         valid = bool(session and session[1] >= time.time())
     if not valid: return RedirectResponse("/representative/login")
-    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل نمایندگی POMP NET</title><style>*{box-sizing:border-box}body{margin:0;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:22px}.wrap{max-width:900px;margin:auto}.card{padding:22px;margin:16px 0;border:1px solid #7134bd;border-radius:20px;background:#110b1b}h1,h2{color:#bd8cff}p{line-height:2;color:#d2c5e1}button{padding:12px 18px;border:0;border-radius:12px;background:#7628d8;color:white}</style><main class="wrap"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>پنل اختصاصی نماینده</h1><section class="card" id="profile">در حال دریافت اطلاعات...</section><section class="card"><h2>اخبار و اطلاعیه‌ها</h2><div id="news">در حال دریافت اخبار...</div></section><button id="logout">خروج امن</button></main><script>function esc(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",[String.fromCharCode(34)]:"&quot;"}[c]))}Promise.all([fetch("/api/representative/me"),fetch("/api/representative/news")]).then(async([a,b])=>{if(!a.ok){location.href="/representative/login";return}const d=await a.json(),n=await b.json(),x=d.representative;document.getElementById("profile").innerHTML="<h2>"+esc(x.name)+"</h2><p>شناسه: "+esc(x.id)+"<br>شهر: "+esc(x.city||"—")+"<br>وضعیت: فعال<br>درصد همکاری: "+esc(x.commission)+"٪</p>";document.getElementById("news").innerHTML=(n.news||[]).map(v=>"<article><h3>"+esc(v.title)+"</h3><p>"+esc(v.content)+"</p><small>"+esc(v.category||"اطلاعیه")+"</small></article>").join("")||"اطلاعیه‌ای منتشر نشده است"});document.getElementById("logout").onclick=()=>fetch("/api/representative/logout",{method:"POST"}).then(()=>location.href="/representative/login");</script></html>"""
+    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>پنل نمایندگی POMP NET</title><style>*{box-sizing:border-box}body{margin:0;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:22px}.wrap{max-width:900px;margin:auto}.card{padding:22px;margin:16px 0;border:1px solid #7134bd;border-radius:20px;background:#110b1b}h1,h2{color:#bd8cff}p{line-height:2;color:#d2c5e1}button{padding:12px 18px;border:0;border-radius:12px;background:#7628d8;color:white}</style><main class="wrap"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>پنل اختصاصی نماینده</h1><section class="card" id="profile">در حال دریافت اطلاعات...</section><section class="card" id="news-section"><h2>اخبار و اطلاعیه‌ها</h2><div id="news">در حال دریافت اخبار...</div></section><section class="card" id="support-section" hidden><h2>پشتیبانی همکاران</h2><p>برای هماهنگی و راهنمایی، از مسیر پشتیبانی رسمی POMP NET MOHAMMAD استفاده کنید.</p><a href="https://t.me/PompNett" target="_blank" rel="noopener">ارتباط با پشتیبانی</a></section><button id="logout">خروج امن</button></main><script>function esc(v){return String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",[String.fromCharCode(34)]:"&quot;"}[c]))}Promise.all([fetch("/api/representative/me"),fetch("/api/representative/sections")]).then(async([a,b])=>{if(!a.ok){location.href="/representative/login";return}const d=await a.json(),p=await b.json(),x=d.representative,sections=p.sections||[];document.getElementById("profile").innerHTML="<h2>"+esc(x.name)+"</h2><p>شناسه: "+esc(x.id)+"<br>شهر: "+esc(x.city||"—")+"<br>وضعیت: فعال<br>درصد همکاری: "+esc(x.commission)+"٪</p>";document.getElementById("news-section").hidden=!sections.includes("news");document.getElementById("support-section").hidden=!sections.includes("support");if(sections.includes("news")){const r=await fetch("/api/representative/news");if(r.ok){const n=await r.json();document.getElementById("news").innerHTML=(n.news||[]).map(v=>"<article><h3>"+esc(v.title)+"</h3><p>"+esc(v.content)+"</p><small>"+esc(v.category||"اطلاعیه")+"</small></article>").join("")||"اطلاعیه‌ای منتشر نشده است"}}});document.getElementById("logout").onclick=()=>fetch("/api/representative/logout",{method:"POST"}).then(()=>location.href="/representative/login");</script></html>"""
     return HTMLResponse(page)
 # ── HTML Views ────────────────────────────────────────────────────────────────
 @app.get("/login", response_class=HTMLResponse)
