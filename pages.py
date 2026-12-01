@@ -1604,7 +1604,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
     <div class="nav-it on" data-pg="overview"><i class="ti ti-layout-dashboard"></i> داشبورد</div>
-    <div class="nav-it" data-pg="links"><i class="ti ti-link-plus"></i> کانفیگ‌ها <span class="nav-badge" id="links-nb">0</span></div>
+    <div class="nav-it" data-pg="links"><i class="ti ti-link-plus"></i> کانفیگ‌ها <span class="nav-badge" id="links-nb">0</span></div><div class="nav-it" data-pg="inbounds"><i class="ti ti-route"></i> ورودی‌های VPN</div>
     <div class="nav-it" data-pg="subgroups"><i class="ti ti-folders"></i> گروه‌های ساب <span class="nav-badge" id="subs-nb">0</span></div>
     <div class="nav-it" data-pg="subscriptions"><i class="ti ti-rss"></i> سابسکریپشن</div>
     <div class="nav-it" data-pg="traffic"><i class="ti ti-chart-area"></i> ترافیک</div>
@@ -2036,6 +2036,69 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
     </div>
   </div>
 </section>
+
+<section class="pg" id="pg-telegram">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-brand-telegram"></i> مدیریت ربات تلگرام</div><div class="tb-sub">توکن فقط در فایل خصوصی Volume ذخیره می‌شود و در بکاپ قرار نمی‌گیرد.</div></div></div>
+  <div class="g2">
+    <div class="pn-form-card"><h3>تنظیم اتصال ربات</h3>
+      <label class="pn-wide">توکن ربات تلگرام<input id="tg-token" type="password" autocomplete="off" placeholder="توکن جدید؛ خالی = حفظ توکن ذخیره‌شده"></label>
+      <label class="pn-wide">شناسه مدیران تلگرام<input id="tg-admins" type="text" inputmode="numeric" placeholder="شناسه‌ها را با کاما جدا کنید"></label>
+      <label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input id="tg-enabled" type="checkbox" style="width:auto"> فعال‌بودن ربات</label>
+      <button class="btn btn-p" type="button" onclick="saveTelegramSettings()">اعتبارسنجی و ذخیره تنظیمات</button>
+      <p class="pn-small">توکن جدید با API رسمی تلگرام بررسی می‌شود. برای حفظ توکن قبلی، فیلد توکن را خالی بگذارید و ربات را فعال نگه دارید.</p>
+    </div>
+    <div class="pn-form-card"><h3>وضعیت واقعی ربات</h3><div class="pn-rep-row"><strong>وضعیت Polling</strong><span id="tg-status">در حال بررسی</span></div><div class="pn-rep-row"><strong>تنظیمات</strong><span id="tg-runtime">در حال دریافت</span></div><button class="btn btn-o" type="button" onclick="loadTelegramSettings()">بررسی دوباره وضعیت</button></div>
+  </div>
+</section>
+<section class="pg" id="pg-support-project">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">اطلاعات کارت فقط پس از ثبت مدیر نمایش داده می‌شود.</div></div></div>
+  <div class="g2">
+    <div class="pn-card"><h3>حمایت مستقیم از POMP NET MOHAMMAD</h3><p class="pn-small">آینده را با کیفیت می‌سازیم؛ با شفافیت و بدون وعده‌های غیرواقعی.</p><div class="pn-card-number" id="support-card-number">در حال بررسی تنظیمات امن...</div><div class="pn-card-owner">به نام: <strong id="support-card-holder">آقای محمدی</strong></div><button class="btn btn-p" id="support-card-copy" onclick="copySupportCard()" disabled><i class="ti ti-copy"></i> کپی شماره کارت</button><div class="pn-small" id="support-card-state">شماره کارت هنوز بررسی نشده است.</div></div>
+    <div class="pn-form-card"><h3><i class="ti ti-lock-cog"></i> تنظیم محرمانه شماره کارت</h3><p class="pn-small">فقط مدیر واردشده می‌تواند شماره کارت را ذخیره کند. مقدار در Volume خصوصی نگهداری می‌شود و در GitHub قرار نمی‌گیرد.</p><label class="pn-wide">شماره کارت ۱۶ رقمی<input id="support-card-input" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="۱۶ رقم شماره کارت"></label><button class="btn btn-p" id="support-card-save" type="button" onclick="saveSupportCard()">ذخیره امن شماره کارت</button><div class="pn-small" id="support-card-save-state">شماره کارت را فقط در همین پنل وارد کنید.</div></div>
+  </div>
+</section>
+<section class="pg" id="pg-representatives">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-crown"></i> مدیریت نمایندگان</div><div class="tb-sub">حساب مستقل، رمز موقت و دسترسی‌های محدود به داده‌های خود نماینده.</div></div><span class="badge bg-purple" id="rep-count">۰ پرونده</span></div>
+  <div class="g2">
+    <div class="pn-form-card"><h3>ثبت پرونده همکار</h3><form id="representative-form">
+      <label class="pn-wide">نام نماینده<input id="rep-name" required maxlength="80" placeholder="نام کامل"></label>
+      <label class="pn-wide">شماره تماس<input id="rep-phone" maxlength="30" placeholder="شماره تماس"></label>
+      <label class="pn-wide">شهر / محدوده<input id="rep-city" maxlength="80" placeholder="شهر"></label>
+      <label class="pn-wide">درصد همکاری<input id="rep-commission" type="number" min="0" max="100" step="0.5" value="0"></label>
+      <label class="pn-wide">یادداشت مدیر<textarea id="rep-note" rows="3" maxlength="500" placeholder="یادداشت داخلی"></textarea></label>
+      <button class="btn btn-p" type="submit">ثبت پرونده نماینده</button>
+    </form></div>
+    <div class="pn-form-card"><h3>حساب‌های نمایندگی</h3><p class="pn-small">پس از ثبت پرونده، وضعیت را فعال کنید و دکمه ساخت دسترسی را بزنید. رمز موقت فقط یک‌بار نمایش داده می‌شود.</p><div id="representative-list">در حال دریافت پرونده‌ها...</div></div>
+  </div>
+</section>
+<section class="pg" id="pg-news">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار رسمی</div><div class="tb-sub">مدیریت خبرها از داخل پنل؛ انتشار و پیش‌نویس از API واقعی ذخیره‌سازی.</div></div></div>
+  <div class="g2">
+    <div class="pn-form-card"><h3>ثبت یا ویرایش خبر</h3><form id="news-form">
+      <input id="news-edit-id" type="hidden">
+      <label class="pn-wide">عنوان خبر<input id="news-title" required maxlength="120" placeholder="عنوان اطلاعیه"></label>
+      <label class="pn-wide">دسته‌بندی<input id="news-category" maxlength="60" value="اطلاعیه رسمی"></label>
+      <label class="pn-wide">متن خبر<textarea id="news-content" required rows="6" maxlength="5000" placeholder="متن کامل خبر"></textarea></label>
+      <label style="display:flex;align-items:center;gap:10px;margin:12px 0"><input id="news-published" type="checkbox" checked style="width:auto"> انتشار عمومی</label>
+      <div class="row"><button class="btn btn-p" type="submit">ذخیره خبر</button><button class="btn btn-o" type="button" onclick="resetNewsForm()">فرم جدید</button></div>
+    </form></div>
+    <div class="pn-form-card"><h3>خبرهای ثبت‌شده</h3><div id="admin-news-list">در حال دریافت خبرها...</div></div>
+  </div>
+  <div class="pn-form-card" style="margin-top:16px"><h3>پیش‌نمایش خبرهای منتشرشده</h3><div id="public-news-grid" class="g2"></div></div>
+</section>
+<section class="pg" id="pg-support">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-headset"></i> پشتیبانی رسمی</div><div class="tb-sub">راه‌های ارتباطی رسمی POMP NET MOHAMMAD</div></div></div>
+  <div class="g2">
+    <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div><div class="srv-tile-text"><div class="srv-tile-label">تلگرام و پشتیبانی</div><div class="srv-tile-val">@NovaTunneli</div></div></a>
+    <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div><div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@mohammad_panel_pomp_net</div></div></a>
+    <a class="srv-tile" href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-whatsapp"></i></div><div class="srv-tile-text"><div class="srv-tile-label">گروه واتساپ</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div></a>
+    <a class="srv-tile" href="https://github.com/uxurx7xr73e7xr73uue73e8" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div><div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب</div><div class="srv-tile-val">مخزن رسمی پروژه</div></div></a>
+  </div>
+</section>
+<section class="pg" id="pg-inbounds">
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-route"></i> وضعیت ورودی‌های VPN</div><div class="tb-sub">نمایش وضعیت واقعی؛ بدون ساخت ورودی نمایشی یا کانفیگ غیرقابل اتصال.</div></div></div>
+  <div class="pn-form-card"><h3>محدودیت‌های هسته در نسخه فعلی</h3><p class="pn-small">این مخزن در حال حاضر Xray Core را نصب یا مدیریت نمی‌کند؛ بنابراین ورودی‌های واقعی Xray، فیلتر چندانتخابی ورودی، VMess، REALITY، Hysteria2، TUIC و UDP خام ۴۴۳ در این نسخه قابل ایجاد یا تأیید نیستند.</p><div id="runtime-inbound-details">در حال بررسی مسیرهای وب...</div><p class="pn-small">مسیرهای WebSocket و XHTTP برنامه با ورودی‌های مستقل Xray یکسان نیستند. تا زمان افزودن هسته واقعی، این صفحه عمداً امکان ساخت ورودی جعلی نمی‌دهد.</p></div>
+</section>
 </main>
 <script>
 let isDark=localStorage.getItem('pompnet-theme')!=='light';
@@ -2229,7 +2292,7 @@ async function deleteRepresentative(id){
 function navTo(name){
   document.querySelectorAll('.nav-it').forEach(n=>n.classList.toggle('on',n.dataset.pg===name));
   document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id==='pg-'+name));
-  const loaders={links:loadLinks,connections:loadConns,errors:loadErrs,subscriptions:loadSubsPage,subgroups:loadSubs,logs:loadActivity,representatives:loadRepresentatives,'support-project':loadSupportCard};
+  const loaders={links:loadLinks,connections:loadConns,errors:loadErrs,subscriptions:loadSubsPage,subgroups:loadSubs,logs:loadActivity,representatives:loadRepresentatives,'support-project':loadSupportCard,telegram:loadTelegramSettings,news:()=>{loadAdminNews();loadPublicNews()},inbounds:refreshRuntimeCapabilities};
   if(loaders[name])loaders[name]();
   closeSb();window.scrollTo({top:0,behavior:'smooth'});
 }
