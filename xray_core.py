@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import grp
 import json
 import os
 import re
@@ -43,10 +44,11 @@ def _active(link: dict) -> bool:
     expires = link.get("expires_at")
     if expires:
         from datetime import datetime, timezone
+        from zoneinfo import ZoneInfo
         try:
             expiry = datetime.fromisoformat(str(expires))
             if expiry.tzinfo is None:
-                expiry = expiry.replace(tzinfo=timezone.utc)
+                expiry = expiry.replace(tzinfo=ZoneInfo("Asia/Tehran"))
             if datetime.now(timezone.utc) >= expiry.astimezone(timezone.utc):
                 return False
         except (ValueError, TypeError):
@@ -160,7 +162,14 @@ def _atomic_write(path: Path, data: str) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.chmod(temp_name, 0o640)
+        os.chmod(temp_name, int(os.environ.get("XRAY_CONFIG_MODE", "0640"), 8))
+        group_name = os.environ.get("XRAY_CONFIG_GROUP", "xray").strip()
+        if group_name:
+            try:
+                os.chown(temp_name, -1, grp.getgrnam(group_name).gr_gid)
+            except KeyError:
+                # The deployment must ensure the Xray service can read its config.
+                pass
         os.replace(temp_name, path)
     except Exception:
         try:
