@@ -216,10 +216,21 @@ class PanelSmokeTests(unittest.TestCase):
         try:
             archive = self.client.get('/api/admin/news')
             self.assertEqual(archive.status_code, 200)
-            self.assertTrue(archive.json().get('read_only'))
-            self.assertEqual(self.client.post('/api/admin/news', json={'title':'CI News Test','content':'This is a test announcement.'}).status_code, 403)
-            self.assertEqual(self.client.patch('/api/admin/news/pompnet-news-free-not-for-sale', json={'title':'changed'}).status_code, 403)
-            self.assertEqual(self.client.delete('/api/admin/news/pompnet-news-free-not-for-sale').status_code, 403)
+            self.assertFalse(archive.json().get('read_only'))
+            created = self.client.post('/api/admin/news', json={'title':'CI News Test','category':'تست','content':'This is a test announcement.'})
+            self.assertEqual(created.status_code, 200, created.text)
+            news_id = created.json()['news']['id']
+            edited = self.client.patch('/api/admin/news/' + news_id, json={'title':'CI News Updated','published':False})
+            self.assertEqual(edited.status_code, 200, edited.text)
+            self.assertFalse(edited.json()['news']['published'])
+            public = self.client.get('/api/news').json()['news']
+            self.assertFalse(any(x['id'] == news_id for x in public))
+            published = self.client.patch('/api/admin/news/' + news_id, json={'published':True})
+            self.assertEqual(published.status_code, 200)
+            self.assertTrue(any(x['id'] == news_id for x in self.client.get('/api/news').json()['news']))
+            deleted = self.client.delete('/api/admin/news/' + news_id)
+            self.assertEqual(deleted.status_code, 200)
+            self.assertEqual(self.client.delete('/api/admin/news/' + news_id).status_code, 404)
             from pathlib import Path
             source = (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
             self.assertIn('POMP NET MOHAMMAD رایگان است؛ نه برای فروش', source)
