@@ -1,3 +1,23 @@
+## ۰) مسیر پیشنهادی VPS با HTTPS واقعی روی 443 (Docker Compose)
+
+مخزن شامل فایل‌های Dockerfile، docker-compose.yml و Caddyfile است. برای نصب روی VPS:
+
+1. روی سرور Docker Engine و Docker Compose Plugin را نصب کنید.
+2. DNS دامنه را به IP عمومی VPS وصل کنید و TCP پورت‌های 80 و 443 را در فایروال باز کنید.
+3. مخزن را clone کنید؛ در پوشه پروژه cp .env.example .env اجرا کنید.
+4. در فایل .env دامنه واقعی PANEL_DOMAIN و رازهای منحصربه‌فرد POMP_SETUP_PASSWORD و SECRET_KEY را تنظیم کنید. در صورت تمایل رمز مدیر را در ADMIN_PASSWORD بگذارید. فایل را با chmod 600 .env خصوصی کنید.
+5. docker compose up -d --build را اجرا کنید.
+6. گزارش اجرا: docker compose logs -f app caddy
+7. آدرس https://دامنه-واقعی/health باید JSON با status: ok برگرداند.
+
+Caddy گواهی TLS را خودکار دریافت می‌کند و WebSocket را نیز از طریق HTTPS به FastAPI روی پورت داخلی 8080 عبور می‌دهد. داده برنامه در volume پایدار pompnet_data نگهداری می‌شود.
+
+**مرز تأیید:** پاسخ موفق /health فقط سلامت وب را ثابت می‌کند؛ برای تأیید VPN باید کانفیگ VLESS/Trojan واقعی را در V2RayNG/Streisand آزمایش کنید و اتصال، تبادل داده و مصرف را بررسی کنید. HTTPS روی TCP 443 معادل پشتیبانی خودکار از همه پروتکل‌ها یا UDP نیست. هنوز هیچ نتیجه تست زنده‌ای از سرور واقعی این مخزن در این commit ادعا نمی‌شود.
+
+شماره کارت، رمز مدیر، SECRET_KEY و توکن تلگرام را در GitHub عمومی قرار ندهید. شماره کارت را پس از Deploy از داخل بخش حمایت پنل مدیر ذخیره کنید.
+
+---
+
 # راهنمای استقرار POMP NET MOHAMMAD — SUPER JINX
 
 ## ۱) ورود مدیر در اولین اجرا
