@@ -42,6 +42,15 @@ class PanelSmokeTests(unittest.TestCase):
         finally:
             LINKS.clear()
             LINKS.update(original)
+    def test_panel_theme_is_neon_purple_and_black(self):
+        from pages import LOGIN_HTML, DASHBOARD_HTML
+
+        for html in (LOGIN_HTML, DASHBOARD_HTML):
+            self.assertIn("--accent:#8B35FF", html)
+            self.assertIn("--accent-2:#B78CFF", html)
+            self.assertNotIn("#e11d48", html.lower())
+            self.assertNotIn("#fb3b62", html.lower())
+
     def test_login_art_asset_is_served(self):
         response = self.client.get("/assets/pompnet-login.svg")
         self.assertEqual(response.status_code, 200)
