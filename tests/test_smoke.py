@@ -29,6 +29,15 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('value="ADMIN_tanel9990"', response.text)
         self.assertNotIn('value="Technamooz"', response.text)
 
+    def test_login_branding_and_manual_username_entry(self):
+        from pages import LOGIN_HTML
+
+        self.assertIn("محمد پمپ نت", LOGIN_HTML)
+        self.assertIn('id="username" value=""', LOGIN_HTML)
+        self.assertNotIn('value="ADMIN_tanel9990"', LOGIN_HTML)
+        self.assertIn("نام کاربری و رمز عبور خود را وارد کنید", LOGIN_HTML)
+        self.assertNotIn('onclick="fillDefaults()"', LOGIN_HTML)
+
     def test_dashboard_owner_banner_and_subscription_credit_are_present(self):
         from pages import DASHBOARD_HTML, get_public_page_html
 
