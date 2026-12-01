@@ -427,6 +427,25 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
+    /* POMP NET — subtle live motion, no fake status/data */
+    body{overflow-x:hidden;background-color:var(--bg);background-image:var(--bg-radial);background-attachment:fixed}
+    body::before,body::after{content:"";position:fixed;z-index:0;pointer-events:none;width:46vw;height:46vw;max-width:560px;max-height:560px;border-radius:50%;filter:blur(75px);opacity:.19;animation:loginAurora 17s ease-in-out infinite alternate}
+    body::before{top:-22vw;right:-12vw;background:radial-gradient(circle,#8b35ff 0%,transparent 68%)}
+    body::after{bottom:-26vw;left:-15vw;background:radial-gradient(circle,#6b28c7 0%,transparent 70%);animation-delay:-8s}
+    .login-container{position:relative;z-index:1;animation:loginEnter .85s cubic-bezier(.2,.8,.2,1) both}
+    .login-card,.login-container .card{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+    .login-card:hover{transform:translateY(-3px);border-color:rgba(174,123,255,.55);box-shadow:0 28px 85px rgba(0,0,0,.5),0 0 42px rgba(139,53,255,.15)}
+    .pomp-login-art{position:relative;isolation:isolate;animation:loginFloat 6s ease-in-out infinite;box-shadow:0 0 32px rgba(139,53,255,.22),0 0 80px rgba(139,53,255,.08)!important}
+    .pomp-login-art::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(189,140,255,.45);pointer-events:none;animation:loginRing 3.8s ease-in-out infinite}
+    #login-form button[type="submit"],.login-btn{transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
+    #login-form button[type="submit"]:hover,.login-btn:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 12px 30px rgba(139,53,255,.28)}
+    input:focus{transition:box-shadow .2s ease,border-color .2s ease}
+    @keyframes loginAurora{0%{transform:translate3d(-2%,0,0) scale(.92)}100%{transform:translate3d(4%,5%,0) scale(1.12)}}
+    @keyframes loginEnter{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+    @keyframes loginFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes loginRing{0%,100%{opacity:.28;transform:scale(1)}50%{opacity:.8;transform:scale(1.018)}}
+    @media(prefers-reduced-motion:reduce){body::before,body::after,.login-container,.pomp-login-art,.pomp-login-art::after{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+
   
     .pomp-login-art{width:100%;margin:0 auto 18px;overflow:hidden;border-radius:20px;border:1px solid rgba(192,132,252,.55);box-shadow:0 0 34px rgba(139,53,255,.2),0 0 55px rgba(8,145,178,.12);background:#080511}
     .pomp-login-art img{display:block;width:100%;height:auto;max-height:180px;object-fit:cover}
@@ -1319,6 +1338,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 .tsc-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg2); border: 1px solid var(--card-b); border-radius: 10px; color: var(--t2); font-size: 12.5px; font-weight: 600; text-decoration: none; transition: all 0.2s ease; }
 .tsc-item:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 14px var(--accent-d); }
 .tsc-item i { font-size: 16px; }
+
+/* SUPER JINX motion layer — decorative only; all metrics remain API-driven */
+body{background-image:radial-gradient(ellipse at 70% -15%,rgba(139,53,255,.16),transparent 48%),radial-gradient(ellipse at 5% 95%,rgba(139,53,255,.07),transparent 38%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 0%,rgba(139,53,255,.025) 45%,transparent 70%);background-size:220% 100%;animation:panelAurora 22s linear infinite}
+.sidebar,.main,.mob-top{position:relative;z-index:1}
+.logo-img,.mob-logo{animation:brandBreath 4.5s ease-in-out infinite}
+.metric,.card,.pompnet-social-card,.srv-tile{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.metric:hover,.card:hover,.pompnet-social-card:hover,.srv-tile:hover{transform:translateY(-3px);box-shadow:0 16px 42px rgba(0,0,0,.28),0 0 24px rgba(139,53,255,.09)}
+.metric::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,rgba(189,140,255,.075) 48%,transparent 72%);transform:translateX(-130%);transition:transform .8s ease}
+.metric:hover::before{transform:translateX(130%)}
+.nav-it{transition:background .22s ease,color .22s ease,transform .22s ease,border-color .22s ease}
+.nav-it:hover{transform:translateX(-3px)}
+.nav-it.on{box-shadow:inset 0 0 22px rgba(139,53,255,.08)}
+.btn-p,.btn-primary,.btn-main,.btn-s,.btn-secondary,.theme-btn,.menu-btn{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.btn-p:hover,.btn-primary:hover,.btn-main:hover,.btn-s:hover,.btn-secondary:hover,.theme-btn:hover,.menu-btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.pg.on{animation:panelPageEnter .32s cubic-bezier(.2,.8,.2,1) both}
+.conn-live-dot,.pulse{animation:livePulse 1.8s ease-in-out infinite}
+@keyframes panelAurora{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+@keyframes brandBreath{0%,100%{filter:drop-shadow(0 0 3px rgba(139,53,255,.18))}50%{filter:drop-shadow(0 0 13px rgba(139,53,255,.42))}}
+@keyframes panelPageEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes livePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(33,201,135,.22)}50%{opacity:.68;box-shadow:0 0 0 5px rgba(33,201,135,0)}}
+@media(prefers-reduced-motion:reduce){body::before,.logo-img,.mob-logo,.pg.on,.conn-live-dot,.pulse{animation:none!important}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -2963,6 +3005,24 @@ body{{background-image:radial-gradient(ellipse at 50% -10%,rgba(139,53,255,.18),
 .toast.ok{{border-color:rgba(33,201,135,.35)!important}}
 .footer{{color:var(--t3)!important}}
 @media(max-width:520px){{.sub-info{{padding:20px 16px}}.stat-card{{padding:14px}}.cfg-top,.cfg-bottom{{padding-left:15px;padding-right:15px}}}}
+
+/* SUPER JINX — subscription live motion */
+body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;background:radial-gradient(ellipse at 18% 18%,rgba(139,53,255,.13),transparent 34%),radial-gradient(ellipse at 82% 78%,rgba(139,53,255,.09),transparent 36%);animation:subAurora 20s ease-in-out infinite alternate}}
+.wrap,.top,.footer,.toast{{position:relative;z-index:1}}
+.sub-info,.stat-card,.cfg-card,.lock-card,.qr-box{{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}}
+.sub-info{{animation:subEnter .75s cubic-bezier(.2,.8,.2,1) both}}
+.sub-info:after{{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(189,140,255,.075) 48%,transparent 76%);background-size:220% 100%;animation:subSheen 9s linear infinite}}
+.cfg-card:hover,.stat-card:hover,.qr-box:hover{{transform:translateY(-3px);border-color:var(--card-bh)!important;box-shadow:0 18px 48px rgba(0,0,0,.4),0 0 25px rgba(139,53,255,.13)!important}}
+.brand-img{{animation:subBrandPulse 4.5s ease-in-out infinite}}
+.dot{{box-shadow:0 0 10px rgba(33,201,135,.55)}}
+.btn-p,.btn-g,.btn-pur,.icon-btn{{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}}
+.btn-p:hover,.btn-g:hover,.btn-pur:hover,.icon-btn:hover{{transform:translateY(-2px);filter:brightness(1.1)}}
+@keyframes subAurora{{0%{{transform:translate3d(-1%,0,0) scale(.96)}}100%{{transform:translate3d(2%,2%,0) scale(1.04)}}}}
+@keyframes subEnter{{from{{opacity:0;transform:translateY(16px)}}to{{opacity:1;transform:none}}}}
+@keyframes subSheen{{0%{{background-position:120% 0}}100%{{background-position:-120% 0}}}}
+@keyframes subBrandPulse{{0%,100%{{filter:drop-shadow(0 0 3px rgba(139,53,255,.2))}}50%{{filter:drop-shadow(0 0 13px rgba(139,53,255,.5))}}}}
+@media(prefers-reduced-motion:reduce){{body:after,.sub-info,.sub-info:after,.brand-img{{animation:none!important}}*,*::before,*::after{{transition:none!important;scroll-behavior:auto!important}}}}
+
 </style>
 </head>
 <body>
