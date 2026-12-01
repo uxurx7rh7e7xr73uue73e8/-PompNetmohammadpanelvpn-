@@ -939,13 +939,17 @@ footer{text-align:center;color:#9b8bb4;font-size:11px;margin-top:18px}@media(max
     return HTMLResponse(document)
 
 
-@app.get("/demo", response_class=HTMLResponse)
+@app.get("/demo")
 async def demo_preview():
-    """Serve the isolated browser-only demo UI; it never touches live panel data."""
-    demo_file = Path(__file__).parent / "preview" / "index.html"
-    if not demo_file.is_file():
-        raise HTTPException(status_code=404, detail="Demo preview is unavailable")
-    return HTMLResponse(demo_file.read_text(encoding="utf-8"))
+    """Entry point for the full application in a separately deployed demo instance.
+
+    Set POMP_DEMO_MODE=1 and DATA_DIR to a dedicated persistent volume on the
+    demo Railway service. The same real login, dashboard, APIs and protocol
+    handlers are then used, while state remains isolated from production.
+    """
+    if os.environ.get("POMP_DEMO_MODE", "0").lower() not in {"1", "true", "yes"}:
+        raise HTTPException(status_code=404, detail="Demo mode is disabled on this instance")
+    return RedirectResponse(url="/login", status_code=307)
 
 
 @app.get("/sub/{uuid}")
