@@ -672,5 +672,54 @@ class PanelSmokeTests(unittest.TestCase):
         finally:
             REP_SESSIONS.pop(token, None)
 
+
+    def test_representative_can_change_password_and_revoke_other_sessions(self):
+        from unittest.mock import AsyncMock, patch
+        from main import app, require_rep_auth, REPRESENTATIVES, REP_SESSIONS, hash_password, verify_password
+        rep_id = "rep-password-test"
+        original = REPRESENTATIVES.get(rep_id)
+        current_token = "rep-current-session"
+        other_token = "rep-old-session"
+        rep = {
+            "id": rep_id, "name": "Password Test", "status": "active",
+            "password_hash": hash_password("Current-Representative-Password"),
+            "permissions": ["profile"],
+        }
+        REPRESENTATIVES[rep_id] = dict(rep)
+        REP_SESSIONS[current_token] = (rep_id, __import__("time").time() + 600)
+        REP_SESSIONS[other_token] = (rep_id, __import__("time").time() + 600)
+        app.dependency_overrides[require_rep_auth] = lambda: dict(REPRESENTATIVES[rep_id])
+        try:
+            with patch("main.save_state", new=AsyncMock()):
+                response = self.client.post(
+                    "/api/representative/change-password",
+                    cookies={"pompnet_rep_session": current_token},
+                    json={
+                        "current_password": "Current-Representative-Password",
+                        "new_password": "New-Representative-Password-2026",
+                    },
+                )
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertTrue(verify_password(
+                    "New-Representative-Password-2026",
+                    REPRESENTATIVES[rep_id]["password_hash"],
+                ))
+                self.assertIn(current_token, REP_SESSIONS)
+                self.assertNotIn(other_token, REP_SESSIONS)
+        finally:
+            app.dependency_overrides.pop(require_rep_auth, None)
+            REP_SESSIONS.pop(current_token, None)
+            REP_SESSIONS.pop(other_token, None)
+            if original is None:
+                REPRESENTATIVES.pop(rep_id, None)
+            else:
+                REPRESENTATIVES[rep_id] = original
+
+    def test_admin_username_is_not_disclosed_before_authentication(self):
+        response = self.client.get("/api/me")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["authenticated"])
+        self.assertIsNone(response.json()["username"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
