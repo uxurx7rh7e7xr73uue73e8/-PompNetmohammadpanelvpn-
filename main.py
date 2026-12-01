@@ -789,6 +789,15 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
     }
 
 
+
+@app.get("/assets/pompnet-login.svg")
+async def pompnet_login_art():
+    asset = Path(__file__).resolve().parent / "assets" / "pompnet-login.svg"
+    if not asset.is_file():
+        raise HTTPException(status_code=404, detail="Login artwork not found")
+    return Response(content=asset.read_text(encoding="utf-8"), media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
+
 # ── Basic Endpoints ───────────────────────────────────────────────────────────
 @app.get("/")
 async def root():

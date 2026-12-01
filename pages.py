@@ -2,7 +2,7 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # طراحی گلاسمورفیسم فوق‌حرفه‌ای، دو زبانه (انگلیسی و فارسی)، تم تاریک و روشن
 # پشتیبانی از VLESS WS، Trojan WS و XHTTP و اشتراک‌های Clash Meta و Sing-box
-# توسعه‌یافته توسط تیم POMP NET MOHAMMAD با مدیریت POMP NET MOHAMMAD
+# توسعه‌یافته توسط تیم POMP NET MOHAMMAD با مدیریت Mohammad
 # ══════════════════════════════════════════════════════════════════════════════
 
 LOGO_B64 = ""
@@ -22,10 +22,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     :root, [data-theme="dark"] {
       --bg: #07070a;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(225, 29, 72, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(159, 18, 57, 0.14), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(139,53,255, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(109,40,217, 0.14), transparent 60%);
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-glow: rgba(225, 29, 72, 0.4);
+      --card-border-glow: rgba(139,53,255, 0.4);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
@@ -40,14 +40,14 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     [data-theme="light"] {
       --bg: #f8fafc;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(225, 29, 72, 0.06), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(139,53,255, 0.06), transparent 60%);
       --card-bg: rgba(255, 255, 255, 0.84);
       --card-border: rgba(114, 9, 183, 0.14);
       --card-border-glow: rgba(114, 9, 183, 0.35);
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-muted: #94a3b8;
-      --accent: #8B35FF;
+      --accent: #7209b7;
       --accent-hover: #560bad;
       --accent-soft: rgba(114, 9, 183, 0.1);
       --accent-glow: 0 0 25px rgba(114, 9, 183, 0.25);
@@ -119,6 +119,18 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       box-shadow: 0 0 16px var(--accent-soft);
       transform: translateY(-1px);
     }
+
+
+    .pomp-login-hero{position:relative;height:188px;margin:-20px -14px 22px;border-radius:18px;overflow:hidden;border:1px solid rgba(139,53,255,.42);background:#050309;box-shadow:0 12px 40px rgba(70,20,150,.22);isolation:isolate}
+    .pomp-login-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92;animation:pompHeroFloat 10s ease-in-out infinite alternate}
+    .pomp-login-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,2,10,.06),rgba(4,2,10,.55) 78%,rgba(4,2,10,.92));z-index:1}
+    .pomp-login-hero .hero-caption{position:absolute;z-index:2;inset:auto 16px 14px;text-align:center;direction:rtl}
+    .pomp-login-hero .hero-kicker{display:block;color:#d7baff;font-size:11px;font-weight:800;letter-spacing:.04em;text-shadow:0 0 16px #8B35FF}
+    .pomp-login-hero .hero-title{display:block;color:#fff;font-size:18px;font-weight:900;margin-top:5px;text-shadow:0 2px 18px #5b21b6}
+    .pomp-login-hero .hero-line{display:block;width:74px;height:2px;margin:9px auto 0;background:linear-gradient(90deg,transparent,#c084fc,transparent);box-shadow:0 0 14px #8B35FF;animation:pompGlow 2.4s ease-in-out infinite}
+    @keyframes pompHeroFloat{from{transform:scale(1)}to{transform:scale(1.055)}}
+    @keyframes pompGlow{0%,100%{opacity:.55;width:54px}50%{opacity:1;width:110px}}
+    @media(max-width:480px){.pomp-login-hero{height:160px;margin:-18px -10px 18px}.pomp-login-hero .hero-title{font-size:16px}}
 
     .login-container {
       position: relative;
@@ -443,9 +455,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
   <div class="login-container">
     <div class="glass-card">
+      <div class="pomp-login-hero"><img src="/assets/pompnet-login.svg" alt="POMP NET MOHAMMAD neon crown artwork"><div class="hero-caption"><span class="hero-kicker">کدنویسی شده توسط آقا محمد</span><span class="hero-title">POMP NET MOHAMMAD</span><span class="hero-line"></span></div></div>
       <div class="brand-header">
         <div class="logo-wrapper">
-          <span class="pomp-mark" aria-label="POMP NET MOHAMMAD" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span>
+          <img src="/assets/pompnet-login.svg" alt="POMP NET MOHAMMAD">
         </div>
         <h1 class="brand-title">
           <span>Panel POMP NET MOHAMMAD</span>
@@ -462,7 +475,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds">ورود با اطلاعات مدیر تنظیم‌شده در متغیرهای محیطی</span>
+        <span class="hint-creds">ورود امن با اطلاعات مدیر پنل</span>
       </div>
 
       <form id="login-form">
@@ -506,15 +519,15 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="login-footer">
         <div class="login-footer-text" id="i18n-dev-by">
-          Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by POMP NET MOHAMMAD)
+          Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by Mohammad)
         </div>
         <div class="social-links">
-          <a href="#" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
-          <a href="#" target="_blank" class="social-link" title="Telegram Channel"><i class="ti ti-brand-telegram"></i></a>
-          <a href="#" target="_blank" class="social-link" title="Instagram"><i class="ti ti-brand-instagram"></i></a>
-          <a href="#" target="_blank" class="social-link" title="Twitter / X"><i class="ti ti-brand-x"></i></a>
-          <a href="#" target="_blank" class="social-link" title="GitHub"><i class="ti ti-brand-github"></i></a>
-          <a href="#" target="_blank" class="social-link" title="Official Website"><i class="ti ti-world"></i></a>
+          <a href="https://youtube.com/@pompnet_m?si=M0M4RXEhIkfuOTfI" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
+          <a href="https://t.me/pompnet" target="_blank" class="social-link" title="Telegram Channel"><i class="ti ti-brand-telegram"></i></a>
+          <a href="https://www.instagram.com/mohammad_panel_pomp_net?knvt=MW9sZTNyNHMxcGQ3ag==" target="_blank" class="social-link" title="Instagram"><i class="ti ti-brand-instagram"></i></a>
+          <a href="https://twitter.com/pompnetmohammad" target="_blank" class="social-link" title="Twitter / X"><i class="ti ti-brand-x"></i></a>
+          <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="GitHub"><i class="ti ti-brand-github"></i></a>
+          <a href="https://t.me/Myporoxy18" target="_blank" class="social-link" title="Official Website"><i class="ti ti-world"></i></a>
         </div>
       </div>
     </div>
@@ -534,7 +547,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "Security Code",
         btnText: "Sign In to Dashboard",
         loggingIn: "Signing in...",
-        devBy: "Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by POMP NET MOHAMMAD)",
+        devBy: "Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by Mohammad)",
         langBtn: "فارسی",
       },
       fa: {
@@ -546,7 +559,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "کد امنیتی (کپچا)",
         btnText: "ورود به داشبورد مدیریت",
         loggingIn: "در حال بررسی و ورود...",
-        devBy: "توسعه‌یافته توسط <strong>تیم POMP NET MOHAMMAD</strong> (با مدیریت POMP NET MOHAMMAD)",
+        devBy: "توسعه‌یافته توسط <strong>تیم POMP NET MOHAMMAD</strong> (با مدیریت Mohammad)",
         langBtn: "English",
       }
     };
@@ -595,10 +608,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       }
     }
 
-    function fillDefaults() {
-      document.getElementById('username').value = '';
-      document.getElementById('password').value = '';
-    }
+    function fillDefaults() { document.getElementById("username").value = ""; document.getElementById("password").value = ""; }
 
     async function refreshCaptcha() {
       const icon = document.getElementById('captcha-reload-icon');
@@ -675,7 +685,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 :root{
   --bg:#060f1d;--bg2:#0a1628;--bg3:#0e1e35;
   --card:#0d1b2e;--card-b:rgba(59,130,246,0.13);--card-bh:rgba(59,130,246,0.28);
-  --accent:#8B35FF;--accent2:#B56BFF;--accent-d:rgba(59,130,246,0.12);
+  --accent: #8B35FF;--accent2:#B56BFF;--accent-d:rgba(59,130,246,0.12);
   --green:#10B981;--green-bg:rgba(16,185,129,0.1);--green-t:#34D399;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#F87171;
   --amber:#F59E0B;--amber-bg:rgba(245,158,11,0.1);--amber-t:#FCD34D;
@@ -687,7 +697,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 [data-theme="light"]{
   --bg:#F0F4FA;--bg2:#E4EDF9;--bg3:#D5E3F5;
   --card:#FFFFFF;--card-b:rgba(59,130,246,0.15);--card-bh:rgba(59,130,246,0.35);
-  --accent:#6D28D9;--accent2:#8B35FF;--accent-d:rgba(37,99,235,0.08);
+  --accent: #8B35FF;--accent2:#8B35FF;--accent-d:rgba(37,99,235,0.08);
   --green:#059669;--green-bg:rgba(5,150,105,0.08);--green-t:#065F46;
   --red:#DC2626;--red-bg:rgba(220,38,38,0.08);--red-t:#991B1B;
   --amber:#D97706;--amber-bg:rgba(217,119,6,0.08);--amber-t:#92400E;
@@ -1247,40 +1257,40 @@ a{color:inherit;text-decoration:none}
 /* Panel POMP NET MOHAMMAD v1.0.0.0 stable — premium dark red / black visual system */
 :root{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#8B35FF;--accent-2:#B56BFF;--accent-dark:#4C1D95;
+  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
+  --accent: #8B35FF;--accent-2:#B56BFF;--accent-dark:#4C1D95;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
-  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
+  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(139,53,255,.18)
 }
 html,body{background:var(--bg)!important;color:var(--text)!important}
-body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(225,29,72,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(159,18,57,.10),transparent 30%)!important}
+body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(139,53,255,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(109,40,217,.10),transparent 30%)!important}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 75%);opacity:.3}
 .card,.srv-panel,.modal,.panel,.stat-card,.box{background:linear-gradient(145deg,rgba(25,25,32,.96),rgba(13,13,17,.96))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:18px!important}
 .card:hover,.srv-tile:hover,.stat-card:hover{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.2s ease}
-.sidebar{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(225,29,72,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}
+.sidebar{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(139,53,255,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}
 .logo-name,.brand-name,.mob-title{color:#fff!important;letter-spacing:-.03em}
 .logo-sub,.brand-sub{color:var(--accent-2)!important;font-weight:700!important}
-.logo-img,.brand-img{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(225,29,72,.25)!important}
+.logo-img,.brand-img{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(139,53,255,.25)!important}
 .nav-it{color:#a1a1aa!important;border-radius:12px!important;margin:3px 10px!important}
-.nav-it:hover,.nav-it.active{background:linear-gradient(90deg,rgba(225,29,72,.22),rgba(225,29,72,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}
+.nav-it:hover,.nav-it.active{background:linear-gradient(90deg,rgba(139,53,255,.22),rgba(139,53,255,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}
 .nav-it i,.card-title i,.tb-title i{color:var(--accent-2)!important}
 .topbar{border-bottom:1px solid var(--border)!important;margin-bottom:18px!important}
 .tb-title{font-weight:900!important;color:#fff!important}.tb-sub{color:var(--muted)!important}
-.btn-p,.btn-primary,.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(225,29,72,.22)!important}
+.btn-p,.btn-primary,.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(139,53,255,.22)!important}
 .btn-p:hover,.btn-primary:hover,.btn-main:hover{background:linear-gradient(135deg,var(--accent-2),var(--accent))!important;transform:translateY(-1px)}
 .btn-s,.btn-secondary{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}
 input,select,textarea,.form-control{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}
-input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(225,29,72,.13)!important}
-.badge,.status,.tag{border-radius:999px!important}.bg-red{background:rgba(225,29,72,.16)!important;color:#fb7185!important}
-.srv-hero{background:linear-gradient(135deg,rgba(225,29,72,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(139,53,255,.13)!important}
+.badge,.status,.tag{border-radius:999px!important}.bg-red{background:rgba(139,53,255,.16)!important;color:#fb7185!important}
+.srv-hero{background:linear-gradient(135deg,rgba(139,53,255,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}
 .srv-tile{background:#15151b!important;border:1px solid var(--border)!important;border-radius:14px!important}
-.srv-tile-icon{color:var(--accent-2)!important;background:rgba(225,29,72,.11)!important}
+.srv-tile-icon{color:var(--accent-2)!important;background:rgba(139,53,255,.11)!important}
 .footer{color:var(--dim)!important}.footer a,.df-link{color:var(--accent-2)!important}
 .login-wrap,.wrap{filter:drop-shadow(0 30px 80px rgba(0,0,0,.35))}
-.login-card,.wrap .card{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}
-.hint{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#fb7185!important}
+.login-card,.wrap .card{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(139,53,255,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(139,53,255,.09)!important}
+.hint{background:rgba(139,53,255,.08)!important;border-color:rgba(139,53,255,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#fb7185!important}
 .login-card h1,.wrap h1{color:#fff!important}.login-card .sub,.wrap .sub{color:var(--muted)!important}
-@media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
+@media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
 
 
 
@@ -1430,7 +1440,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </div>
 <div class="mob-top">
   <div class="ml">
-    <div class="mob-logo"><span class="pomp-mark" aria-label="POMP NET MOHAMMAD" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span></div>
+    <div class="mob-logo"><img src="/assets/pompnet-login.svg" alt="Panel POMP NET MOHAMMAD"></div>
     <span class="mob-title">POMP NET MOHAMMAD</span>
   </div>
   <div class="mob-right">
@@ -1442,7 +1452,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 <aside class="sidebar" id="sb">
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
-    <div class="logo-img"><span class="pomp-mark" aria-label="POMP NET MOHAMMAD" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span></div>
+    <div class="logo-img"><img src="/assets/pompnet-login.svg" alt="Panel POMP NET MOHAMMAD"></div>
     <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">pompnetmohammad-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
@@ -1522,9 +1532,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     </div>
   </div>
   <div class="dash-footer">
-    <span class="df-text">Panel POMP NET MOHAMMAD v1.0.0.0 stable · pompnetmohammad-version-1.0.0.0 stable · Developed by POMP NET MOHAMMAD Team (Managed by POMP NET MOHAMMAD)</span>
-    <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت POMP NET MOHAMMAD</span>
-    <a class="df-link" href="#" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
+    <span class="df-text">Panel POMP NET MOHAMMAD v1.0.0.0 stable · pompnetmohammad-version-1.0.0.0 stable · Developed by POMP NET MOHAMMAD Team (Managed by Mohammad)</span>
+    <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت Mohammad</span>
+    <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
 </section>
 <section class="pg" id="pg-links">
@@ -1914,48 +1924,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   <div class="g2" style="margin-top:18px"><div class="card"><div class="card-title"><i class="ti ti-sparkles"></i> قابلیت‌های ربات</div><div class="sr"><span class="sr-k">ساخت wizard کانفیگ</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">مدیریت لینک و گروه ساب</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">Long Polling مناسب Railway</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div></div><div class="card"><div class="card-title"><i class="ti ti-shield-check"></i> نکته امنیتی</div><p class="tb-sub" style="line-height:2">توکن فقط به ادمین پنل ارسال می‌شود و در رابط کاربری به‌صورت password نمایش داده می‌شود. برای پایداری بیشتر Railway، یک Volume روی /data نگه دارید و دسترسی Admin IDها را محدود کنید.</p></div></div>
 </section>
 <section class="pg" id="pg-support">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-headset"></i> پشتیبانی</div></div></div>
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-headset"></i> مرکز ارتباطات POMP NET</div><div class="tb-sub">ارتباط مستقیم با تیم پشتیبانی و رسانه‌های رسمی</div></div></div>
   <div class="srv-panel">
     <div class="srv-hero">
-      <div class="srv-hero-icon"><i class="ti ti-headset"></i></div>
+      <div class="srv-hero-icon"><i class="ti ti-crown"></i></div>
       <div class="srv-hero-text">
-        <div class="srv-hero-domain">پشتیبانی POMP NET MOHAMMAD</div>
-        <div class="srv-hero-sub"><span class="dot dg pulse"></span> راه‌های ارتباطی رسمی POMP NET MOHAMMAD</div>
+        <div class="srv-hero-domain">POMP NET MOHAMMAD · SUPPORT</div>
+        <div class="srv-hero-sub"><span class="dot dg pulse"></span> کانال‌های ارتباطی رسمی مجموعه</div>
       </div>
     </div>
     <div class="srv-tiles">
-      <a class="srv-tile" href="#" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
-      </a>
-      <a class="srv-tile" href="#" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
-      </a>
-      <a class="srv-tile" href="#" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
-      </a>
-      <a class="srv-tile" href="https://x.com/pompnetmohammad" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
-      </a>
-      <a class="srv-tile" href="https://github.com/POMP NET MOHAMMAD" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">سازنده</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
-      </a>
-      <a class="srv-tile" href="#" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD.ir</div></div>
-      </a>
-      <a class="srv-tile" href="#" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">POMP NET MOHAMMAD_support</div></div>
-      </a>
-      <a class="srv-tile" href="mailto:POMP NET MOHAMMAD@gmail.com" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">POMP NET MOHAMMAD@gmail.com</div></div>
-      </a>
+      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-headset"></i></div><div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div></a>
+      <a class="srv-tile" href="https://t.me/PompNett" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-users"></i></div><div class="srv-tile-text"><div class="srv-tile-label">گروه رسمی</div><div class="srv-tile-val">POMP NET GROUP</div></div></a>
+      <a class="srv-tile" href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div><div class="srv-tile-text"><div class="srv-tile-label">کانال رسمی</div><div class="srv-tile-val">@pompnet</div></div></a>
+      <a class="srv-tile" href="https://t.me/Myporoxy18" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-broadcast"></i></div><div class="srv-tile-text"><div class="srv-tile-label">کانال پروکسی</div><div class="srv-tile-val">@Myporoxy18</div></div></a>
+      <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net?knvt=MW9sZTNyNHMxcGQ3ag==" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div><div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div></a>
+      <a class="srv-tile" href="https://youtube.com/@pompnetmohammad_m?si=M0M4RXEhIkfuOTfI" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div><div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div></a>
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" rel="noopener noreferrer"><div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div><div class="srv-tile-text"><div class="srv-tile-label">مخزن رسمی کد</div><div class="srv-tile-val">GitHub · POMP NET</div></div></a>
     </div>
   </div>
 </section>
@@ -2682,7 +2667,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
       <div style="font-size:16px;font-weight:700;color:var(--t1);"><i class="ti ti-lock-cog"></i> <span data-i18n="changeCredentials">تغییر مشخصات ورود مدیر</span></div>
       <button onclick="document.getElementById('cred-modal').style.display='none'" style="background:none;border:none;color:var(--t2);font-size:18px;cursor:pointer;"><i class="ti ti-x"></i></button>
     </div>
-    <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value=""></div>
+    <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="Mohammad"></div>
     <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"></div>
     <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۶ کاراکتر"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -2715,8 +2700,8 @@ def get_public_page_html(uuid_key: str) -> str:
 *{{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}}
 :root{{
   --bg:#060a14;--bg2:#0a1020;--bg3:#0d1428;
-  --card:#0c1326;--card-b:rgba(96,148,246,0.12);--card-bh:rgba(96,148,246,0.28);
-  --accent:#8B35FF;--accent2:#B56BFF;--accent-d:rgba(59,124,246,0.1);
+  --card:#0c1326;--card-b:rgba(139,53,255,0.12);--card-bh:rgba(139,53,255,0.28);
+  --accent: #8B35FF;--accent2:#B56BFF;--accent-d:rgba(139,53,255,0.1);
   --green:#1FB87E;--green-bg:rgba(31,184,126,0.1);--green-t:#3FD79C;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#FB8585;
   --amber:#F2A33D;--amber-bg:rgba(242,163,61,0.1);--amber-t:#F9C988;
@@ -2727,8 +2712,8 @@ def get_public_page_html(uuid_key: str) -> str:
 }}
 [data-theme="light"]{{
   --bg:#F0F3FA;--bg2:#E5ECF8;--bg3:#D9E3F4;
-  --card:#FFFFFF;--card-b:rgba(59,124,246,0.14);--card-bh:rgba(59,124,246,0.32);
-  --accent:#6D28D9;--accent2:#8B35FF;--accent-d:rgba(46,99,214,0.08);
+  --card:#FFFFFF;--card-b:rgba(139,53,255,0.14);--card-bh:rgba(139,53,255,0.32);
+  --accent: #8B35FF;--accent2:#8B35FF;--accent-d:rgba(46,99,214,0.08);
   --green:#0E9A6A;--green-bg:rgba(14,154,106,0.08);--green-t:#0A7553;
   --red:#DC2626;--red-bg:rgba(220,38,38,0.08);--red-t:#A51E1E;
   --amber:#C97A12;--amber-bg:rgba(201,122,18,0.08);--amber-t:#8F5A0C;
@@ -2737,8 +2722,8 @@ def get_public_page_html(uuid_key: str) -> str:
   --shadow:0 12px 36px rgba(20,40,90,0.12);
 }}
 html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:var(--t1);font-size:14px;transition:background .35s,color .35s}}
-.bg-fx{{position:fixed;inset:0;background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(59,124,246,0.13),transparent 62%),var(--bg);z-index:0;pointer-events:none;transition:background .35s}}
-.grid-fx{{position:fixed;inset:0;background-image:linear-gradient(rgba(96,148,246,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(96,148,246,0.025) 1px,transparent 1px);background-size:46px 46px;z-index:0;pointer-events:none}}
+.bg-fx{{position:fixed;inset:0;background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(139,53,255,0.13),transparent 62%),var(--bg);z-index:0;pointer-events:none;transition:background .35s}}
+.grid-fx{{position:fixed;inset:0;background-image:linear-gradient(rgba(139,53,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(139,53,255,0.025) 1px,transparent 1px);background-size:46px 46px;z-index:0;pointer-events:none}}
 .wrap{{position:relative;z-index:10;max-width:800px;margin:0 auto;padding:24px 16px 64px}}
 .top{{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:10px}}
 .brand{{display:flex;align-items:center;gap:11px;min-width:0}}
@@ -2751,7 +2736,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .icon-btn:hover{{background:var(--accent-d);color:var(--accent2);border-color:var(--card-bh)}}
 
 .sub-info{{background:var(--card);border:1px solid var(--card-b);border-radius:22px;padding:24px 24px 22px;margin-bottom:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}}
-.sub-info::before{{content:'';position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle at top right,rgba(59,124,246,.1),transparent 70%);pointer-events:none}}
+.sub-info::before{{content:'';position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle at top right,rgba(139,53,255,.1),transparent 70%);pointer-events:none}}
 .sub-eyebrow{{font-size:10px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;display:flex;align-items:center;gap:6px}}
 .sub-eyebrow i{{font-size:13px}}
 .sub-name{{font-size:23px;font-weight:800;color:var(--t1);margin-bottom:6px;letter-spacing:-.02em}}
@@ -2767,7 +2752,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .stat-val{{font-size:22px;font-weight:800;color:var(--t1);line-height:1;letter-spacing:-.01em}}
 .stat-sub{{font-size:9.5px;color:var(--t3);margin-top:6px}}
 
-.copy-all-bar{{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--accent) 0%,#2952C8 100%);border-radius:18px;padding:16px 19px;margin-bottom:18px;box-shadow:0 10px 30px rgba(59,124,246,.28);flex-wrap:wrap}}
+.copy-all-bar{{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--accent) 0%,#2952C8 100%);border-radius:18px;padding:16px 19px;margin-bottom:18px;box-shadow:0 10px 30px rgba(139,53,255,.28);flex-wrap:wrap}}
 .copy-all-text{{flex:1;min-width:160px}}
 .copy-all-title{{font-size:13.5px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}}
 .copy-all-sub{{font-size:10px;color:rgba(255,255,255,.78);margin-top:3px}}
@@ -2796,7 +2781,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .cfg-status.ok{{background:var(--green-bg);color:var(--green-t)}}
 .cfg-status.no{{background:var(--red-bg);color:var(--red-t)}}
 .cfg-usage{{margin-bottom:4px}}
-.ubar{{height:6px;border-radius:4px;background:rgba(96,148,246,0.1);overflow:hidden;margin-bottom:5px}}
+.ubar{{height:6px;border-radius:4px;background:rgba(139,53,255,0.1);overflow:hidden;margin-bottom:5px}}
 .ubar-f{{height:100%;border-radius:4px;transition:width .5s ease}}
 .utxt{{font-size:10px;color:var(--t3);display:flex;justify-content:space-between}}
 
@@ -2822,8 +2807,8 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .btn i{{font-size:13px}}
 .btn-p{{background:linear-gradient(135deg,#2F8FFF,#8B5CF6);color:#fff;box-shadow:0 3px 14px rgba(139,92,246,.35)}}
 .btn-p:hover{{background:var(--accent2)}}
-.btn-g{{background:var(--accent-d);color:var(--accent2);border:1px solid rgba(96,148,246,.16)}}
-.btn-g:hover{{background:rgba(96,148,246,.2)}}
+.btn-g{{background:var(--accent-d);color:var(--accent2);border:1px solid rgba(139,53,255,.16)}}
+.btn-g:hover{{background:rgba(139,53,255,.2)}}
 .btn-pur{{background:var(--purple-bg);color:var(--purple-t);border:1px solid rgba(157,123,240,.2)}}
 .btn-pur:hover{{background:rgba(157,123,240,.22)}}
 .conn-chip{{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;padding:3px 8px;border-radius:20px;background:var(--green-bg);color:var(--green-t);font-weight:700}}
@@ -2833,7 +2818,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 /* ── صفحه‌ی قفل / رمز ── */
 .lock-stage{{display:flex;align-items:center;justify-content:center;min-height:78vh;padding:20px 0}}
 .lock-card{{background:var(--card);border:1px solid var(--card-b);border-radius:26px;padding:0;text-align:center;max-width:380px;width:100%;box-shadow:var(--shadow);overflow:hidden;position:relative}}
-.lock-banner{{background:linear-gradient(150deg,rgba(59,124,246,.16),rgba(59,124,246,.02) 70%);padding:38px 30px 26px;position:relative}}
+.lock-banner{{background:linear-gradient(150deg,rgba(139,53,255,.16),rgba(139,53,255,.02) 70%);padding:38px 30px 26px;position:relative}}
 .lock-shield{{width:64px;height:64px;border-radius:18px;background:var(--accent-d);border:1px solid var(--card-bh);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;position:relative}}
 .lock-shield::after{{content:'';position:absolute;inset:-7px;border-radius:22px;border:1px solid var(--card-b);animation:breathe 2.6s ease-in-out infinite}}
 @keyframes breathe{{0%,100%{{transform:scale(1);opacity:.5}}50%{{transform:scale(1.08);opacity:0}}}}
@@ -2883,40 +2868,40 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 /* POMP NET MOHAMMAD pompnetmohammad-version-1.0.0.0 stable — premium dark red / black visual system */
 :root{{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#8B35FF;--accent-2:#B56BFF;--accent-dark:#4C1D95;
+  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
+  --accent: #8B35FF;--accent-2:#B56BFF;--accent-dark:#4C1D95;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
-  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
+  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(139,53,255,.18)
 }}
 html,body{{background:var(--bg)!important;color:var(--text)!important}}
-body{{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(225,29,72,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(159,18,57,.10),transparent 30%)!important}}
+body{{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(139,53,255,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(109,40,217,.10),transparent 30%)!important}}
 body:before{{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 75%);opacity:.3}}
 .card,.srv-panel,.modal,.panel,.stat-card,.box{{background:linear-gradient(145deg,rgba(25,25,32,.96),rgba(13,13,17,.96))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:18px!important}}
 .card:hover,.srv-tile:hover,.stat-card:hover{{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.2s ease}}
-.sidebar{{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(225,29,72,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}}
+.sidebar{{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(139,53,255,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}}
 .logo-name,.brand-name,.mob-title{{color:#fff!important;letter-spacing:-.03em}}
 .logo-sub,.brand-sub{{color:var(--accent-2)!important;font-weight:700!important}}
-.logo-img,.brand-img{{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(225,29,72,.25)!important}}
+.logo-img,.brand-img{{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(139,53,255,.25)!important}}
 .nav-it{{color:#a1a1aa!important;border-radius:12px!important;margin:3px 10px!important}}
-.nav-it:hover,.nav-it.active{{background:linear-gradient(90deg,rgba(225,29,72,.22),rgba(225,29,72,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}}
+.nav-it:hover,.nav-it.active{{background:linear-gradient(90deg,rgba(139,53,255,.22),rgba(139,53,255,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}}
 .nav-it i,.card-title i,.tb-title i{{color:var(--accent-2)!important}}
 .topbar{{border-bottom:1px solid var(--border)!important;margin-bottom:18px!important}}
 .tb-title{{font-weight:900!important;color:#fff!important}}.tb-sub{{color:var(--muted)!important}}
-.btn-p,.btn-primary,.btn-main{{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(225,29,72,.22)!important}}
+.btn-p,.btn-primary,.btn-main{{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(139,53,255,.22)!important}}
 .btn-p:hover,.btn-primary:hover,.btn-main:hover{{background:linear-gradient(135deg,var(--accent-2),var(--accent))!important;transform:translateY(-1px)}}
 .btn-s,.btn-secondary{{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}}
 input,select,textarea,.form-control{{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}}
-input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(225,29,72,.13)!important}}
-.badge,.status,.tag{{border-radius:999px!important}}.bg-red{{background:rgba(225,29,72,.16)!important;color:#fb7185!important}}
-.srv-hero{{background:linear-gradient(135deg,rgba(225,29,72,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}}
+input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(139,53,255,.13)!important}}
+.badge,.status,.tag{{border-radius:999px!important}}.bg-red{{background:rgba(139,53,255,.16)!important;color:#fb7185!important}}
+.srv-hero{{background:linear-gradient(135deg,rgba(139,53,255,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}}
 .srv-tile{{background:#15151b!important;border:1px solid var(--border)!important;border-radius:14px!important}}
-.srv-tile-icon{{color:var(--accent-2)!important;background:rgba(225,29,72,.11)!important}}
+.srv-tile-icon{{color:var(--accent-2)!important;background:rgba(139,53,255,.11)!important}}
 .footer{{color:var(--dim)!important}}.footer a,.df-link{{color:var(--accent-2)!important}}
 .login-wrap,.wrap{{filter:drop-shadow(0 30px 80px rgba(0,0,0,.35))}}
-.login-card,.wrap .card{{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}}
-.hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#fb7185!important}}
+.login-card,.wrap .card{{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(139,53,255,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(139,53,255,.09)!important}}
+.hint{{background:rgba(139,53,255,.08)!important;border-color:rgba(139,53,255,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#fb7185!important}}
 .login-card h1,.wrap h1{{color:#fff!important}}.login-card .sub,.wrap .sub{{color:var(--muted)!important}}
-@media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
+@media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
 
 
 </style>
@@ -2934,7 +2919,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <div class="brand-img"><span class="pomp-mark" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span></div>
+      <div class="brand-img"><img src="/assets/pompnet-login.svg" alt="Panel POMP NET MOHAMMAD"></div>
       <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">pompnetmohammad-version-1.0.0.0 stable</div></div>
     </div>
     <div class="top-actions">
@@ -2945,7 +2930,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="#" target="_blank">POMP NET MOHAMMAD</a> · POMP NET MOHAMMAD pompnetmohammad-version-1.0.0.0 stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/pompnet" target="_blank">@pompnet</a> · POMP NET MOHAMMAD pompnetmohammad-version-1.0.0.0 stable</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
