@@ -163,7 +163,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('data-pg="support-project"', DASHBOARD_HTML)
         self.assertIn('data-pg="representatives"', DASHBOARD_HTML)
         self.assertIn('data-pg="news"', DASHBOARD_HTML)
-        self.assertIn("آینده را با کیفیت", DASHBOARD_HTML)
+        self.assertIn("قدرت ساخت، آزادی انتخاب، کنترل در دستان تو", DASHBOARD_HTML)
         self.assertIn("POMP_SUPPORT_CARD_NUMBER", DASHBOARD_HTML)
         self.assertIn("loadRepresentatives", DASHBOARD_HTML)
 
