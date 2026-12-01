@@ -231,8 +231,11 @@ AUTH_STATE_LOADED = False
 
 AUTH = {
     "username": ADMIN_USERNAME,
-    "password_hash": hash_password(INITIAL_ADMIN_PASSWORD),
+    # A new installation must choose its own password through the first-run UI.
+    # Existing installations restore their saved password hash from DATA_FILE.
+    "password_hash": hash_password(ADMIN_PASSWORD) if ADMIN_PASSWORD else "",
 }
+AUTH_SETUP_LOCK = asyncio.Lock()
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
 BOT_SETTINGS = {
@@ -328,19 +331,9 @@ async def startup():
         raise RuntimeError("Persistent panel state exists but has no readable admin credential hash; refusing unsafe reinitialization.")
 
     if not AUTH_STATE_LOADED:
-        if not ADMIN_PASSWORD:
-            DATA_DIR.mkdir(parents=True, exist_ok=True)
-            credential_text = (
-                "POMP NET MOHAMMAD — FIRST DEPLOY ADMIN CREDENTIALS\n"
-                f"Username: {ADMIN_USERNAME}\n"
-                f"Password: {INITIAL_ADMIN_PASSWORD}\n"
-                "Change this password after your first login.\n"
-                "Keep this file private; do not share or commit it.\n"
-            )
-            fd = os.open(str(INITIAL_CREDENTIALS_FILE), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "w", encoding="utf-8") as credential_file:
-                credential_file.write(credential_text)
-            logger.warning("A unique first-deploy admin password was generated. Read it from %s; the password is not printed to logs.", INITIAL_CREDENTIALS_FILE)
+        # Keep the first installation in setup-pending state until the owner
+        # chooses a private password in the browser. Existing saved hashes are
+        # never replaced by this path.
         await save_state()
 
     # Add the three official launch posts once. Existing news and admin-created posts are preserved.
@@ -999,7 +992,7 @@ async def support_info(_=Depends(require_auth)):
     # Admin-only endpoint. The card is stored in the persistent data volume, never in Git.
     card_number = _get_support_card_number()
     return {
-        "cardholder": "آقای محمدی",
+        "cardholder": os.environ.get("POMP_SUPPORT_CARD_HOLDER", "آقای محمدی").strip() or "آقای محمدی",
         "card_number": card_number,
         "configured": len(card_number) == 16,
     }
@@ -1438,6 +1431,45 @@ async def get_captcha():
             LOGIN_CAPTCHAS.pop(k, None)
 
     return {"captcha_id": cid, "captcha_code": code}
+
+
+@app.get("/api/auth-status")
+async def auth_status():
+    return {"setup_required": not bool(AUTH.get("password_hash")), "username": AUTH["username"]}
+
+
+@app.post("/api/setup-admin")
+async def setup_admin(request: Request):
+    body = await request.json()
+    ip = client_ip(request)
+    captcha_id = str(body.get("captcha_id", "")).strip()
+    captcha_code = str(body.get("captcha_code", "")).strip().upper()
+    challenge = LOGIN_CAPTCHAS.pop(captcha_id, None)
+    if not challenge or challenge[1] < time.time() or not hmac.compare_digest(captcha_code, challenge[0]):
+        raise HTTPException(status_code=401, detail="کد امنیتی اشتباه یا منقضی شده است")
+    if await login_rate_limited(ip):
+        raise HTTPException(status_code=429, detail="تعداد تلاش‌ها بیش از حد مجاز است")
+    username = str(body.get("username", ADMIN_USERNAME)).strip()
+    password = str(body.get("password", ""))
+    confirm = str(body.get("confirm_password", ""))
+    if len(username) < 3 or len(username) > 64:
+        raise HTTPException(status_code=400, detail="نام کاربری باید بین ۳ تا ۶۴ نویسه باشد")
+    if len(password) < 12:
+        raise HTTPException(status_code=400, detail="رمز عبور باید حداقل ۱۲ نویسه داشته باشد")
+    if not hmac.compare_digest(password, confirm):
+        raise HTTPException(status_code=400, detail="تکرار رمز عبور مطابقت ندارد")
+    async with AUTH_SETUP_LOCK:
+        if AUTH.get("password_hash"):
+            raise HTTPException(status_code=409, detail="رمز مدیر قبلاً تنظیم شده است؛ از فرم ورود استفاده کنید")
+        AUTH["username"] = username
+        AUTH["password_hash"] = hash_password(password)
+        await save_state()
+    token = await create_session()
+    log_activity("auth", "رمز مدیر در راه‌اندازی اولیه تنظیم شد", "ok")
+    resp = JSONResponse({"ok": True, "username": username})
+    resp.set_cookie(SESSION_COOKIE, token, max_age=SESSION_TTL, httponly=True,
+                    secure=request.url.scheme == "https", samesite="lax", path="/")
+    return resp
 
 
 @app.post("/api/login")
