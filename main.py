@@ -2012,8 +2012,12 @@ async def telegram_status(_=Depends(require_auth)):
 @app.post("/api/telegram/settings")
 async def telegram_settings(request: Request, _=Depends(require_auth)):
     body = await request.json()
-    token = str(body.get("token", "")).strip()
+    token_input = str(body.get("token", "")).strip()
+    requested_enabled = bool(body.get("enabled", True))
+    token = (token_input or str(BOT_SETTINGS.get("token", "")).strip()) if requested_enabled else ""
     admin_ids = str(body.get("admin_ids", "")).strip()
+    if requested_enabled and not token:
+        raise HTTPException(status_code=400, detail="برای فعال‌کردن ربات، ابتدا توکن آن را وارد کنید")
     if len(admin_ids) > 1000 or any(not part.isdigit() for part in admin_ids.replace(" ", "").split(",") if part):
         raise HTTPException(status_code=400, detail="شناسه مدیران تلگرام باید فقط شامل عدد و جداشده با ویرگول باشد")
 
