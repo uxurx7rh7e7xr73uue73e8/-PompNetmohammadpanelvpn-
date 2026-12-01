@@ -2212,7 +2212,7 @@ async function resetLink(uuid) {
 async function loadTelegramSettings(){try{const r=await authF('/api/telegram/status');const d=await r.json();document.getElementById('tg-enabled').checked=d.enabled;document.getElementById('tg-admins').value=d.admin_ids||'';document.getElementById('tg-status').textContent=d.running?'ONLINE':'OFFLINE';document.getElementById('tg-runtime').textContent=d.configured?(d.admins_count+' admin(s) configured'):'Not configured';}catch(e){}}
 async function saveCredentials(){const username=document.getElementById('cred-username').value.trim(),current_password=document.getElementById('cred-current').value,new_password=document.getElementById('cred-new').value;try{const r=await authF('/api/change-credentials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,current_password,new_password})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Unable to update credentials');toast('Login credentials updated','ok');document.getElementById('cred-current').value='';document.getElementById('cred-new').value='';}catch(e){toast(e.message,'err')}}
 async function saveTelegramSettings(){const token=document.getElementById('tg-token').value,admins=document.getElementById('tg-admins').value,enabled=document.getElementById('tg-enabled').checked;try{const r=await authF('/api/telegram/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,admin_ids:admins,enabled})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Unable to save');toast('Telegram bot settings applied','ok');document.getElementById('tg-token').value='';loadTelegramSettings();}catch(e){toast(e.message,'err')}}
-async function checkAuth(){try{const r=await fetch('/api/me');const d=await r.json();if(!d.authenticated)location.href='/login';}catch(e){location.href='/login'}}
+async function checkAuth(){try{const r=await fetch('/api/me',{cache:'no-store'});const d=await r.json();if(!d.authenticated){location.href='/login';return;}const username=document.getElementById('cred-username');if(username&&d.username)username.value=d.username;}catch(e){location.href='/login'}}
 async function logout(){try{await fetch('/api/logout',{method:'POST'})}catch(e){}location.href='/login'}
 document.getElementById('logout-btn').addEventListener('click',logout);
 async function authF(url,opts={}){
@@ -2987,7 +2987,7 @@ document.querySelector('.nav-it[data-pg="news"]')?.addEventListener('click',()=>
     </div>
     <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="ADMIN_tanel9990"></div>
     <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"></div>
-    <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۶ کاراکتر"></div>
+    <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۱۲ نویسه"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button class="btn btn-g" onclick="document.getElementById('cred-modal').style.display='none'" data-i18n="cancel">انصراف</button>
       <button class="btn btn-p" onclick="saveCredentials()" data-i18n="save">ذخیره تغییرات</button>
