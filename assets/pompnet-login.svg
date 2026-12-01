@@ -32,5 +32,5 @@
  <circle cx="180" cy="115" r="3"/><circle cx="1020" cy="125" r="3"/><circle cx="260" cy="380" r="2"/><circle cx="940" cy="370" r="2"/><circle cx="420" cy="90" r="2"/><circle cx="790" cy="70" r="2"/>
 </g>
 <g stroke="#7e22ce" stroke-width="2" opacity=".65"><path d="M90 420L210 310L250 420M1110 420L990 310L950 420"/><path d="M0 470H1200"/></g>
-<text x="600" y="455" fill="#c084fc" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" letter-spacing="8" opacity=".8">P O M P   N E T</text>
+<text x="600" y="455" fill="#c084fc" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5" opacity=".95">MOHAMMAD POMP NET</text>
 </svg>
