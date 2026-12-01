@@ -71,8 +71,8 @@
 ```bash
 pip install -r requirements.txt
 
-export ADMIN_USERNAME=admin
-export ADMIN_PASSWORD='یک-رمز-قوی-حداقل-۱۲-کاراکتر'
+export ADMIN_USERNAME=ADMIN_tanel9990
+export ADMIN_PASSWORD='یک-رمز-قوی-و-محرمانه-حداقل-۱۲-کاراکتر'
 export DATA_DIR=./data
 
 uvicorn main:app --host 0.0.0.0 --port 8000
@@ -81,7 +81,8 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 سپس آدرس `/login` را باز کنید.
 
 **نکات مهم راه‌اندازی:**
-- رمز مدیر باید از طریق متغیر محیطی تنظیم شود و حداقل ۱۲ کاراکتر باشد.
+- نام کاربری پیش‌فرض مدیر `ADMIN_tanel9990` است.
+- رمز مدیر باید فقط در Variables سرویس Deploy با نام `ADMIN_PASSWORD` تنظیم شود و حداقل ۱۲ کاراکتر باشد؛ رمز را داخل GitHub commit نکنید.
 - برای محیط پایدار، `DATA_DIR` را به Volume متصل کنید.
 - مقدار تصادفی و محرمانه‌ای برای `SECRET_KEY` تنظیم کنید.
 - برای فعال‌سازی ربات، `TELEGRAM_BOT_TOKEN` و `TELEGRAM_ADMIN_IDS` را در Variables قرار دهید.
