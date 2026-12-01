@@ -334,3 +334,14 @@ GitHub Actions موجود، کامپایل فایل‌های Python و تست‌
 پیام Railway در تصویر («The Dockerfile failed validation») فقط پیام کلی شکست مرحله Build است و علت دقیق را نشان نمی‌دهد. موفقیت Docker build در GitHub نشان می‌دهد Dockerfile فعلی با Docker Engine در CI ساخته شده است؛ اما به‌تنهایی خطای تنظیمات همان سرویس Railway یا Deploy زنده را رد نمی‌کند. برای تشخیص باقی‌مانده باید متن کامل Build Logs همان Deployment در Railway بررسی شود، به‌خصوص اولین خطای واقعی پیش از پیام کلی شکست.
 
 **وضعیت مرزبندی‌شده:** تست‌های CI و ساخت Docker image در GitHub تأیید شده‌اند؛ Deploy Railway، پاسخ دامنه زنده، اتصال واقعی V2RayNG و VPN listener روی TCP/443 هنوز تأیید نشده‌اند.
+
+
+## ⛔ وضعیت استقرار Railway — بررسی ۲ دسامبر ۲۰۲۶
+
+در آخرین بررسی مستقیم اتصال Railway این حساب، فهرست پروژه‌ها خالی بود و ساخت پروژه جدید با پیام زیر رد شد:
+
+`Your trial has expired. Please select a plan to continue using Railway.`
+
+این خطا محدودیت پلن/حساب میزبان است، نه خطای قابل‌رفع با تغییر Python یا Dockerfile. تا فعال‌سازی پلن مجاز در Railway، پروژه و سرویس جدیدی ساخته نشده و Deploy زنده‌ای برای این مخزن انجام نشده است. پس از فعال‌شدن پلن، باید پروژه را از همین مخزن و شاخه `main` متصل کرد، Volume پایدار `/data` و Secrets را تنظیم کرد و سپس وضعیت Deployment و لاگ‌ها را بررسی کرد.
+
+**وضعیت تأییدشده:** دو اجرای GitHub Actions روی commit `d3bb8ec7bfb55344ea8041868221661aad1b54b1` موفق بوده‌اند؛ این نتیجه فقط تست‌های CI را نشان می‌دهد و تأیید Deploy آنلاین، HTTPS عمومی یا VPN روی پورت ۴۴۳ نیست.
