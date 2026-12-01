@@ -57,6 +57,25 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("sub-owner-credit", public_page)
         self.assertIn("آقا محمد", public_page)
 
+    def test_new_dashboard_modules_and_branding_are_present(self):
+        from pages import LOGIN_HTML, DASHBOARD_HTML
+
+        self.assertIn("دسترسی اختصاصی مدیر", LOGIN_HTML)
+        self.assertIn('data-pg="support-project"', DASHBOARD_HTML)
+        self.assertIn('data-pg="representatives"', DASHBOARD_HTML)
+        self.assertIn('data-pg="news"', DASHBOARD_HTML)
+        self.assertIn("آینده را با کیفیت می‌سازیم", DASHBOARD_HTML)
+        self.assertIn("POMP_SUPPORT_CARD_NUMBER", DASHBOARD_HTML)
+        self.assertIn("loadRepresentatives", DASHBOARD_HTML)
+
+    def test_representative_and_support_api_routes_are_registered(self):
+        from main import app
+
+        paths = {route.path for route in app.routes}
+        self.assertIn("/api/support-info", paths)
+        self.assertIn("/api/representatives", paths)
+        self.assertIn("/api/representatives/{rep_id}", paths)
+
     def test_auto_config_names_are_distinctive_and_collision_checked(self):
         original = dict(LINKS)
         try:
