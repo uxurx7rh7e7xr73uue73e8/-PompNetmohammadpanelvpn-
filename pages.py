@@ -3206,7 +3206,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/NovaTunneli" target="_blank">@PompNett</a> · اشتراک امن و هوشمند</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer">@NovaTunneli</a> · POMP NET MOHAMMAD</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
