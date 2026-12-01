@@ -68,7 +68,7 @@ Railway به‌طور خودکار مقدار `PORT` را در اختیار سر
 ├── SECURITY_AUDIT_FA.md
 ├── DEBUG_REPORT_FA.md
 ├── CHANGELOG_FIXES_FA.md
-├── TECHNAMOOZ_CHANGELOG.md
+├── POMP_NET_CHANGELOG.md
 └── SHA256SUMS
 ```
 
@@ -77,6 +77,9 @@ Railway به‌طور خودکار مقدار `PORT` را در اختیار سر
 - از Volume پایدار برای `DATA_DIR` استفاده کنید.
 - دسترسی شناسه‌های مدیر ربات را محدود نگه دارید.
 - فایل `LICENSE` و اعلان حقوق نشر اصلی حفظ شده است.
+
+## آزمون خودکار
+در هر push یا pull request به شاخه main، GitHub Actions وابستگی‌ها را نصب می‌کند، فایل‌های Python را compile می‌کند و endpoint سلامت، صفحه ورود و تصویر SVG را با تست smoke بررسی می‌کند. نتیجه واقعی هر اجرا در تب Actions مخزن قابل مشاهده است.
 
 ## وضعیت آزمون
 ثبت فایل‌ها در GitHub به‌معنی اجرای موفق برنامه یا تست واقعی تونل نیست. تا زمان انجام build، اجرای سرویس و تست کلاینت، استقرار و عملکرد VPN تأییدشده محسوب نمی‌شوند.
