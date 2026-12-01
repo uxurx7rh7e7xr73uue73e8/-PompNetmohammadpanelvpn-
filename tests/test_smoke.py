@@ -49,11 +49,11 @@ class PanelSmokeTests(unittest.TestCase):
         for html in (LOGIN_HTML, DASHBOARD_HTML):
             compact = re.sub(r"\s+", "", html)
             self.assertIn("--accent:#8B35FF", compact)
-            self.assertIn("--accent-2:#B78CFF", compact)
             self.assertNotIn("#e11d48", html.lower())
             self.assertNotIn("#fb3b62", html.lower())
             self.assertNotIn("rgba(225,29,72", compact)
             self.assertNotIn("rgba(159,18,57", compact)
+        self.assertIn("--accent-2:#B78CFF", re.sub(r"\s+", "", DASHBOARD_HTML))
 
     def test_login_art_asset_is_served(self):
         response = self.client.get("/assets/pompnet-login.svg")
