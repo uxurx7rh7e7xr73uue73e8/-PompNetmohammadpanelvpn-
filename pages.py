@@ -1949,11 +1949,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@PompNett_support</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">@NovaTunneli</div></div>
+        <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">آیدی تلگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
     </div>
   </div>
