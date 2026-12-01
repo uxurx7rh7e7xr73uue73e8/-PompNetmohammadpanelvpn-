@@ -86,7 +86,7 @@ app.add_middleware(
 
 
 async def load_state():
-    global LINKS, AUTH, SUBS
+    global LINKS, AUTH, SUBS, AUTH_STATE_LOADED
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         if DATA_FILE.exists():
@@ -105,6 +105,7 @@ async def load_state():
             SUBS.update(loaded_subs)
             if "password_hash" in data:
                 AUTH["password_hash"] = data["password_hash"]
+                AUTH_STATE_LOADED = True
             if data.get("username"):
                 AUTH["username"] = str(data["username"]).strip()
             logger.info(f"Loaded state: {len(LINKS)} links, {len(SUBS)} subs")
@@ -202,13 +203,19 @@ def verify_password(pw: str, stored: str) -> bool:
 
 
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip()
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
-if len(ADMIN_PASSWORD) < 12:
-    raise RuntimeError("Set ADMIN_PASSWORD in the deployment environment (minimum 12 characters).")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
+if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12:
+    raise RuntimeError("ADMIN_PASSWORD must contain at least 12 characters.")
+
+# Each fresh deployment gets its own cryptographically random password unless
+# the operator explicitly supplies ADMIN_PASSWORD through the hosting secret store.
+INITIAL_ADMIN_PASSWORD = ADMIN_PASSWORD or secrets.token_urlsafe(18)
+INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
+AUTH_STATE_LOADED = False
 
 AUTH = {
     "username": ADMIN_USERNAME,
-    "password_hash": hash_password(ADMIN_PASSWORD),
+    "password_hash": hash_password(INITIAL_ADMIN_PASSWORD),
 }
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
@@ -279,6 +286,27 @@ async def startup():
     global http_client
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
+
+    # Never overwrite an existing data file that cannot supply its saved admin hash.
+    if DATA_FILE.exists() and not AUTH_STATE_LOADED:
+        raise RuntimeError("Persistent panel state exists but has no readable admin credential hash; refusing unsafe reinitialization.")
+
+    if not AUTH_STATE_LOADED:
+        if not ADMIN_PASSWORD:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            credential_text = (
+                "POMP NET MOHAMMAD — FIRST DEPLOY ADMIN CREDENTIALS\\n"
+                f"Username: {ADMIN_USERNAME}\\n"
+                f"Password: {INITIAL_ADMIN_PASSWORD}\\n"
+                "Change this password after your first login.\\n"
+                "Keep this file private; do not share or commit it.\\n"
+            )
+            fd = os.open(str(INITIAL_CREDENTIALS_FILE), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as credential_file:
+                credential_file.write(credential_text)
+            logger.warning("A unique first-deploy admin password was generated. Read it from %s; the password is not printed to logs.", INITIAL_CREDENTIALS_FILE)
+        await save_state()
+
     await ensure_default_link()
 
     from xhttp_siz10 import ensure_reaper
