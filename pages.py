@@ -3434,3 +3434,103 @@ init();
 
 </script>
 </body></html>"""
+
+# ── SUPER JINX visual enhancement layer (non-functional UI only) ──────────────
+# Applies a consistent black / electric-purple glass treatment to all three
+# user-facing surfaces without changing routes, forms, API calls or auth logic.
+_SUPER_JINX_GLASS_CSS = r"""
+:root {
+  --sj-bg: #050509;
+  --sj-panel: rgba(18, 12, 29, .72);
+  --sj-line: rgba(177, 123, 255, .26);
+  --sj-purple: #9b5cff;
+  --sj-purple-hot: #bd8cff;
+  --sj-glow: rgba(139, 53, 255, .24);
+}
+html { color-scheme: dark; }
+body {
+  background-color: var(--sj-bg) !important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(116, 46, 207, .20), transparent 38%),
+    radial-gradient(ellipse at 88% 86%, rgba(80, 35, 145, .17), transparent 42%) !important;
+  background-attachment: fixed;
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(72px);
+  opacity: .20;
+  background: #8b35ff;
+  animation: sj-float 15s ease-in-out infinite alternate;
+}
+body::before { top: -110px; left: -90px; }
+body::after { right: -120px; bottom: -130px; animation-delay: -7s; background: #6326b5; }
+.glass-card, .card, .panel, .stat-card, .section-card, .sub-card,
+.login-card, .dashboard-card, .config-card, .subscription-card,
+[class*="glass"], [class*="card"] {
+  border-color: var(--sj-line) !important;
+  background: linear-gradient(145deg, rgba(28, 19, 43, .82), rgba(9, 8, 15, .78)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+  box-shadow: 0 16px 48px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.07);
+}
+button, .btn, [role="button"], input[type="submit"] {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, filter .22s ease;
+}
+button:hover, .btn:hover, [role="button"]:hover, input[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px var(--sj-glow);
+  filter: brightness(1.12);
+}
+input, select, textarea {
+  border-color: rgba(177,123,255,.28) !important;
+  background-color: rgba(5,5,10,.68) !important;
+}
+a { text-decoration-color: rgba(189,140,255,.55); }
+h1, h2, h3, .brand, .logo, .accent {
+  text-shadow: 0 0 22px rgba(155,92,255,.20);
+}
+.sj-orbit {
+  position: fixed; inset: 12% auto auto 50%;
+  width: 190px; height: 190px; border: 1px solid rgba(189,140,255,.10);
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  transform: translateX(-50%); animation: sj-spin 34s linear infinite;
+}
+.sj-orbit::before, .sj-orbit::after {
+  content: ""; position: absolute; border: 1px solid rgba(189,140,255,.12);
+  border-radius: 50%; inset: 18px; transform: rotate(45deg) scaleX(.55);
+}
+.sj-orbit::after { inset: 38px; transform: rotate(-35deg) scaleX(.7); }
+@keyframes sj-float { from { transform: translate3d(0,0,0) scale(.92); } to { transform: translate3d(36px,28px,0) scale(1.12); } }
+@keyframes sj-spin { to { rotate: 360deg; } }
+@media (max-width: 600px) {
+  .glass-card, .card, .panel, .stat-card, .section-card, .sub-card,
+  .login-card, .dashboard-card, .config-card, .subscription-card,
+  [class*="glass"], [class*="card"] { border-radius: 20px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+"""
+def _super_jinx_inject_visual_layer(document):
+    if not isinstance(document, str) or "SUPER_JINX_GLASS_LAYER" in document:
+        return document
+    style = '<style id="SUPER_JINX_GLASS_LAYER">' + _SUPER_JINX_GLASS_CSS + '</style><div class="sj-orbit" aria-hidden="true"></div>'
+    if "</head>" in document:
+        return document.replace("</head>", style + "</head>", 1)
+    if "<body" in document:
+        return document.replace(">", ">" + style, 1)
+    return style + document
+
+LOGIN_HTML = _super_jinx_inject_visual_layer(LOGIN_HTML)
+DASHBOARD_HTML = _super_jinx_inject_visual_layer(DASHBOARD_HTML)
+
+# Wrap the existing live-data subscription page; preserve its original endpoint
+# behavior and markup while adding only the shared visual layer.
+_super_jinx_original_public_page = get_public_page_html
+def get_public_page_html(uuid_key):
+    return _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
