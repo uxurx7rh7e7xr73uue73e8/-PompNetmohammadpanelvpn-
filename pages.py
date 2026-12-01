@@ -2226,6 +2226,7 @@ async function loadRepresentatives(){
     if(!items.length){box.innerHTML='<div class="pn-empty">هنوز پرونده نماینده‌ای ثبت نشده است. اولین همکار را از فرم بالا اضافه کنید.</div>';return}
     const labels={pending:'در انتظار بررسی',active:'فعال',suspended:'تعلیق‌شده',rejected:'ردشده'};
     box.innerHTML=items.map(x=>'<div class="pn-rep-row"><div><div class="pn-rep-name">'+escapePanelText(x.name)+'</div><div class="pn-rep-meta">شناسه: '+escapePanelText(x.id)+' · '+escapePanelText(x.city||'محدوده ثبت نشده')+'<br>تماس: '+escapePanelText(x.phone||'ثبت نشده')+' · همکاری: '+escapePanelText(x.commission)+'٪<br>وضعیت: '+escapePanelText(labels[x.status]||x.status)+'<br>'+escapePanelText(x.note||'بدون یادداشت')+'</div></div><div class="pn-rep-actions"><select aria-label="وضعیت نماینده" onchange="setRepresentativeStatus(\''+escapePanelText(x.id)+'\',this.value)"><option value="pending" '+(x.status==='pending'?'selected':'')+'>در انتظار</option><option value="active" '+(x.status==='active'?'selected':'')+'>فعال</option><option value="suspended" '+(x.status==='suspended'?'selected':'')+'>تعلیق</option><option value="rejected" '+(x.status==='rejected'?'selected':'')+'>رد</option></select><button class="btn btn-g btn-sm" onclick="deleteRepresentative(\''+escapePanelText(x.id)+'\')">حذف</button></div></div>').join('');
+    box.querySelectorAll('.pn-rep-actions').forEach((actions,index)=>{const rep=items[index];if(rep&&rep.status==='active'){const b=document.createElement('button');b.className='btn btn-g btn-sm';b.textContent='ساخت ورود';b.addEventListener('click',()=>provisionRepresentative(rep.id));actions.prepend(b)}});
   }catch(e){box.textContent='دریافت پرونده‌ها ناموفق بود.'}
 }
 document.getElementById('representative-form')?.addEventListener('submit',async ev=>{
@@ -3386,5 +3387,49 @@ async function init(){{
 }}
 
 init();
+
+async function provisionRepresentative(id){
+  const username=prompt('نام کاربری نماینده را وارد کنید؛ خالی = ساخت خودکار','');
+  if(username===null)return;
+  try{
+    const r=await authF('/api/representatives/'+encodeURIComponent(id)+'/credentials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'ساخت دسترسی ناموفق بود');
+    alert('این رمز فقط یک‌بار نمایش داده می‌شود.\nنام کاربری: '+d.username+'\nرمز موقت: '+d.temporary_password+'\nلینک ورود: '+location.origin+'/representative/login');
+    toast('دسترسی مستقل نماینده ساخته شد','ok');
+  }catch(e){toast(e.message||'ساخت دسترسی ناموفق بود','err')}
+}
+async function loadAdminNews(){
+  const box=document.getElementById('admin-news-list');if(!box)return;
+  try{
+    const r=await authF('/api/admin/news'),d=await r.json();if(!r.ok)throw new Error();
+    const items=d.news||[];window._pompNews=items;
+    box.innerHTML=items.length?items.map(x=>'<div class="pn-rep-row"><div><div class="pn-rep-name">'+escapePanelText(x.title)+'</div><div class="pn-rep-meta">'+escapePanelText(x.category)+' · '+(x.published?'منتشرشده':'پیش‌نویس')+'<br>'+escapePanelText(x.content)+'</div></div><div class="pn-rep-actions"></div></div>').join(''):'<div class="pn-empty">هنوز خبری ثبت نشده است.</div>';
+    box.querySelectorAll('.pn-rep-row').forEach((row,index)=>{const item=items[index],actions=row.querySelector('.pn-rep-actions');[['ویرایش',()=>editNews(item.id)], [item.published?'پیش‌نویس':'انتشار',()=>toggleNews(item.id,!item.published)],['حذف',()=>deleteNews(item.id)]].forEach(([label,fn])=>{const b=document.createElement('button');b.className='btn btn-g btn-sm';b.textContent=label;b.addEventListener('click',fn);actions.appendChild(b)})});
+  }catch(e){box.textContent='دریافت فهرست اخبار ناموفق بود.'}
+}
+async function loadPublicNews(){
+  const box=document.getElementById('public-news-grid');if(!box)return;
+  try{const r=await fetch('/api/news'),d=await r.json();box.innerHTML=(d.news||[]).map(x=>'<article class="pn-news-card"><span class="pn-news-tag">'+escapePanelText(x.category||'اطلاعیه')+'</span><h3>'+escapePanelText(x.title)+'</h3><p>'+escapePanelText(x.content)+'</p><small>'+escapePanelText(x.published_at||'')+'</small></article>').join('')||'<div class="pn-empty">خبر منتشرشده‌ای وجود ندارد.</div>'}catch(e){box.textContent='دریافت اخبار ناموفق بود'}
+}
+async function editNews(id){
+  const x=(window._pompNews||[]).find(v=>v.id===id);if(!x)return;
+  const title=prompt('عنوان خبر:',x.title);if(title===null)return;
+  const content=prompt('متن خبر:',x.content);if(content===null)return;
+  const category=prompt('دسته‌بندی:',x.category||'اطلاعیه');if(category===null)return;
+  try{const r=await authF('/api/admin/news/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,content,category})});if(!r.ok)throw new Error();loadAdminNews();loadPublicNews();toast('خبر ویرایش شد','ok')}catch(e){toast('ویرایش خبر ناموفق بود','err')}
+}
+async function toggleNews(id,published){
+  try{const r=await authF('/api/admin/news/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({published})});if(!r.ok)throw new Error();loadAdminNews();loadPublicNews()}catch(e){toast('تغییر وضعیت خبر ناموفق بود','err')}
+}
+async function deleteNews(id){
+  if(!confirm('این خبر برای همیشه حذف شود؟'))return;
+  try{const r=await authF('/api/admin/news/'+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw new Error();loadAdminNews();loadPublicNews();toast('خبر حذف شد','ok')}catch(e){toast('حذف خبر ناموفق بود','err')}
+}
+document.getElementById('news-form')?.addEventListener('submit',async ev=>{
+  ev.preventDefault();const form=ev.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+  const payload={title:document.getElementById('news-title').value,category:document.getElementById('news-category').value,content:document.getElementById('news-content').value,published:document.getElementById('news-published').value==='true'};
+  try{const r=await authF('/api/admin/news',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw new Error(d.detail||'انتشار خبر ناموفق بود');form.reset();document.getElementById('news-category').value='اطلاعیه رسمی';loadAdminNews();loadPublicNews();toast('خبر منتشر شد','ok')}catch(e){toast(e.message||'ثبت خبر ناموفق بود','err')}finally{button.disabled=false}
+});
+document.querySelector('.nav-it[data-pg="news"]')?.addEventListener('click',()=>{loadAdminNews();loadPublicNews()});
 </script>
 </body></html>"""
