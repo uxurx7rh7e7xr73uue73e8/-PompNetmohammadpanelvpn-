@@ -2195,6 +2195,11 @@ async def make_link(
             sub = SUBS.get(sub_id)
             if sub is None:
                 raise HTTPException(status_code=400, detail="گروه اشتراک انتخاب‌شده وجود ندارد")
+            if owner_rep_id and sub.get("owner_rep_id") != owner_rep_id:
+                raise HTTPException(status_code=403, detail="گروه اشتراک متعلق به نماینده دیگری است")
+            if owner_rep_id is None and sub.get("owner_rep_id"):
+                owner_rep_id = sub.get("owner_rep_id")
+                link_data["owner_rep_id"] = owner_rep_id
             async with LINKS_LOCK:
                 group_link_ids = sub.setdefault("link_ids", [])
                 if uid not in group_link_ids and len(group_link_ids) >= 10:
@@ -2319,9 +2324,10 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
             days = float(body["expires_days"] or 0)
             link["expires_at"] = (now_ir() + timedelta(days=days)).isoformat() if days > 0 else None
         if "protocol" in body:
-            proto = body["protocol"]
-            if proto in PROTOCOLS:
-                link["protocol"] = proto
+            proto = str(body["protocol"]).strip().lower()
+            if proto not in PROTOCOLS:
+                raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
+            link["protocol"] = proto
         if "fingerprint" in body:
             fp = str(body["fingerprint"]).strip()
             if fp in FINGERPRINTS:
@@ -2329,7 +2335,10 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
         if "alpn" in body:
             link["alpn"] = str(body["alpn"]).strip()
         if "port" in body:
-            link["port"] = int(body["port"] or DEFAULT_PORT)
+            new_port = int(body["port"] or DEFAULT_PORT)
+            if not 1 <= new_port <= 65535:
+                raise HTTPException(status_code=400, detail="پورت باید بین ۱ تا ۶۵۵۳۵ باشد")
+            link["port"] = new_port
         if "ip_limit" in body:
             link["ip_limit"] = max(0, int(body["ip_limit"] or 0))
         if "speed_limit_value" in body:
