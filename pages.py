@@ -3280,7 +3280,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · POMP NET MOHAMMAD · POMP NET MOHAMMAD</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/PompNett" target="_blank">@PompNett</a> · اشتراک امن و هوشمند</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
@@ -3681,4 +3681,9 @@ body {background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),tr
 def get_public_page_html(uuid_key):
     document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
     style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
-    return document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
+    document = document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
+    # Strip upstream Jinx labels from the rendered subscription document only.
+    document = document.replace("SUPER_JINX", "POMP_NET")
+    document = document.replace("SUPER JINX", "POMP NET MOHAMMAD")
+    document = document.replace("JINX", "")
+    return document
