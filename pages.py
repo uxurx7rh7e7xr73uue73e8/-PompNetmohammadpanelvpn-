@@ -445,7 +445,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     <div class="glass-card">
       <div class="brand-header">
         <div class="logo-wrapper">
-          <span class="pomp-mark" aria-label="POMP NET MOHAMMAD">👑</span>
+          <span class="pomp-mark" aria-label="POMP NET MOHAMMAD" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span>
         </div>
         <h1 class="brand-title">
           <span>Panel POMP NET MOHAMMAD</span>
@@ -1430,7 +1430,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </div>
 <div class="mob-top">
   <div class="ml">
-    <div class="mob-logo"><span class="pomp-mark" aria-label="POMP NET MOHAMMAD">👑</span></div>
+    <div class="mob-logo"><span class="pomp-mark" aria-label="POMP NET MOHAMMAD" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span></div>
     <span class="mob-title">POMP NET MOHAMMAD</span>
   </div>
   <div class="mob-right">
@@ -1442,7 +1442,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 <aside class="sidebar" id="sb">
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
-    <div class="logo-img"><span class="pomp-mark" aria-label="POMP NET MOHAMMAD">👑</span></div>
+    <div class="logo-img"><span class="pomp-mark" aria-label="POMP NET MOHAMMAD" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span></div>
     <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">pompnetmohammad-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
@@ -2934,7 +2934,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel POMP NET MOHAMMAD"></div>
+      <div class="brand-img"><span class="pomp-mark" style="font-size:30px;filter:drop-shadow(0 0 12px #8B35FF)">👑</span></div>
       <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">pompnetmohammad-version-1.0.0.0 stable</div></div>
     </div>
     <div class="top-actions">
