@@ -785,5 +785,46 @@ class PanelSmokeTests(unittest.TestCase):
             LINKS.clear()
             LINKS.update(original)
 
+
+    def test_admin_created_config_in_representative_group_inherits_owner_scope(self):
+        import asyncio
+        from unittest.mock import AsyncMock, patch
+        from main import make_link, SUBS, LINKS
+        sub_id = "rep-owned-group-admin-create-test"
+        old_sub = SUBS.get(sub_id)
+        old_links = dict(LINKS)
+        SUBS[sub_id] = {"name": "Partner group", "owner_rep_id": "rep-owner-test", "link_ids": []}
+        try:
+            with patch("main.save_state", new=AsyncMock()):
+                uid, link = asyncio.run(make_link(label="Admin created for rep", sub_id=sub_id))
+                self.assertEqual(link["owner_rep_id"], "rep-owner-test")
+                self.assertIn(uid, SUBS[sub_id]["link_ids"])
+        finally:
+            SUBS.pop(sub_id, None)
+            if old_sub is not None:
+                SUBS[sub_id] = old_sub
+            LINKS.clear()
+            LINKS.update(old_links)
+
+    def test_link_update_rejects_unimplemented_protocol_and_invalid_port(self):
+        from main import app, require_auth, LINKS
+        old = LINKS.get("update-validation-test")
+        LINKS["update-validation-test"] = {
+            "label": "Validation", "active": True, "protocol": "vless-ws",
+            "port": 443, "used_bytes": 0, "limit_bytes": 0, "expires_at": None,
+        }
+        app.dependency_overrides[require_auth] = lambda: "ci-admin"
+        try:
+            unsupported = self.client.patch("/api/links/update-validation-test", json={"protocol": "vmess"})
+            self.assertEqual(unsupported.status_code, 400)
+            invalid_port = self.client.patch("/api/links/update-validation-test", json={"port": 70000})
+            self.assertEqual(invalid_port.status_code, 400)
+        finally:
+            app.dependency_overrides.pop(require_auth, None)
+            if old is None:
+                LINKS.pop("update-validation-test", None)
+            else:
+                LINKS["update-validation-test"] = old
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
