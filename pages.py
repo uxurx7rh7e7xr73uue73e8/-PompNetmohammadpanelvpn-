@@ -1995,6 +1995,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">همراهی شما، سوخت ادامه مسیر توسعه است.</div></div></div>
   <div class="pn-hero"><div class="pn-kicker">POMP NET · COMMUNITY SUPPORT</div><h2>هر قدم شما، قدرتی برای ساختن قدم بعدی است.</h2><p>SUPER JINX با زمان، ایده و تلاش ساخته می‌شود. اگر این مسیر برای شما ارزشمند بوده، حمایت داوطلبانه‌تان کمک می‌کند زیرساخت، کیفیت و تجربه کاربری را بهتر کنیم. همراهی شما سرمایه اعتماد ماست؛ نه یک تعهد و نه شرط استفاده از پروژه.</p></div>
   <div class="pn-support-card"><div class="pn-card-icon"><i class="ti ti-heart-filled"></i></div><div><div class="pn-kicker">VOLUNTARY PROJECT SUPPORT</div><h3>حمایت به نام آقای محمدی</h3><p>شماره کارت از تنظیم محرمانه سرویس خوانده می‌شود و در سورس عمومی نگهداری نمی‌شود.</p><div class="pn-card-number" id="support-card-number">در حال بررسی تنظیمات امن...</div><div class="pn-card-owner">به نام: <strong id="support-card-holder">آقای محمدی</strong></div><button class="btn btn-p" id="support-card-copy" onclick="copySupportCard()" disabled><i class="ti ti-copy"></i> کپی شماره کارت</button><div class="pn-small" id="support-card-state">برای نمایش شماره کارت، مقدار محرمانه POMP_SUPPORT_CARD_NUMBER را در تنظیمات میزبان ثبت کنید.</div></div></div>
+  <div class="pn-form-card"><h3><i class="ti ti-lock-cog"></i> تنظیم محرمانه شماره کارت</h3><p class="tb-sub" style="line-height:2">این بخش فقط برای مدیر واردشده در دسترس است. شماره کارت در Volume خصوصی ذخیره می‌شود و وارد GitHub نخواهد شد.</p><label class="pn-wide">شماره کارت ۱۶ رقمی<input id="support-card-input" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="۱۶ رقم شماره کارت"></label><button class="btn btn-p" id="support-card-save" type="button" onclick="saveSupportCard()">ذخیره امن شماره کارت</button><div class="pn-small" id="support-card-save-state">شماره کارت را فقط در همین پنل وارد کنید.</div></div>
   <div class="pn-quote">«ما فقط یک پنل نمی‌سازیم؛ هر روز تجربه‌ای امن‌تر، شفاف‌تر و حرفه‌ای‌تر خلق می‌کنیم. ممنون که بخشی از این مسیر هستید.»<strong>— تیم POMP NET MOHAMMAD</strong></div>
 </section>
 <section class="pg" id="pg-representatives">
@@ -2208,14 +2209,27 @@ async function loadSupportCard(){
   try{
     const r=await authF('/api/support-info'),d=await r.json();
     document.getElementById('support-card-holder').textContent=d.cardholder||'آقای محمدی';
-    if(d.configured){number.textContent=d.card_number;state.textContent='شماره کارت از تنظیمات محرمانه میزبان دریافت شد.';copy.disabled=false;}
-    else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='در Variables سرویس، مقدار POMP_SUPPORT_CARD_NUMBER را با شماره ۱۶ رقمی وارد کنید. شماره کارت در GitHub ذخیره نشده است.';}
+    const input=document.getElementById('support-card-input');if(input)input.value=d.configured?d.card_number:'';
+    if(d.configured){number.textContent=d.card_number;state.textContent='شماره کارت از فضای ذخیره‌سازی خصوصی سرویس دریافت شد.';copy.disabled=false;}
+    else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='مدیر می‌تواند شماره کارت را از فرم تنظیم محرمانه همین بخش ثبت کند.';}
   }catch(e){number.textContent='دریافت اطلاعات ناموفق بود';state.textContent='اتصال به سرویس را بررسی کنید.';}
 }
 async function copySupportCard(){
   const value=document.getElementById('support-card-number')?.textContent||'';
-  if(!/^\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
+  if(!/^\\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
   try{await navigator.clipboard.writeText(value);toast('شماره کارت کپی شد','ok')}catch(e){toast('کپی خودکار در این مرورگر در دسترس نیست','err')}
+}
+async function saveSupportCard(){
+  const input=document.getElementById('support-card-input'),button=document.getElementById('support-card-save'),state=document.getElementById('support-card-save-state');
+  const card=(input?.value||'').replace(/\\D/g,'');
+  if(card.length!==16){toast('شماره کارت باید دقیقاً ۱۶ رقم باشد','err');return}
+  button.disabled=true;state.textContent='در حال ذخیره امن...';
+  try{
+    const r=await authF('/api/admin/support-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({card_number:card})});
+    const d=await r.json();if(!r.ok)throw new Error(d.detail||'ذخیره شماره کارت ناموفق بود');
+    toast('شماره کارت در فضای خصوصی ذخیره شد','ok');state.textContent='ذخیره شد؛ شماره کارت داخل GitHub قرار نگرفت.';await loadSupportCard();
+  }catch(e){state.textContent=e.message||'ذخیره ناموفق بود';toast(state.textContent,'err')}
+  finally{button.disabled=false}
 }
 async function loadRepresentatives(){
   const box=document.getElementById('representative-list');if(!box)return;
