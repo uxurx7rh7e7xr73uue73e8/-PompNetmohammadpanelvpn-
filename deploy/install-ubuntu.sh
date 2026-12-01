@@ -28,12 +28,15 @@ info() { echo; echo "==> $*"; }
 [[ ! -e /etc/systemd/system/pompnet-panel.service && ! -e /etc/systemd/system/pompnet-xray.service ]] || fail "An existing POMP NET systemd unit is present."
 [[ ! -e /etc/nginx/conf.d/pompnet-xray-map.conf ]] || fail "An existing POMP NET Nginx map path is present; refusing to replace it."
 [[ ! -e /etc/nginx/sites-available/pompnet ]] || fail "An existing POMP NET Nginx site is present; refusing to replace it."
-if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}}' 2>/dev/null | grep -Eiq 'pasarguard|marzban'; then
+if command -v docker >/dev/null 2>&1 && docker ps --format '{{.Names}} {{.Image}}' 2>/dev/null | grep -Eiq 'pasarguard|marzban'; then
   fail "A PasarGuard/Marzban container is running. This standalone installer refuses to alter or compete with it."
 fi
 if command -v ss >/dev/null 2>&1; then
   if ss -ltnH '( sport = :443 )' | grep -q .; then fail "TCP 443 is already occupied. Existing services were left untouched."; fi
   if ss -ltnH '( sport = :80 )' | grep -q .; then fail "TCP 80 is already occupied. Existing services were left untouched."; fi
+  if ss -ltnH '( sport = :8000 )' | grep -q .; then fail "TCP 8000 is already occupied; panel backend would conflict."; fi
+  if ss -ltnH '( sport = :10085 )' | grep -q .; then fail "TCP 10085 is already occupied; Xray API would conflict."; fi
+  if ss -ltnH '( sport = :21000 )' | grep -q .; then fail "TCP 21000 is already occupied; first Xray inbound port would conflict."; fi
 fi
 
 read -rp "دامنه‌ای که به IP همین VPS وصل شده (مثلاً vpn.example.com): " DOMAIN
