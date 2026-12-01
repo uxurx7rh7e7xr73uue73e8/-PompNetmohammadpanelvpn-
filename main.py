@@ -1018,6 +1018,24 @@ async def health():
     }
 
 
+@app.get("/api/runtime/capabilities")
+async def runtime_capabilities(_=Depends(require_auth)):
+    registered_paths = {route.path for route in app.routes}
+    return {
+        "web_app": "running",
+        "handlers": {
+            "vless-ws": "/ws/{uuid}" in registered_paths,
+            "trojan-ws": "/trojan/{uuid}" in registered_paths,
+            "xhttp": any(path.startswith("/xhttp-siz10/") for path in registered_paths),
+        },
+        "xray_core": False,
+        "extended_protocols": False,
+        "udp_443": False,
+        "external_connectivity_verified": False,
+        "note": "ثبت handler در برنامه، اتصال بیرونی کلاینت یا عبور اینترنت را اثبات نمی‌کند.",
+    }
+
+
 @app.get("/api/system")
 async def system_info(_=Depends(require_auth)):
     try:
