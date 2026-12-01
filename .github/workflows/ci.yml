@@ -41,8 +41,8 @@ jobs:
         run: |
           set -eu
           docker run --detach --name pomp-net-container-smoke \
-            --publish 18080:18080 \
-            --env PORT=18080 \
+            --publish 18080:8080 \
+            --env PORT=8080 \
             --env DATA_DIR=/tmp/pompnet-ci-data \
             --env ADMIN_USERNAME=ci-admin \
             --env ADMIN_PASSWORD=CI-Only-Test-Password-123 \
@@ -59,7 +59,7 @@ jobs:
             fi
             sleep 2
           done
-          echo "Container did not become healthy on PORT=18080." >&2
+          echo "Container did not become healthy on internal port 8080." >&2
           exit 1
       - name: Generate release checksums
         run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile Dockerfile .dockerignore > SHA256SUMS
