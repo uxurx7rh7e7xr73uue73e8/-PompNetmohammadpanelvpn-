@@ -48,17 +48,27 @@ class DockerEntrypointTests(unittest.TestCase):
         self.assertEqual(args[-2:], ["--port", "49152"])
         self.assertIn("0.0.0.0:49152", result.stdout)
 
-    def test_rejects_shell_expression_instead_of_expanding_it(self):
+    def test_literal_port_placeholder_falls_back_instead_of_crashing(self):
         result, args = self.run_entrypoint("$PORT")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Invalid PORT", result.stderr)
-        self.assertEqual(args, [])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(args[-2:], ["--port", "8080"])
+        self.assertIn("falling back to 8080", result.stderr)
 
-    def test_rejects_out_of_range_port(self):
+    def test_zero_port_falls_back(self):
+        result, args = self.run_entrypoint("0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(args[-2:], ["--port", "8080"])
+
+    def test_leading_zeroes_are_normalized(self):
+        result, args = self.run_entrypoint("00080")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(args[-2:], ["--port", "80"])
+
+    def test_out_of_range_port_falls_back_instead_of_crashing(self):
         result, args = self.run_entrypoint("70000")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("outside the valid TCP port range", result.stderr)
-        self.assertEqual(args, [])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(args[-2:], ["--port", "8080"])
+        self.assertIn("falling back to 8080", result.stderr)
 
 
 if __name__ == "__main__":
