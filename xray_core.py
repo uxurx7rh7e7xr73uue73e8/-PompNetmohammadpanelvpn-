@@ -167,13 +167,18 @@ def _atomic_write(path: Path, data: str) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.chmod(temp_name, int(os.environ.get("XRAY_CONFIG_MODE", "0640"), 8))
-        group_name = os.environ.get("XRAY_CONFIG_GROUP", "pompnet-xray").strip()
+        if path == NGINX_MAP:
+            file_mode = int(os.environ.get("XRAY_NGINX_MAP_MODE", "0640"), 8)
+            group_name = os.environ.get("XRAY_NGINX_MAP_GROUP", "www-data").strip()
+        else:
+            file_mode = int(os.environ.get("XRAY_CONFIG_MODE", "0640"), 8)
+            group_name = os.environ.get("XRAY_CONFIG_GROUP", "pompnet-xray").strip()
+        os.chmod(temp_name, file_mode)
         if group_name and grp is not None:
             try:
                 os.chown(temp_name, -1, grp.getgrnam(group_name).gr_gid)
             except (KeyError, PermissionError, OSError):
-                # The deployment must ensure the Xray service can read its config.
+                # Deployment permissions must allow the corresponding service to read the file.
                 pass
         os.replace(temp_name, path)
     except Exception:
