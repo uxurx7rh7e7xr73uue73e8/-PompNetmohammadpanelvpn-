@@ -3027,7 +3027,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
 @keyframes subBrandPulse{{0%,100%{{filter:drop-shadow(0 0 3px rgba(139,53,255,.2))}}50%{{filter:drop-shadow(0 0 13px rgba(139,53,255,.5))}}}}
 @media(prefers-reduced-motion:reduce){{body:after,.sub-info,.sub-info:after,.brand-img{{animation:none!important}}*,*::before,*::after{{transition:none!important;scroll-behavior:auto!important}}}}
 
-.sub-owner-credit{position:relative;z-index:2;margin:0 auto 12px;padding:8px 12px;max-width:720px;text-align:center;border:1px solid rgba(139,53,255,.26);border-radius:12px;background:linear-gradient(100deg,rgba(139,53,255,.11),rgba(9,7,17,.7));color:#cdb5f4;font-size:10.5px;line-height:1.9;box-shadow:0 0 18px rgba(139,53,255,.06);animation:subOwnerGlow 8s ease-in-out infinite alternate}.sub-owner-credit strong{color:#fff;font-weight:800}@keyframes subOwnerGlow{from{border-color:rgba(139,53,255,.16)}to{border-color:rgba(189,140,255,.4)}}@media(prefers-reduced-motion:reduce){.sub-owner-credit{animation:none!important}}
+.sub-owner-credit{{position:relative;z-index:2;margin:0 auto 12px;padding:8px 12px;max-width:720px;text-align:center;border:1px solid rgba(139,53,255,.26);border-radius:12px;background:linear-gradient(100deg,rgba(139,53,255,.11),rgba(9,7,17,.7));color:#cdb5f4;font-size:10.5px;line-height:1.9;box-shadow:0 0 18px rgba(139,53,255,.06);animation:subOwnerGlow 8s ease-in-out infinite alternate}}.sub-owner-credit strong{{color:#fff;font-weight:800}}@keyframes subOwnerGlow{{from{{border-color:rgba(139,53,255,.16)}}to{{border-color:rgba(189,140,255,.4)}}}}@media(prefers-reduced-motion:reduce){{.sub-owner-credit{{animation:none!important}}}}
 </style>
 </head>
 <body>
