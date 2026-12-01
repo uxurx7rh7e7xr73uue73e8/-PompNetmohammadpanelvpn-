@@ -1963,9 +1963,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
   <div class="g2">
     <div class="card">
       <div class="card-title"><i class="ti ti-lock"></i> رمزنگاری</div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-certificate"></i> TLS/HTTPS</span><span class="sr-v" style="color:var(--green-t)">● فعال (443)</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-certificate"></i> HTTPS عمومی</span><span class="sr-v">وابسته به دامنه و TLS میزبان · تأیید زنده نشده</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-fingerprint"></i> Fingerprint</span><span class="sr-v">Chrome Spoof</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-network"></i> پروتکل‌ها</span><span class="sr-v">VLESS/WS + XHTTP Ultra</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-network"></i> Handlerهای وب</span><span class="sr-v">VLESS/WS · Trojan/WS · XHTTP؛ بدون Xray Core</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-key"></i> هش رمز</span><span class="sr-v">SHA-256+Salt</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-cookie"></i> سشن</span><span class="sr-v">HttpOnly · 7 روز</span></div>
     </div>
@@ -2017,128 +2017,21 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
         </div>
       </div>
       <div class="srv-tiles">
-        <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-route"></i></div><div class="srv-tile-text"><div class="srv-tile-label">پورت پیش‌فرض</div><div class="srv-tile-val">443 (TLS) · قابل تغییر در هر کانفیگ</div></div></div>
-        <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-versions"></i></div><div class="srv-tile-text"><div class="srv-tile-label">نسخه</div><div class="srv-tile-val">v1.0.0.0 stable</div></div></div>
-        <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-brand-fastapi"></i></div><div class="srv-tile-text"><div class="srv-tile-label">فریم‌ورک</div><div class="srv-tile-val">FastAPI + Uvicorn</div></div></div>
-        <div class="srv-tile"><div class="srv-tile-icon"><i class="ti ti-cloud"></i></div><div class="srv-tile-text"><div class="srv-tile-label">فناوری سرویس</div><div class="srv-tile-val">FastAPI · Uvicorn · Docker</div></div></div>
-        <div class="srv-tile" style="grid-column:1/-1"><div class="srv-tile-icon"><i class="ti ti-device-floppy"></i></div><div class="srv-tile-text"><div class="srv-tile-label">ذخیره‌سازی و ابزارها</div><div class="srv-tile-val">POMP NET MOHAMMAD State · /data</div><div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap"><button class="btn btn-o btn-sm" onclick="downloadBackup()"><i class="ti ti-download"></i> دانلود Backup</button><button class="btn btn-o btn-sm" onclick="exportActiveLinks()"><i class="ti ti-file-export"></i> Export لینک‌ها</button></div></div></div>
-      </div>
-    </div>
-    <div class="pw-panel">
-      <div class="pw-hero">
-        <div class="pw-hero-icon"><i class="ti ti-key"></i></div>
-        <div class="pw-hero-text">
-          <div class="pw-hero-title">تغییر رمز عبور</div>
-          <div class="pw-hero-sub">رمز قوی انتخاب کنید و آن را جایی امن نگه دارید</div>
-        </div>
-      </div>
-      <div class="pw-body">
-        <div class="pw-field">
-          <label>رمز فعلی</label>
-          <input class="pw-input" type="password" id="cp-cur" placeholder="رمز فعلی را وارد کنید">
-          <button class="pw-eye" type="button" onclick="togglePwField('cp-cur',this)"><i class="ti ti-eye"></i></button>
-        </div>
-        <div class="pw-field" style="margin-bottom:6px">
-          <label>رمز جدید</label>
-          <input class="pw-input" type="password" id="cp-new" placeholder="حداقل ۱۰ کاراکتر" oninput="checkPwStrength(this.value)">
-          <button class="pw-eye" type="button" onclick="togglePwField('cp-new',this)"><i class="ti ti-eye"></i></button>
-        </div>
-        <div class="pw-strength" id="pw-strength-bar">
-          <div class="pw-strength-seg"></div><div class="pw-strength-seg"></div><div class="pw-strength-seg"></div><div class="pw-strength-seg"></div>
-        </div>
-        <div class="pw-strength-label" id="pw-strength-label"><i class="ti ti-shield"></i> قدرت رمز</div>
-        <div class="pw-reqs">
-          <span class="pw-req" id="req-len"><i class="ti ti-circle-dashed"></i> حداقل ۱۰ کاراکتر</span>
-          <span class="pw-req" id="req-num"><i class="ti ti-circle-dashed"></i> شامل عدد</span>
-          <span class="pw-req" id="req-case"><i class="ti ti-circle-dashed"></i> حروف بزرگ/کوچک</span>
-        </div>
-        <div class="pw-field" style="margin-bottom:18px">
-          <label>تکرار رمز جدید</label>
-          <input class="pw-input" type="password" id="cp-cf" placeholder="تکرار رمز جدید">
-          <button class="pw-eye" type="button" onclick="togglePwField('cp-cf',this)"><i class="ti ti-eye"></i></button>
-        </div>
-        <button class="pw-submit" onclick="changePw()"><i class="ti ti-shield-check"></i> ذخیره رمز جدید</button>
-      </div>
-    </div>
-    <div class="card credential-card"><div class="card-title"><i class="ti ti-user-cog"></i> مشخصات ورود · Login credentials</div><p class="tb-sub" style="line-height:1.8;margin-bottom:14px">نام کاربری و رمز ورود مدیر را تغییر دهید. رمز جدید حداقل ۱۰ کاراکتر باشد.</p><input class="fi" id="cred-username" placeholder="نام کاربری جدید" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-current" type="password" placeholder="رمز فعلی" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-new" type="password" placeholder="رمز جدید (اختیاری)" style="width:100%;margin-bottom:12px"><button class="btn btn-p" onclick="saveCredentials()"><i class="ti ti-shield-check"></i> ذخیره مشخصات</button></div>
-  </div>
-</section>
-<section class="pg" id="pg-telegram">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-brand-telegram"></i> Telegram Bot Center</div><div class="tb-sub">مدیریت، فعال‌سازی و کنترل ربات POMP NET MOHAMMAD از داخل پنل</div></div><div class="tb-right"><span class="badge bg-green" id="tg-status">در حال بررسی...</span></div></div>
-  <div class="srv-panel tg-panel">
-    <div class="srv-hero"><div class="srv-hero-icon"><i class="ti ti-robot"></i></div><div class="srv-hero-text"><div class="srv-hero-domain">POMP NET MOHAMMAD Telegram Operations</div><div class="srv-hero-sub">ساخت کانفیگ، مدیریت گروه‌های ساب و کنترل کاربران از طریق ربات</div></div></div>
-    <div class="cp-body" style="padding:22px"><div class="cp-row"><div class="cp-block"><div class="cp-block-label"><i class="ti ti-key"></i> Bot Token</div><input class="cp-input-full" id="tg-token" type="password" placeholder="توکن دریافتی از @BotFather"></div><div class="cp-block"><div class="cp-block-label"><i class="ti ti-users"></i> Admin IDs</div><input class="cp-input-full" id="tg-admins" placeholder="مثلاً: 123456789,987654321"><small style="color:var(--muted)">شناسه عددی ادمین‌ها را با کاما جدا کنید.</small></div></div><div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><label class="toggle"><input id="tg-enabled" type="checkbox"><span></span> فعال‌سازی ربات</label><button class="btn btn-p" onclick="saveTelegramSettings()"><i class="ti ti-device-floppy"></i> ذخیره و اعمال</button><span id="tg-runtime" class="tb-sub"></span></div></div>
-  </div>
-  <div class="g2" style="margin-top:18px"><div class="card"><div class="card-title"><i class="ti ti-sparkles"></i> قابلیت‌های ربات</div><div class="sr"><span class="sr-k">ساخت wizard کانفیگ</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">مدیریت لینک و گروه ساب</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">Long Polling مناسب Railway</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div></div><div class="card"><div class="card-title"><i class="ti ti-shield-check"></i> نکته امنیتی</div><p class="tb-sub" style="line-height:2">توکن فقط به ادمین پنل ارسال می‌شود و در رابط کاربری به‌صورت password نمایش داده می‌شود. برای پایداری بیشتر Railway، یک Volume روی /data نگه دارید و دسترسی Admin IDها را محدود کنید.</p></div></div>
-</section>
-<section class="pg" id="pg-support-project">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">همراهی شما، سوخت ادامه مسیر توسعه است.</div></div></div>
-  <div class="pn-hero"><div class="pn-kicker">POMP NET · COMMUNITY SUPPORT</div><h2>هر قدم شما، قدرتی برای ساختن قدم بعدی است.</h2><p>SUPER JINX با زمان، ایده و تلاش ساخته می‌شود. اگر این مسیر برای شما ارزشمند بوده، حمایت داوطلبانه‌تان کمک می‌کند زیرساخت، کیفیت و تجربه کاربری را بهتر کنیم. همراهی شما سرمایه اعتماد ماست؛ نه یک تعهد و نه شرط استفاده از پروژه.</p></div>
-  <div class="pn-support-card"><div class="pn-card-icon"><i class="ti ti-heart-filled"></i></div><div><div class="pn-kicker">VOLUNTARY PROJECT SUPPORT</div><h3>حمایت به نام آقای محمدی</h3><p>شماره کارت از تنظیم محرمانه سرویس خوانده می‌شود و در سورس عمومی نگهداری نمی‌شود.</p><div class="pn-card-number" id="support-card-number">در حال بررسی تنظیمات امن...</div><div class="pn-card-owner">به نام: <strong id="support-card-holder">آقای محمدی</strong></div><button class="btn btn-p" id="support-card-copy" onclick="copySupportCard()" disabled><i class="ti ti-copy"></i> کپی شماره کارت</button><div class="pn-small" id="support-card-state">برای نمایش شماره کارت، مقدار محرمانه POMP_SUPPORT_CARD_NUMBER را در تنظیمات میزبان ثبت کنید.</div></div></div>
-  <div class="pn-form-card"><h3><i class="ti ti-lock-cog"></i> تنظیم محرمانه شماره کارت</h3><p class="tb-sub" style="line-height:2">این بخش فقط برای مدیر واردشده در دسترس است. شماره کارت در Volume خصوصی ذخیره می‌شود و وارد GitHub نخواهد شد.</p><label class="pn-wide">شماره کارت ۱۶ رقمی<input id="support-card-input" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="۱۶ رقم شماره کارت"></label><button class="btn btn-p" id="support-card-save" type="button" onclick="saveSupportCard()">ذخیره امن شماره کارت</button><div class="pn-small" id="support-card-save-state">شماره کارت را فقط در همین پنل وارد کنید.</div></div>
-  <div class="pn-quote">«ما فقط یک پنل نمی‌سازیم؛ هر روز تجربه‌ای امن‌تر، شفاف‌تر و حرفه‌ای‌تر خلق می‌کنیم. ممنون که بخشی از این مسیر هستید.»<strong>— تیم POMP NET MOHAMMAD</strong></div>
-</section>
-<section class="pg" id="pg-representatives">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-crown"></i> مدیریت نمایندگان</div><div class="tb-sub">ثبت، پیگیری و مدیریت پرونده‌های همکاری در همین پنل</div></div><button class="btn btn-p btn-sm" onclick="loadRepresentatives()"><i class="ti ti-refresh"></i> بروزرسانی</button></div>
-  <div class="pn-hero"><div class="pn-kicker">SUPER JINX · PARTNER NETWORK</div><h2>شبکه‌ای حرفه‌ای؛ بر پایه اعتماد، پاسخ‌گویی و رشد مشترک.</h2><p>پرونده هر همکار با اطلاعات تماس، محدوده فعالیت، درصد همکاری و وضعیت مستقل ذخیره می‌شود. ثبت پرونده به‌معنی تأیید نمایندگی یا ایجاد دسترسی ورود برای نماینده نیست؛ فعال‌سازی فقط با تأیید مدیر انجام می‌شود.</p></div>
-  <div class="pn-form-card"><h3><i class="ti ti-user-plus"></i> ثبت نماینده جدید</h3><form id="representative-form" class="pn-form">
-    <label>نام و نام خانوادگی<input id="rep-name" maxlength="80" required placeholder="نام کامل نماینده"></label>
-    <label>شماره تماس<input id="rep-phone" maxlength="40" inputmode="tel" placeholder="شماره تماس"></label>
-    <label>شهر / محدوده فعالیت<input id="rep-city" maxlength="80" placeholder="مثلاً تهران"></label>
-    <label>درصد همکاری<input id="rep-commission" type="number" min="0" max="100" step="0.5" value="0"></label>
-    <label class="pn-wide">یادداشت مدیر<textarea id="rep-note" maxlength="300" rows="2" placeholder="توضیحات و شرایط توافق‌شده"></textarea></label>
-    <button class="btn btn-p pn-wide" type="submit"><i class="ti ti-device-floppy"></i> ذخیره پرونده نماینده</button>
-  </form></div>
-  <div class="pn-form-card"><div class="pn-table-head"><h3>پرونده‌های ثبت‌شده</h3><span class="pn-count" id="rep-count">۰ پرونده</span></div><div id="representative-list" class="pn-empty">برای نمایش پرونده‌ها در حال دریافت اطلاعات هستیم...</div></div>
-</section>
-<section class="pg" id="pg-news">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار و اطلاعیه‌های رسمی</div><div class="tb-sub">آخرین پیام‌های تیم POMP NET MOHAMMAD</div></div></div>
-  <div class="pn-news-hero"><div class="pn-kicker">OFFICIAL PROJECT JOURNAL</div><h2>آینده را با کیفیت می‌سازیم؛ نه با وعده‌های توخالی.</h2><p>اینجا محل انتشار تغییرات و اطلاعیه‌های رسمی پروژه است. وضعیت قابلیت‌ها را شفاف اعلام می‌کنیم؛ تست کد، استقرار آنلاین و اتصال واقعی شبکه سه موضوع جداگانه‌اند.</p></div>
-  <div class="pn-form-card"><h3><i class="ti ti-edit"></i> مدیریت زنده اخبار (فقط مدیر)</h3><p class="tb-sub" style="line-height:2">خبر را بنویسید، پیش‌نویس ذخیره کنید، منتشر یا ویرایش و حذف کنید. فقط خبرهای منتشرشده برای بازدیدکنندگان و نمایندگان فعال نمایش داده می‌شوند.</p><form id="news-form" class="pn-form"><input type="hidden" id="news-edit-id"><label>عنوان خبر<input id="news-title" maxlength="120" required placeholder="عنوان کوتاه و چشم‌گیر"></label><label>دسته‌بندی<input id="news-category" maxlength="60" value="اطلاعیه رسمی"></label><label class="pn-wide">متن خبر<textarea id="news-content" maxlength="5000" rows="4" required placeholder="متن کامل اطلاعیه..."></textarea></label><label class="pn-wide"><input id="news-published" type="checkbox" checked style="width:auto"> انتشار عمومی پس از ذخیره</label><div class="pn-wide" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-p" type="submit"><i class="ti ti-device-floppy"></i> ذخیره خبر</button><button class="btn btn-g" type="button" onclick="resetNewsForm()">لغو ویرایش</button></div></form><div id="admin-news-list" class="pn-empty">در حال دریافت خبرها...</div></div><div class="pn-news-grid" id="public-news-grid"></div>
-  <div class="pn-quote">«اعتبار یک پروژه با تعداد قابلیت‌های نوشته‌شده سنجیده نمی‌شود؛ با چیزهایی سنجیده می‌شود که واقعاً کار می‌کنند.»<strong>— POMP NET MOHAMMAD</strong></div>
-</section>
-<section class="pg" id="pg-support">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-headset"></i> پشتیبانی</div></div></div>
-  <div class="srv-panel">
-    <div class="srv-hero">
-      <div class="srv-hero-icon"><i class="ti ti-headset"></i></div>
-      <div class="srv-hero-text">
-        <div class="srv-hero-domain">پشتیبانی POMP NET MOHAMMAD</div>
-        <div class="srv-hero-sub"><span class="dot dg pulse"></span> راه‌های ارتباطی رسمی POMP NET MOHAMMAD</div>
-      </div>
-    </div>
-    <div class="srv-tiles">
-      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@PompNett</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام و پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@PompNett</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@mohammad_panel_pomp_net</div></div>
       </a>
-      <a class="srv-tile" href="https://www.youtube.com/@PompNett" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@PompNett</div></div>
-      </a>
-      <a class="srv-tile" href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn?s=cl&p=a&iam=2" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn?s=cl&p=a&iam=2" target="_blank" rel="noopener noreferrer" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-whatsapp"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">گروه واتساپ</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
-      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" rel="noopener noreferrer" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب رسمی</div><div class="srv-tile-val">آقا محمد</div></div>
-      </a>
-      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">کانال رسمی تلگرام</div><div class="srv-tile-val">@pompnet</div></div>
-      </a>
-      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div>
-      </a>
-      <a class="srv-tile" href="https://t.me/NovaTunneli" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">آیدی تلگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
     </div>
   </div>
