@@ -180,7 +180,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('data-pg="support-project"', DASHBOARD_HTML)
         self.assertIn('data-pg="representatives"', DASHBOARD_HTML)
         self.assertIn('data-pg="news"', DASHBOARD_HTML)
-        self.assertIn("SUPER JINX motion layer", DASHBOARD_HTML)
+        self.assertIn("POMP NET motion layer", DASHBOARD_HTML)
         self.assertIn("شماره کارت هنوز تنظیم نشده", DASHBOARD_HTML)
         self.assertIn("loadRepresentatives", DASHBOARD_HTML)
         for section in ("telegram", "support-project", "representatives", "news", "support", "inbounds"):
@@ -397,7 +397,7 @@ class PanelSmokeTests(unittest.TestCase):
             portal = self.client.get(f"/portal/{uid}")
             self.assertEqual(portal.status_code, 200)
             self.assertIn("POMP NET MOHAMMAD", portal.text)
-            self.assertIn("SUPER JINX", portal.text)
+            self.assertNotIn("SUPER JINX", portal.text)
             self.assertIn("کپی لینک ساب", portal.text)
             data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
             self.assertEqual(data.status_code, 200)
