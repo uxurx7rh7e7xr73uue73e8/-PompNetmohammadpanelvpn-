@@ -66,7 +66,8 @@ def module_route_paths(path):
                     paths.add(decorator.args[0].value)
     return paths
 
-\ndef module_function_names(path):
+
+def module_function_names(path):
     tree = ast.parse(path.read_text(encoding="utf-8"))
     return {
         node.name for node in ast.walk(tree)
