@@ -1356,11 +1356,20 @@ async def health():
 async def runtime_capabilities(_=Depends(require_auth)):
     registered_paths = {route.path for route in app.routes}
     from xray_core import build_inbound_inventory, get_xray_status
+    from singbox_core import get_singbox_status
     async with LINKS_LOCK:
         snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
     inventory = build_inbound_inventory(snapshot)
     inbound_tags = {item["tag"] for item in inventory["inbounds"]}
     core = get_xray_status()
+    singbox = get_singbox_status()
+    singbox_tags = set(singbox.get("inbound_tags", []))
+    singbox_running = bool(singbox.get("running"))
+    hysteria2_running = singbox_running and "pompnet-hysteria2" in singbox_tags
+    tuic_running = singbox_running and "pompnet-tuic" in singbox_tags
+    hysteria2_public_port = int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "443"))
+    tuic_public_port = int(os.environ.get("TUIC_PUBLIC_PORT", "8445"))
+    udp_protocol_running = hysteria2_running or tuic_running
     return {
         "web_app": "running",
         "handlers": {
@@ -1381,21 +1390,24 @@ async def runtime_capabilities(_=Depends(require_auth)):
             "vmess": True,
             "vless-grpc": "pompnet-vless-grpc" in inbound_tags,
             "vless-reality": "pompnet-vless-reality" in inbound_tags,
-            "hysteria2": bool(__import__("singbox_core").get_singbox_status()["running"] and "pompnet-hysteria2" in __import__("singbox_core").get_singbox_status()["inbound_tags"]),
-            "tuic": bool(__import__("singbox_core").get_singbox_status()["running"] and "pompnet-tuic" in __import__("singbox_core").get_singbox_status()["inbound_tags"]),
+            "hysteria2": hysteria2_running,
+            "tuic": tuic_running,
         },
         "inbound_tags": sorted(inbound_tags),
         "xray_core": bool(core["running"]),
         "xray_core_installed": bool(core["installed"]),
         "xray_managed_users": int(core["managed_users"]),
-        "singbox": __import__("singbox_core").get_singbox_status(),
-        "extended_protocols": bool(__import__("singbox_core").get_singbox_status()["running"]),
-        "udp_443": False,
-        "udp_hysteria2_tuic": bool(__import__("singbox_core").get_singbox_status()["installed"]),
+        "singbox": singbox,
+        "extended_protocols": udp_protocol_running,
+        "udp_443": bool(hysteria2_running and hysteria2_public_port == 443),
+        "udp_hysteria2_tuic": udp_protocol_running,
+        "udp_engine_installed": bool(singbox.get("installed")),
+        "hysteria2_public_port": hysteria2_public_port,
+        "tuic_public_port": tuic_public_port,
         "reality_public_port": int(os.environ.get("REALITY_PUBLIC_PORT", "8443")),
         "grpc_service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc"),
         "external_connectivity_verified": False,
-        "note": "Hysteria2 و TUIC توسط sing-box با UDP و TLS واقعی مدیریت می‌شوند؛ برای فعال‌شدن به فایل گواهی معتبر روی Volume و بازبودن UDP پورت‌های 8444/8445 در فایروال و میزبان نیاز است. مصرف کاربر در sing-box هنوز به حسابداری سهمیه پنل متصل نشده است؛ اتصال عمومی باید جداگانه آزمایش شود.",
+        "note": "وضعیت Hysteria2/TUIC فقط وقتی running گزارش می‌شود که پردازش sing-box فعال و inbound متناظر بارگذاری شده باشد. UDP/443 فقط برای Hysteria2 با پورت عمومی 443 گزارش می‌شود. بازبودن پورت در فایروال و اتصال عمومی کلاینت همچنان باید جداگانه آزمایش شود؛ حسابداری سهمیه مصرف sing-box هنوز به سهمیه پنل متصل نیست.",
     }
 
 
