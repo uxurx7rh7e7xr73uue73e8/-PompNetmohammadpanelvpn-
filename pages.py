@@ -1802,6 +1802,8 @@ body{font-size:15px}
           <option value="vless-reality">VLESS / REALITY</option>
           <option value="xhttp-packet-up">XHTTP Ultra · packet-up</option>
           <option value="xhttp-stream-up">XHTTP Ultra · stream-up</option>
+          <option value="hysteria2">Hysteria2 · UDP</option>
+          <option value="tuic">TUIC · UDP</option>
         </select>
         <div class="proto-cards">
           <div class="proto-card active" data-val="vless-ws" onclick="selectProto('vless-ws',this)">
@@ -1845,6 +1847,18 @@ body{font-size:15px}
             <div class="proto-card-icon"><i class="ti ti-rocket"></i></div>
             <div class="proto-card-title">XHTTP · stream-up</div>
             <div class="proto-card-desc">تاخیر پایین‌تر</div>
+          </div>
+          <div class="proto-card" data-val="hysteria2" onclick="selectProto('hysteria2',this)">
+            <div class="proto-card-check"><i class="ti ti-check"></i></div>
+            <div class="proto-card-icon"><i class="ti ti-activity"></i></div>
+            <div class="proto-card-title">Hysteria2 · UDP</div>
+            <div class="proto-card-desc">sing-box native · TLS · UDP/8444</div>
+          </div>
+          <div class="proto-card" data-val="tuic" onclick="selectProto('tuic',this)">
+            <div class="proto-card-check"><i class="ti ti-check"></i></div>
+            <div class="proto-card-icon"><i class="ti ti-gauge"></i></div>
+            <div class="proto-card-title">TUIC · UDP</div>
+            <div class="proto-card-desc">sing-box native · QUIC · UDP/8445</div>
           </div>
         </div>
       </div>
@@ -2205,7 +2219,7 @@ function expChip(exp,expired){
   return `<span class="exp-chip ec-ok"><i class="ti ti-calendar-check"></i> ${toFa(d)} روز مانده</span>`;
 }
 function protoBadge(p){
-  const m={'vless-ws':['VLESS · WS','pc-ws'],'vmess-ws':['VMess · WS','pc-ws'],'trojan-ws':['Trojan · WS','pc-ws'],'vless-grpc':['VLESS · gRPC','pc-ws'],'vless-reality':['VLESS · REALITY','pc-xhttp'],'xhttp-packet-up':['XHTTP · packet-up','pc-xhttp'],'xhttp-stream-up':['XHTTP · stream-up','pc-xhttp']};
+  const m={'vless-ws':['VLESS · WS','pc-ws'],'vmess-ws':['VMess · WS','pc-ws'],'trojan-ws':['Trojan · WS','pc-ws'],'vless-grpc':['VLESS · gRPC','pc-ws'],'vless-reality':['VLESS · REALITY','pc-xhttp'],'xhttp-packet-up':['XHTTP · packet-up','pc-xhttp'],'xhttp-stream-up':['XHTTP · stream-up','pc-xhttp'],'hysteria2':['Hysteria2 · UDP','pc-udp'],'tuic':['TUIC · UDP','pc-udp']};
   const v=m[p]||m['vless-ws'];
   return `<span class="proto-chip ${v[1]}">${v[0]}</span>`;
 }
@@ -2392,7 +2406,7 @@ async function fetchStats(){
       if(vals.length){const avg=vals.reduce((a,b)=>a+b,0)/vals.length,peak=Math.max(...vals);document.getElementById('t-avg').innerHTML=avg.toFixed(2)+'<span class="m-unit">MB</span>';document.getElementById('t-peak').innerHTML=peak.toFixed(2)+'<span class="m-unit">MB</span>';}
     }
     if(ch2&&d.protocol_counts){
-      const labelsMap={'vless-ws':'VLESS / WS','vmess-ws':'VMess / WS','trojan-ws':'Trojan / WS','vless-grpc':'VLESS / gRPC','vless-reality':'VLESS / REALITY','xhttp-packet-up':'XHTTP packet-up','xhttp-stream-up':'XHTTP stream-up'};
+      const labelsMap={'vless-ws':'VLESS / WS','vmess-ws':'VMess / WS','trojan-ws':'Trojan / WS','vless-grpc':'VLESS / gRPC','vless-reality':'VLESS / REALITY','xhttp-packet-up':'XHTTP packet-up','xhttp-stream-up':'XHTTP stream-up','hysteria2':'Hysteria2','tuic':'TUIC'};
       const entries=Object.entries(d.protocol_counts);
       ch2.data.labels=entries.length?entries.map(([key])=>labelsMap[key]||key):['بدون کانفیگ'];
       ch2.data.datasets[0].data=entries.length?entries.map(([,value])=>value):[0];
