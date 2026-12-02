@@ -2147,7 +2147,7 @@ body{font-size:15px}
 </section>
 <section class="pg" id="pg-inbounds">
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-route"></i> وضعیت ورودی‌های VPN</div><div class="tb-sub">نمایش وضعیت واقعی؛ بدون ساخت ورودی نمایشی یا کانفیگ غیرقابل اتصال.</div></div></div>
-  <div class="pn-form-card"><h3>پروتکل‌های پیاده‌سازی‌شده و محدودیت‌ها</h3><p class="pn-small">این نسخه Xray Core را داخل کانتینر نصب و مدیریت می‌کند. VLESS و Trojan از مسیر WebSocket به هسته Xray متصل می‌شوند؛ XHTTP در رله داخلی برنامه با دو حالت packet-up و stream-up اجرا می‌شود. ثبت Handler یا روشن بودن هسته به‌تنهایی به معنی تأیید اتصال عمومی یا تست V2RayNG نیست.</p><div id="runtime-inbound-details">در حال بررسی مسیرهای وب...</div><p class="pn-small">در این نسخه VMess، VLESS REALITY، Hysteria2، TUIC و UDP خام روی پورت ۴۴۳ پیاده‌سازی نشده‌اند. برای جلوگیری از کانفیگ غیرقابل‌اتصال، این پروتکل‌ها در پنل به‌عنوان فعال نمایش داده نمی‌شوند.</p></div>
+  <div class="pn-form-card"><h3>پروتکل‌های پیاده‌سازی‌شده و محدودیت‌ها</h3><p class="pn-small">این نسخه Xray Core را داخل کانتینر نصب و مدیریت می‌کند. VLESS و Trojan از مسیر WebSocket به هسته Xray متصل می‌شوند؛ XHTTP در رله داخلی برنامه با دو حالت packet-up و stream-up اجرا می‌شود. ثبت Handler یا روشن بودن هسته به‌تنهایی به معنی تأیید اتصال عمومی یا تست V2RayNG نیست.</p><div class="pn-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn btn-p" onclick="syncRealInbounds()"><i class="ti ti-refresh"></i> همگام‌سازی واقعی ورودی‌ها</button><span id="inbound-sync-status" class="pn-small" aria-live="polite"></span></div><div id="runtime-inbound-details">در حال خواندن ورودی‌های واقعی...</div><p class="pn-small">در این نسخه VMess، VLESS REALITY، Hysteria2، TUIC و UDP خام روی پورت ۴۴۳ پیاده‌سازی نشده‌اند. برای جلوگیری از کانفیگ غیرقابل‌اتصال، این پروتکل‌ها در پنل به‌عنوان فعال نمایش داده نمی‌شوند.</p></div>
 </section>
 </main>
 <script>
@@ -2931,22 +2931,50 @@ function wsConn(){const u=document.getElementById('ws-uuid').value.trim();if(!u)
 function wsSend(){const m=document.getElementById('ws-msg').value;if(!m||!ws||ws.readyState!==1)return;ws.send(m);wsLog('sent','ارسال: '+m);document.getElementById('ws-msg').value=''}
 function wsDisc(){if(ws)ws.close()}
 async function refreshRuntimeCapabilities(){
-  const box=document.getElementById('runtime-capability-list');if(!box)return;
+  const box=document.getElementById('runtime-capability-list');
+  const inbound=document.getElementById('runtime-inbound-details');
   try{
-    const r=await authF('/api/runtime/capabilities');const d=await r.json();if(!r.ok)throw new Error('capability status unavailable');
+    const [capRes,inRes]=await Promise.all([
+      authF('/api/runtime/capabilities'),
+      authF('/api/inbounds')
+    ]);
+    const d=await capRes.json(), inv=await inRes.json();
+    if(!capRes.ok||!inRes.ok)throw new Error('inbound status unavailable');
     const rows=[
-      ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
+      ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
+      ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
+      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'Bridge برنامه ثبت شده؛ تست کلاینت لازم است':'Handler در دسترس نیست'],
+      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'Bridge برنامه ثبت شده؛ تست کلاینت لازم است':'Handler در دسترس نیست'],
       ['Xray Core',d.xray_core?'در حال اجرا':'متوقف یا در دسترس نیست'],
       ['VMess / REALITY / Hysteria2 / TUIC',d.protocols?.vmess||d.protocols?.['vless-reality']||d.protocols?.hysteria2||d.protocols?.tuic?'فعال':'در این نسخه پیاده‌سازی نشده'],
       ['UDP خام روی 443',d.udp_443?'پشتیبانی‌شده':'پشتیبانی نشده']
     ];
-    box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
-    const inbound=document.getElementById('runtime-inbound-details');
-    if(inbound)inbound.innerHTML=rows.slice(0,3).map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
-  }catch(e){box.textContent='وضعیت قابلیت‌ها قابل دریافت نیست.';const inbound=document.getElementById('runtime-inbound-details');if(inbound)inbound.textContent='وضعیت مسیرها قابل دریافت نیست.'}
+    if(box)box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+esc(x[0])+'</span><span class="sr-v">'+esc(x[1])+'</span></div>').join('');
+    if(inbound){
+      const xrayRows=(inv.inbounds||[]).map(x=>'<div class="sr"><span class="sr-k">'+esc(x.tag)+' · '+esc(x.protocol.toUpperCase())+'/'+esc(x.transport.toUpperCase())+'</span><span class="sr-v">'+esc(x.listen)+':'+esc(x.port)+' · '+esc(x.path)+' · '+toFa(x.active_users)+' کاربر فعال · '+(x.enabled?'فعال':'بدون کاربر')+'</span></div>');
+      const appRows=(inv.application_transports||[]).map(x=>'<div class="sr"><span class="sr-k">'+esc(x.tag)+' · XHTTP bridge</span><span class="sr-v">'+esc(x.path)+' · '+toFa(x.active_users)+' کاربر فعال · '+(x.enabled?'فعال':'بدون کاربر')+' · ورودی مستقل Xray نیست</span></div>');
+      inbound.innerHTML='<div class="pn-small">وضعیت فرایند Xray: '+(inv.xray?.running?'فعال':'غیرفعال')+' · کاربران مدیریت‌شده: '+toFa(inv.xray?.managed_users||0)+'</div>'+
+        (xrayRows.join('')||'<div class="sr"><span class="sr-k">Xray inbound</span><span class="sr-v">هنوز کاربر فعال برای ساخت listener وجود ندارد.</span></div>')+
+        (appRows.join('')||'')+
+        '<div class="pn-small">پورت بیرونی HTTPS مورد انتظار: 443 · تأیید دسترسی اینترنتی: '+(inv.external_listener_verified?'تأییدشده':'هنوز آزمایش نشده')+'</div>';
+    }
+  }catch(e){
+    if(box)box.textContent='وضعیت قابلیت‌ها قابل دریافت نیست.';
+    if(inbound)inbound.textContent='فهرست ورودی‌ها از API احراز هویت‌شده دریافت نشد.';
+  }
+}
+async function syncRealInbounds(){
+  const status=document.getElementById('inbound-sync-status');
+  if(status)status.textContent='در حال همگام‌سازی کاربران فعال با Xray...';
+  try{
+    const r=await authF('/api/inbounds/sync',{method:'POST'});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||'همگام‌سازی ناموفق بود');
+    if(status)status.textContent=d.xray?.running?'Xray فعال و فهرست ورودی‌ها به‌روز شد.':(d.xray?.error||'پیکربندی به‌روز شد؛ Xray هنوز اجرا نیست.');
+    await refreshRuntimeCapabilities();
+  }catch(e){
+    if(status)status.textContent=e.message||'خطا در همگام‌سازی';
+  }
 }
 async function refreshRuntimeHealth(){
   const label=document.getElementById('runtime-health-label');
