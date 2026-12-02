@@ -199,6 +199,7 @@ error_logs: deque = deque(maxlen=60)
 activity_logs: deque = deque(maxlen=250)
 hourly_traffic: dict = defaultdict(int)
 http_client: httpx.AsyncClient | None = None
+XRAY_USAGE_TASK: asyncio.Task | None = None
 
 LINKS: dict = {}
 LINKS_LOCK = asyncio.Lock()
@@ -374,6 +375,83 @@ async def create_rep_session(rep_id: str) -> str:
 
 
 # ── Startup & Shutdown ────────────────────────────────────────────────────────
+async def _xray_xhttp_usage_accounting_loop():
+    """Account native XHTTP traffic from Xray StatsService and enforce quota/expiry."""
+    previous: dict[str, dict[str, int]] = {}
+    blocked_applied: set[str] = set()
+    while True:
+        await asyncio.sleep(5)
+        try:
+            from xray_core import get_xray_status, read_xray_user_traffic, sync_xray
+            if not get_xray_status().get("running"):
+                continue
+            async with LINKS_LOCK:
+                xhttp_links = {
+                    uid: dict(link) for uid, link in LINKS.items()
+                    if isinstance(link, dict)
+                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up"}
+                }
+            if not xhttp_links:
+                previous.clear()
+                blocked_applied.clear()
+                continue
+
+            counters = await asyncio.to_thread(read_xray_user_traffic)
+            changed = False
+            needs_sync = False
+            async with LINKS_LOCK:
+                for uid, link in xhttp_links.items():
+                    live = LINKS.get(uid)
+                    if not isinstance(live, dict):
+                        continue
+                    current = counters.get(uid, {"uplink": 0, "downlink": 0})
+                    prior = previous.get(uid, {"uplink": 0, "downlink": 0})
+                    delta = 0
+                    for direction in ("uplink", "downlink"):
+                        now_value = max(0, int(current.get(direction, 0)))
+                        old_value = max(0, int(prior.get(direction, 0)))
+                        delta += now_value - old_value if now_value >= old_value else now_value
+                    previous[uid] = {
+                        "uplink": max(0, int(current.get("uplink", 0))),
+                        "downlink": max(0, int(current.get("downlink", 0))),
+                    }
+                    if delta:
+                        live["used_bytes"] = max(0, int(live.get("used_bytes", 0))) + delta
+                        changed = True
+                    allowed = is_link_allowed(live)
+                    if not allowed and uid not in blocked_applied:
+                        needs_sync = True
+                        blocked_applied.add(uid)
+                    elif allowed:
+                        blocked_applied.discard(uid)
+
+                current_ids = set(xhttp_links)
+                blocked_applied.intersection_update(current_ids)
+                previous = {uid: value for uid, value in previous.items() if uid in current_ids}
+                snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+
+            if changed:
+                await save_state()
+            if needs_sync:
+                await asyncio.to_thread(sync_xray, snapshot)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.debug("XHTTP traffic accounting will retry: %s", exc)
+
+
+async def _ensure_xray_usage_task():
+    global XRAY_USAGE_TASK
+    if XRAY_USAGE_TASK is not None and not XRAY_USAGE_TASK.done():
+        return
+    try:
+        from xray_core import get_xray_status
+        if get_xray_status().get("running"):
+            XRAY_USAGE_TASK = asyncio.create_task(_xray_xhttp_usage_accounting_loop())
+    except Exception as exc:
+        logger.debug("Could not start XHTTP traffic accounting: %s", exc)
+
+
 @app.on_event("startup")
 async def startup():
     global http_client
@@ -463,9 +541,11 @@ async def startup():
         await save_state()
 
     await ensure_default_link()
+    global XRAY_USAGE_TASK
     try:
-        from xray_core import sync_xray
+        from xray_core import sync_xray, get_xray_status
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core startup sync failed: %s", exc)
 
@@ -482,7 +562,14 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    global http_client
+    global http_client, XRAY_USAGE_TASK
+    if XRAY_USAGE_TASK:
+        XRAY_USAGE_TASK.cancel()
+        try:
+            await XRAY_USAGE_TASK
+        except asyncio.CancelledError:
+            pass
+        XRAY_USAGE_TASK = None
     if http_client:
         await http_client.aclose()
     try:
@@ -777,6 +864,7 @@ async def remove_link(uid: str) -> str | None:
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after delete failed: %s", exc)
     log_activity("delete", f"کانفیگ «{label}» حذف شد", "warn")
@@ -851,6 +939,7 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after status change failed: %s", exc)
     log_activity("link", f"وضعیت کانفیگ «{uid[:8]}» به {'فعال' if active else 'غیرفعال'} تغییر یافت", "ok")
@@ -2225,6 +2314,7 @@ async def make_link(
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after create failed: %s", exc)
     log_activity("create", f"کانفیگ «{link_data['label']}» ({proto}) ساخته شد", "ok")
@@ -2241,6 +2331,7 @@ async def reset_link_usage_helper(uid: str):
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after usage reset failed: %s", exc)
     log_activity("reset", f"مصرف کانفیگ «{link.get('label', uid[:8])}» صفر شد", "info")
@@ -2269,6 +2360,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after renewal failed: %s", exc)
     log_activity("renew", f"کانفیگ «{link.get('label', uid[:8])}» برای {int(days)} روز تمدید شد", "ok")
@@ -2377,6 +2469,7 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after update failed: %s", exc)
     log_activity("update", f"کانفیگ «{link.get('label', uid[:8])}» ویرایش شد", "info")
@@ -2875,6 +2968,7 @@ async def api_inbounds_sync(_=Depends(require_auth)):
     async with LINKS_LOCK:
         snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
     status = await asyncio.to_thread(sync_xray, snapshot)
+    await _ensure_xray_usage_task()
     return {
         **build_inbound_inventory(snapshot),
         "xray": status,
