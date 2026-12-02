@@ -583,7 +583,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "Security Code",
         btnText: "Sign In to Dashboard",
         loggingIn: "Signing in...",
-        devBy: "کدنویسی شده توسط <strong>آقا محمد</strong> · POMP NET MOHAMMAD",
+        devBy: "Developed by <strong>POMP NET MOHAMMAD</strong>",
         langBtn: "فارسی",
       },
       fa: {
