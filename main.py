@@ -204,9 +204,28 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(legacy, stored)
 
 
+def _initial_admin_password() -> str:
+    configured = os.environ.get("ADMIN_PASSWORD", "").strip()
+    if configured:
+        return configured
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    password_file = DATA_DIR / ".initial_admin_password"
+    if password_file.exists():
+        existing = password_file.read_text(encoding="utf-8").strip()
+        if existing:
+            return existing
+    generated = secrets.token_urlsafe(24)
+    fd = os.open(password_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as handle:
+        handle.write(generated)
+    logger.warning("No ADMIN_PASSWORD was configured. One-time initial admin password: %s", generated)
+    return generated
+
+
+INITIAL_ADMIN_PASSWORD = _initial_admin_password()
 AUTH = {
     "username": os.environ.get("ADMIN_USERNAME", "admin"),
-    "password_hash": hash_password(os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(32)),
+    "password_hash": hash_password(INITIAL_ADMIN_PASSWORD),
 }
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
