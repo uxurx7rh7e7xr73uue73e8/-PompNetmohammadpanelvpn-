@@ -36,6 +36,11 @@ jobs:
         run: python -m compileall -q .
       - name: Run smoke tests
         run: python -m unittest discover -s tests -v
+      - name: Validate production Docker Compose configuration
+        run: |
+          PANEL_DOMAIN=ci.example.test ACME_EMAIL=ci@example.test docker compose config --quiet
+      - name: Build production Docker image
+        run: docker build --tag pompnet-ci:latest .
       - name: Verify required runtime files
         run: |
           test -f main.py
