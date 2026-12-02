@@ -17,6 +17,11 @@ XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
 XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", str(DATA_DIR / "xray-config.json")))
 XRAY_ENABLED = os.environ.get("XRAY_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
 XRAY_TEST_ALLOW_LOOPBACK = os.environ.get("XRAY_TEST_ALLOW_LOOPBACK", "false").strip().lower() in {"1", "true", "yes"}
+REALITY_PRIVATE_KEY = os.environ.get("REALITY_PRIVATE_KEY", "").strip()
+REALITY_SERVER_NAME = os.environ.get("REALITY_SERVER_NAME", "").strip()
+REALITY_SHORT_ID = os.environ.get("REALITY_SHORT_ID", "").strip()
+REALITY_LISTEN_PORT = int(os.environ.get("REALITY_LISTEN_PORT", "8443"))
+GRPC_SERVICE_NAME = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc").strip() or "pompnet-grpc"
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 _lock = threading.RLock()
 _process: subprocess.Popen | None = None
@@ -61,6 +66,8 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "trojan-ws": [],
         "xhttp-packet-up": [],
         "xhttp-stream-up": [],
+        "vless-grpc": [],
+        "vless-reality": [],
     }
     for uid, link in links.items():
         if not isinstance(link, dict) or not _link_is_eligible(link) or not _valid_uuid(uid):
@@ -70,9 +77,12 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             if proto == "trojan-ws":
                 groups[proto].append({"password": uid, "email": "pompnet-" + uid, "level": 0})
             elif proto == "vmess-ws":
-                groups[proto].append({"id": uid, "alterId": 0, "email": "pompnet-" + uid[:8], "level": 0})
+                groups[proto].append({"id": uid, "alterId": 0, "email": "pompnet-" + uid, "level": 0})
             else:
-                groups[proto].append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
+                client = {"id": uid, "email": "pompnet-" + uid, "level": 0}
+                if proto == "vless-reality":
+                    client["flow"] = "xtls-rprx-vision"
+                groups[proto].append(client)
 
     inbounds = []
     if groups["vless-ws"]:
@@ -101,6 +111,32 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 "wsSettings": {"path": "/trojan"},
             },
         })
+    if groups["vless-grpc"]:
+        inbounds.append({
+            "tag": "pompnet-vless-grpc", "listen": "0.0.0.0", "port": 10005,
+            "protocol": "vless",
+            "settings": {"clients": groups["vless-grpc"], "decryption": "none"},
+            "streamSettings": {
+                "network": "grpc", "security": "none",
+                "grpcSettings": {"serviceName": GRPC_SERVICE_NAME, "multiMode": False},
+            },
+        })
+
+    if groups["vless-reality"] and REALITY_PRIVATE_KEY and REALITY_SERVER_NAME and REALITY_SHORT_ID:
+        inbounds.append({
+            "tag": "pompnet-vless-reality", "listen": "0.0.0.0", "port": REALITY_LISTEN_PORT,
+            "protocol": "vless",
+            "settings": {"clients": groups["vless-reality"], "decryption": "none"},
+            "streamSettings": {
+                "network": "raw", "security": "reality",
+                "realitySettings": {
+                    "show": False, "dest": os.environ.get("REALITY_DEST", REALITY_SERVER_NAME + ":443"),
+                    "xver": 0, "serverNames": [REALITY_SERVER_NAME],
+                    "privateKey": REALITY_PRIVATE_KEY, "shortIds": [REALITY_SHORT_ID],
+                },
+            },
+        })
+
     for mode, port in (("packet-up", 10002), ("stream-up", 10003)):
         proto = "xhttp-" + mode
         clients = groups[proto]
@@ -161,6 +197,10 @@ def build_inbound_inventory(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
         network = stream["network"]
         if network == "ws":
             path = stream["wsSettings"]["path"]
+        elif network == "grpc":
+            path = "/" + stream["grpcSettings"]["serviceName"]
+        elif network == "raw":
+            path = ""
         else:
             path = stream["xhttpSettings"]["path"]
         inventory.append({
@@ -171,6 +211,7 @@ def build_inbound_inventory(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "port": inbound["port"],
             "path": path,
             "mode": stream.get("xhttpSettings", {}).get("mode"),
+            "security": stream.get("security", "none"),
             "active_users": len(clients),
             "enabled": bool(clients),
             "managed_by": "xray-core",
@@ -293,7 +334,7 @@ def get_xray_status() -> dict[str, Any]:
             "managed_users": _last_user_count,
             "config_path": str(XRAY_CONFIG),
             "error": _last_error,
-            "note": "VLESS/Trojan WebSocket listeners are local Xray inbounds reached through the authenticated panel bridge; XHTTP packet-up/stream-up use native Xray inbounds behind internal Caddy h2c routes.",
+            "note": "Native Xray listeners include WebSocket, XHTTP, gRPC and (when REALITY keys are configured) VLESS REALITY. Public routing and client connectivity must be verified on the deployed host.",
         }
 
 
