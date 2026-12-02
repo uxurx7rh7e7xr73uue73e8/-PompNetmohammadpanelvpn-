@@ -72,7 +72,7 @@
 ### 🌐 Hysteria2 و TUIC — سرور native sing-box
 
 - نسخه Docker، باینری sing-box را نصب می‌کند و singbox_core.py از کاربران واقعی ذخیره‌شده در پنل، فایل کانفیگ با مجوز 0600 می‌سازد.
-- Hysteria2 روی UDP/8444 و TUIC روی UDP/8445 اجرا می‌شوند؛ هر دو از TLS با ALPN برابر h3 و گواهی دامنه استفاده می‌کنند.
+- Hysteria2 روی UDP/443 (با listener داخلی 8444) و TUIC روی UDP/8445 اجرا می‌شوند؛ هر دو از TLS با ALPN برابر h3 و گواهی دامنه استفاده می‌کنند.
 - مسیر پیش‌فرض گواهی‌ها روی Volume پایدار: /data/tls/fullchain.pem و /data/tls/privkey.pem. در صورت نیاز SINGBOX_CERT_FILE و SINGBOX_KEY_FILE را تنظیم کنید.
 - متغیرهای قابل تنظیم: HYSTERIA2_LISTEN_PORT, TUIC_LISTEN_PORT, HYSTERIA2_PUBLIC_PORT, TUIC_PUBLIC_PORT, TUIC_CONGESTION_CONTROL, HYSTERIA2_MASQUERADE_URL, SINGBOX_ENABLED.
 - گواهی را از مسیر امن روی Volume قرار دهید؛ هرگز private key را در GitHub، README یا چت قرار ندهید. دامنه گواهی باید با نام دامنه‌ای که در کانفیگ کلاینت استفاده می‌شود مطابقت داشته باشد.
@@ -335,7 +335,7 @@ CI پروژه تست‌های Smoke و بررسی‌های خودکار تعری
 - مسیر بررسی سلامت وب: `/health`.
 
 ### تفکیک پورت‌ها — مهم
-پورت عمومی TCP/443 توسط Caddy و TLS مدیریت می‌شود. مسیرهای پنل و WebSocket به برنامه روی 8080 می‌روند؛ gRPC از مسیر `/pompnet-grpc` به inbound داخلی 10005 و XHTTP به inboundهای 10002/10003 از طریق h2c هدایت می‌شود. پورت REALITY به‌صورت TCP/8443 جداگانه publish می‌شود. پورت‌های داخلی 10002/10003/10005 مستقیماً روی اینترنت منتشر نمی‌شوند. Hysteria2 و TUIC از UDP/8444 و UDP/8445 مستقل استفاده می‌کنند و TLS آن‌ها از فایل‌های SINGBOX_CERT_FILE و SINGBOX_KEY_FILE می‌آید. این طراحی نیازمند DNS، گواهی معتبر، فایروال TCP/UDP و اجرای سرویس‌هاست؛ اتصال واقعی کلاینت باید جداگانه آزمایش شود.
+پورت عمومی TCP/443 توسط Caddy و TLS مدیریت می‌شود. مسیرهای پنل و WebSocket به برنامه روی 8080 می‌روند؛ gRPC از مسیر `/pompnet-grpc` به inbound داخلی 10005 و XHTTP به inboundهای 10002/10003 از طریق h2c هدایت می‌شود. پورت REALITY به‌صورت TCP/8443 جداگانه publish می‌شود. پورت‌های داخلی 10002/10003/10005 مستقیماً روی اینترنت منتشر نمی‌شوند. Hysteria2 از UDP/443 و TUIC از UDP/8445 مستقل استفاده می‌کنند و TLS آن‌ها از فایل‌های SINGBOX_CERT_FILE و SINGBOX_KEY_FILE می‌آید. این طراحی نیازمند DNS، گواهی معتبر، فایروال TCP/UDP و اجرای سرویس‌هاست؛ اتصال واقعی کلاینت باید جداگانه آزمایش شود.
 
 ### CI
 GitHub Actions موجود، کامپایل فایل‌های Python و تست‌های برنامه را روی Push و Pull Request اجرا می‌کند. فقط نتیجه واقعی آخرین اجرای Actions را ملاک وضعیت تست قرار دهید.
