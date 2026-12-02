@@ -625,7 +625,7 @@ def generate_config_link(
     else:
         # XHTTP
         mode = protocol.replace("xhttp-", "")
-        path = f"/xhttp-siz10/{mode}/{uuid}"
+        path = f"/xhttp-{mode}"
         params = {
             "encryption": "none",
             "security": "tls",
@@ -910,12 +910,13 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     udp: true
     tls: true
     sni: {host}
+    alpn: [h2]
     client-fingerprint: {fp}
-    network: h2
-    h2-opts:
-      host:
-        - {host}
-      path: "/xhttp-siz10/{mode}/{uid}"
+    network: xhttp
+    xhttp-opts:
+      host: {host}
+      path: "/xhttp-{mode}"
+      mode: {mode}
 """)
 
     proxies_str = "\n".join(proxies_yaml) if proxies_yaml else "  []"
