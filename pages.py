@@ -2028,7 +2028,7 @@ body{font-size:15px}
       <div class="card-title"><i class="ti ti-lock"></i> رمزنگاری</div>
       <div class="sr"><span class="sr-k"><i class="ti ti-certificate"></i> HTTPS عمومی</span><span class="sr-v">وابسته به دامنه و TLS میزبان · تأیید زنده نشده</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-fingerprint"></i> Fingerprint</span><span class="sr-v">Chrome Spoof</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-network"></i> Handlerهای وب</span><span class="sr-v">VLESS/WS · Trojan/WS · XHTTP؛ بدون Xray Core</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-network"></i> Handlerهای وب</span><span class="sr-v">VLESS/Trojan WebSocket bridge · XHTTP native Xray</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-key"></i> هش رمز</span><span class="sr-v">SHA-256+Salt</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-cookie"></i> سشن</span><span class="sr-v">HttpOnly · 7 روز</span></div>
     </div>
@@ -2949,8 +2949,8 @@ async function refreshRuntimeCapabilities(){
     const rows=[
       ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
       ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
-      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'Bridge برنامه ثبت شده؛ تست کلاینت لازم است':'Handler در دسترس نیست'],
-      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'Bridge برنامه ثبت شده؛ تست کلاینت لازم است':'Handler در دسترس نیست'],
+      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'inbound بومی Xray؛ تست کلاینت لازم است':'پیاده‌سازی نشده'],
+      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'inbound بومی Xray؛ تست کلاینت لازم است':'پیاده‌سازی نشده'],
       ['Xray Core',d.xray_core?'در حال اجرا':'متوقف یا در دسترس نیست'],
       ['VMess / REALITY / Hysteria2 / TUIC',d.protocols?.vmess||d.protocols?.['vless-reality']||d.protocols?.hysteria2||d.protocols?.tuic?'فعال':'در این نسخه پیاده‌سازی نشده'],
       ['UDP خام روی 443',d.udp_443?'پشتیبانی‌شده':'پشتیبانی نشده']
