@@ -772,22 +772,22 @@ class PanelSmokeTests(unittest.TestCase):
             asyncio.run(make_link(label="unsupported protocol test", protocol="vmess"))
         self.assertEqual(ctx.exception.status_code, 400)
 
-    def test_subscription_group_cannot_exceed_ten_configs(self):
+    def test_subscription_group_supports_up_to_five_hundred_configs(self):
         import asyncio
         from unittest.mock import AsyncMock, patch
         from fastapi import HTTPException
-        from main import make_link, SUBS, LINKS
-        sub_id = "ten-config-limit-test"
+        from main import make_link, SUBS, LINKS, MAX_SUB_LINKS
+        sub_id = "five-hundred-config-limit-test"
         original_sub = SUBS.get(sub_id)
         original_links = dict(LINKS)
-        SUBS[sub_id] = {"name": "Limit test", "link_ids": [f"existing-{i}" for i in range(10)]}
+        SUBS[sub_id] = {"name": "Capacity test", "link_ids": [f"existing-{i}" for i in range(MAX_SUB_LINKS)]}
         try:
             with patch("main.save_state", new=AsyncMock()):
                 with self.assertRaises(HTTPException) as ctx:
-                    asyncio.run(make_link(label="eleventh config", sub_id=sub_id, protocol="vless-ws"))
+                    asyncio.run(make_link(label="over-capacity config", sub_id=sub_id, protocol="vless-ws"))
                 self.assertEqual(ctx.exception.status_code, 400)
-                self.assertEqual(len(SUBS[sub_id]["link_ids"]), 10)
-                self.assertFalse(any(x.get("label") == "eleventh config" for x in LINKS.values()))
+                self.assertEqual(len(SUBS[sub_id]["link_ids"]), MAX_SUB_LINKS)
+                self.assertFalse(any(x.get("label") == "over-capacity config" for x in LINKS.values()))
         finally:
             if original_sub is None:
                 SUBS.pop(sub_id, None)
@@ -795,7 +795,6 @@ class PanelSmokeTests(unittest.TestCase):
                 SUBS[sub_id] = original_sub
             LINKS.clear()
             LINKS.update(original_links)
-
 
     def test_protocol_distribution_chart_uses_real_counts_not_fixed_demo_values(self):
         from pages import DASHBOARD_HTML
