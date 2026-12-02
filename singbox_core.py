@@ -38,8 +38,10 @@ def _eligible(link: dict[str, Any]) -> bool:
     if not isinstance(link, dict) or not link.get("active", True):
         return False
     try:
-        limit, used = int(link.get("limit_bytes") or 0), int(link.get("used_bytes") or 0)
-        if limit > 0 and used >= limit:
+        limit = int(link.get("limit_bytes") or 0)
+        # sing-box traffic counters are not yet wired into panel quota accounting.
+        # Fail closed for every capped Hysteria2/TUIC profile, not only exhausted ones.
+        if limit > 0:
             return False
     except (TypeError, ValueError):
         return False
