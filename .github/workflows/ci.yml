@@ -1,4 +1,5 @@
 name: POMP NET panel checks
+# Triggered on pushes to main, pull requests, and manual dispatch.
 
 on:
   push:
