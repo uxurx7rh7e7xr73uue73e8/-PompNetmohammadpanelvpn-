@@ -1146,17 +1146,8 @@ async def support_info():
 
 
 @app.post("/api/admin/support-card")
-async def save_support_card(request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    card_number = "".join(ch for ch in str(body.get("card_number", "")) if ch.isdigit())
-    if len(card_number) != 16:
-        raise HTTPException(status_code=400, detail="شماره کارت باید دقیقاً ۱۶ رقم باشد")
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    temporary = SUPPORT_CARD_FILE.with_suffix(".tmp")
-    temporary.write_text(card_number, encoding="utf-8")
-    os.chmod(temporary, 0o600)
-    temporary.replace(SUPPORT_CARD_FILE)
-    return {"ok": True, "configured": True, "cardholder": "آقای محمدی"}
+async def save_support_card(_=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="شماره کارت قفل است و امکان تغییر آن وجود ندارد")
 
 
 @app.get("/api/news")
@@ -1171,73 +1162,22 @@ async def list_admin_news(_=Depends(require_auth)):
     async with NEWS_LOCK:
         items = [dict(item) for item in NEWS.values()]
     items.sort(key=lambda item: item.get("created_at", ""), reverse=True)
-    return {"news": items, "count": len(items), "read_only": False}
+    return {"news": items, "count": len(items), "read_only": True}
 
 
 @app.post("/api/admin/news")
-async def create_admin_news(request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    title = str(body.get("title", "")).strip()[:120]
-    content = str(body.get("content", "")).strip()[:5000]
-    category = str(body.get("category", "اطلاعیه رسمی")).strip()[:60] or "اطلاعیه رسمی"
-    if len(title) < 3 or len(content) < 10:
-        raise HTTPException(status_code=400, detail="عنوان باید حداقل ۳ و متن خبر حداقل ۱۰ نویسه باشد")
-    published = body.get("published", True)
-    if not isinstance(published, bool):
-        raise HTTPException(status_code=400, detail="وضعیت انتشار نامعتبر است")
-    news_id = secrets.token_urlsafe(12)
-    now = datetime.now().isoformat()
-    item = {"id": news_id, "title": title, "content": content, "category": category,
-            "published": published, "created_at": now, "published_at": now if published else None}
-    async with NEWS_LOCK:
-        NEWS[news_id] = item
-    await save_state()
-    log_activity("news", f"خبر «{title}» {'منتشر شد' if published else 'به‌صورت پیش‌نویس ذخیره شد'}", "ok")
-    return {"ok": True, "news": item}
+async def create_admin_news(_=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="بخش اخبار قفل است و امکان ثبت خبر جدید وجود ندارد")
 
 
 @app.patch("/api/admin/news/{news_id}")
-async def update_admin_news(news_id: str, request: Request, _=Depends(require_auth)):
-    body = await request.json()
-    async with NEWS_LOCK:
-        item = NEWS.get(news_id)
-        if not item:
-            raise HTTPException(status_code=404, detail="خبر پیدا نشد")
-        if "title" in body:
-            title = str(body["title"]).strip()[:120]
-            if len(title) < 3: raise HTTPException(status_code=400, detail="عنوان خبر کوتاه است")
-            item["title"] = title
-        if "content" in body:
-            content = str(body["content"]).strip()[:5000]
-            if len(content) < 10: raise HTTPException(status_code=400, detail="متن خبر کوتاه است")
-            item["content"] = content
-        if "category" in body:
-            item["category"] = str(body["category"]).strip()[:60] or "اطلاعیه رسمی"
-        if "published" in body:
-            if not isinstance(body["published"], bool):
-                raise HTTPException(status_code=400, detail="وضعیت انتشار نامعتبر است")
-            was_published = bool(item.get("published", True))
-            item["published"] = body["published"]
-            if body["published"] and not was_published:
-                item["published_at"] = datetime.now().isoformat()
-            elif not body["published"]:
-                item["published_at"] = None
-        item["updated_at"] = datetime.now().isoformat()
-        result = dict(item)
-    await save_state()
-    log_activity("news", f"خبر «{result['title']}» ویرایش شد", "info")
-    return {"ok": True, "news": result}
+async def update_admin_news(news_id: str, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="بخش اخبار قفل است و امکان ویرایش خبر وجود ندارد")
 
 
 @app.delete("/api/admin/news/{news_id}")
 async def delete_admin_news(news_id: str, _=Depends(require_auth)):
-    async with NEWS_LOCK:
-        item = NEWS.pop(news_id, None)
-    if not item:
-        raise HTTPException(status_code=404, detail="خبر پیدا نشد")
-    await save_state()
-    log_activity("news", f"خبر «{item.get('title', news_id)}» حذف شد", "warn")
-    return {"ok": True}
+    raise HTTPException(status_code=403, detail="بخش اخبار قفل است و امکان حذف خبر وجود ندارد")
 
 
 @app.post("/api/representatives/{rep_id}/credentials")
@@ -1663,7 +1603,6 @@ async def download_backup(_=Depends(require_auth)):
             "subs": dict(SUBS),
             "representatives": dict(REPRESENTATIVES),
             "news": dict(NEWS),
-            "support_card_number": _get_support_card_number(),
             "telegram": {k: v for k, v in BOT_SETTINGS.items() if k != "token"},
             "author": "POMP NET MOHAMMAD · SUPER JINX",
         }
@@ -1690,7 +1629,6 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
         "links": LINKS,
         "subs": SUBS,
         "representatives": REPRESENTATIVES,
-        "news": NEWS,
     }
     incoming = {}
     for key in fields:
@@ -1706,13 +1644,8 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
     if "telegram" in body and not isinstance(body["telegram"], dict):
         raise HTTPException(status_code=400, detail="تنظیمات تلگرام در بکاپ نامعتبر است")
 
-    card = None
-    if "support_card_number" in body:
-        card = "".join(ch for ch in str(body.get("support_card_number", "")) if ch.isdigit())
-        if card and len(card) != 16:
-            raise HTTPException(status_code=400, detail="شماره کارت ذخیره‌شده در بکاپ معتبر نیست")
-
-    async with SUBS_LOCK, LINKS_LOCK, REPRESENTATIVES_LOCK, NEWS_LOCK:
+    # News and support-card settings are intentionally immutable and ignored during restore.
+    async with SUBS_LOCK, LINKS_LOCK, REPRESENTATIVES_LOCK:
         for key, values in incoming.items():
             target = fields[key]
             target.clear()
@@ -1724,20 +1657,10 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
                 if key in imported_telegram:
                     BOT_SETTINGS[key] = imported_telegram[key]
 
-    if card is not None:
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if card:
-            tmp_card = SUPPORT_CARD_FILE.with_suffix(".tmp")
-            tmp_card.write_text(card, encoding="utf-8")
-            os.chmod(tmp_card, 0o600)
-            tmp_card.replace(SUPPORT_CARD_FILE)
-        else:
-            SUPPORT_CARD_FILE.unlink(missing_ok=True)
-
     await save_state()
     counts = {key: len(values) for key, values in incoming.items()}
     log_activity("restore", "بکاپ با حفظ بخش‌های خارج از فایل بازیابی شد", "ok")
-    return {"ok": True, "restored": counts, "support_card_restored": card is not None}
+    return {"ok": True, "restored": counts, "news_restored": False, "support_card_restored": False}
 
 
 # ── Subscriptions ─────────────────────────────────────────────────────────────
