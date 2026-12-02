@@ -5,6 +5,7 @@ User credentials are derived from each persisted panel UUID; no demo users.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -29,7 +30,8 @@ _lock = threading.RLock()
 _process: subprocess.Popen | None = None
 _last_error = ""
 _last_count = 0
-_last_tags: list[str] = []\n_last_config_hash = ""
+_last_tags: list[str] = []
+_last_config_hash = ""
 
 
 def _eligible(link: dict[str, Any]) -> bool:
@@ -102,7 +104,7 @@ def _stop() -> None:
 
 
 def sync_singbox(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    global _last_error, _last_count, _last_tags, _last_config_hash
+    global _last_error, _last_count, _last_tags, _last_config_hash, _last_config_hash
     with _lock:
         cfg = build_singbox_config(links)
         _last_count = sum(len(x.get("users", [])) for x in cfg["inbounds"])
@@ -118,12 +120,18 @@ def sync_singbox(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             return get_singbox_status()
         if not CERT_FILE.is_file() or not KEY_FILE.is_file():
             _stop()
+            _last_config_hash = ""
             _last_error = f"TLS certificate/key missing; expected {CERT_FILE} and {KEY_FILE}"
             return get_singbox_status()
         if not cfg["inbounds"]:
             _stop()
+            _last_config_hash = ""
             _last_error = ""
             return get_singbox_status()
+        config_hash = hashlib.sha256(json.dumps(cfg, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        if _process is not None and _process.poll() is None and config_hash == _last_config_hash:
+            return get_singbox_status()
+        SINGBOX_CONFIG.parent.mkdir(parents=True, exist_ok=True)
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(prefix="sing-box-", suffix=".json", dir=str(SINGBOX_CONFIG.parent))
         try:
@@ -145,6 +153,7 @@ def sync_singbox(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             return get_singbox_status()
         _stop()
         _process = subprocess.Popen([binary, "run", "-c", str(SINGBOX_CONFIG)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        _last_config_hash = config_hash
         _last_error = ""
         return get_singbox_status()
 
