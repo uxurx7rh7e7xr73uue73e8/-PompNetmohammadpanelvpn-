@@ -205,7 +205,7 @@ def verify_password(pw: str, stored: str) -> bool:
 
 
 AUTH = {
-    "username": os.environ.get("ADMIN_USERNAME", "Amirparsa"),
+    "username": os.environ.get("ADMIN_USERNAME", "admin"),
     "password_hash": hash_password(os.environ.get("ADMIN_PASSWORD", "POMP NET MOHAMMAD")),
 }
 
