@@ -2935,11 +2935,12 @@ async function refreshRuntimeCapabilities(){
   try{
     const r=await authF('/api/runtime/capabilities');const d=await r.json();if(!r.ok)throw new Error('capability status unavailable');
     const rows=[
-      ['VLESS · WebSocket',d.handlers?.['vless-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['Trojan · WebSocket',d.handlers?.['trojan-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['XHTTP',d.handlers?.xhttp?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['Xray Core',d.xray_core?'نصب‌شده':'نصب نشده'],
-      ['VMess / Hysteria2 / TUIC / REALITY',d.extended_protocols?'فعال':'در این نسخه پیاده‌سازی نشده'],
+      ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
+      ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
+      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
+      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
+      ['Xray Core',d.xray_core?'در حال اجرا':'متوقف یا در دسترس نیست'],
+      ['VMess / REALITY / Hysteria2 / TUIC',d.protocols?.vmess||d.protocols?.['vless-reality']||d.protocols?.hysteria2||d.protocols?.tuic?'فعال':'در این نسخه پیاده‌سازی نشده'],
       ['UDP خام روی 443',d.udp_443?'پشتیبانی‌شده':'پشتیبانی نشده']
     ];
     box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
