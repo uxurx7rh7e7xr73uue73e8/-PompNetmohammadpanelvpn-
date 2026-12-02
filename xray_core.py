@@ -8,6 +8,7 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
 XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", str(DATA_DIR / "xray-config.json")))
 XRAY_ENABLED = os.environ.get("XRAY_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
+XRAY_TEST_ALLOW_LOOPBACK = os.environ.get("XRAY_TEST_ALLOW_LOOPBACK", "false").strip().lower() in {"1", "true", "yes"}
 _lock = threading.RLock()
 _process: subprocess.Popen | None = None
 _last_error = ""
@@ -33,9 +34,13 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
         inbounds.append({"tag":"pompnet-trojan-ws","listen":"127.0.0.1","port":10001,"protocol":"trojan",
             "settings":{"clients":trojan},
             "streamSettings":{"network":"ws","security":"none","wsSettings":{"path":"/trojan"}}})
+    routing_rules = []
+    if XRAY_TEST_ALLOW_LOOPBACK:
+        # CI-only exception for the local TCP echo test; disabled in production by default.
+        routing_rules.append({"type":"field","ip":["127.0.0.1/32"],"port":"19090","outboundTag":"direct"})
     return {"log":{"loglevel":"info","access":str(DATA_DIR / "xray-access.log"),"error":str(DATA_DIR / "xray-error.log")},"inbounds":inbounds,
             "outbounds":[{"tag":"direct","protocol":"freedom","settings":{}}],
-            "routing":{"domainStrategy":"AsIs","rules":[]}}
+            "routing":{"domainStrategy":"AsIs","rules":routing_rules}}
 
 def _write_config(config):
     XRAY_CONFIG.parent.mkdir(parents=True, exist_ok=True)
