@@ -103,6 +103,28 @@ class VPNTransportIntegrationTests(unittest.TestCase):
 
         asyncio.run(run())
 
+    def test_vless_header_rejects_uuid_that_does_not_match_the_selected_account(self):
+        import relay_vless
+        expected_uuid = "11111111-2222-4333-8444-555555555555"
+        attacker_uuid = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+        header = b"\\x00" + bytes.fromhex(attacker_uuid.replace("-", "")) + b"\\x00\\x01\\x01\\xbb\\x01\\x7f\\x00\\x00\\x01"
+
+        async def run():
+            with self.assertRaisesRegex(ValueError, "VLESS UUID mismatch"):
+                await relay_vless.parse_vless_header(header, expected_uuid)
+
+        asyncio.run(run())
+
+    def test_vless_header_rejects_invalid_configured_uuid(self):
+        import relay_vless
+        header = b"\\x00" + (b"\\x11" * 16) + b"\\x00\\x01\\x01\\xbb\\x01\\x7f\\x00\\x00\\x01"
+
+        async def run():
+            with self.assertRaisesRegex(ValueError, "invalid configured VLESS UUID"):
+                await relay_vless.parse_vless_header(header, "not-a-uuid")
+
+        asyncio.run(run())
+
 
 if __name__ == "__main__":
     unittest.main()
