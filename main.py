@@ -37,6 +37,7 @@ if __name__ == "__main__":
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [POMP NET MOHAMMAD] %(message)s")
 APP_NAME = "Panel POMP NET MOHAMMAD"
 APP_VERSION = "1.0.0.0"
+MAX_SUB_LINKS = 500  # Hard safety ceiling; normal groups can contain all selected configs.
 logger = logging.getLogger("POMP NET MOHAMMAD")
 IRAN_TZ = ZoneInfo("Asia/Tehran")
 
@@ -1527,8 +1528,8 @@ async def representative_update_sub(sub_id: str, request: Request, rep=Depends(r
             sub["password_hash"] = hash_password(password) if password else None
         if "link_ids" in body:
             requested = list(dict.fromkeys(str(x) for x in body["link_ids"])) if isinstance(body["link_ids"], list) else None
-            if requested is None or len(requested) > 10:
-                raise HTTPException(status_code=400, detail="فهرست کانفیگ‌ها نامعتبر است؛ حداکثر ۱۰ مورد")
+            if requested is None or len(requested) > MAX_SUB_LINKS:
+                raise HTTPException(status_code=400, detail="فهرست کانفیگ‌ها نامعتبر است؛ حداکثر ۵۰۰ مورد")
             async with LINKS_LOCK:
                 if any(lid not in LINKS or LINKS[lid].get("owner_rep_id") != rep.get("id") for lid in requested):
                     raise HTTPException(status_code=403, detail="فقط کانفیگ‌های متعلق به خودتان را می‌توانید به گروه اضافه کنید")
@@ -1567,8 +1568,8 @@ async def representative_assign_link(sub_id: str, request: Request, rep=Depends(
                 raise HTTPException(status_code=403, detail="کانفیگ متعلق به این نماینده نیست")
             ids = sub.setdefault("link_ids", [])
             if action == "add":
-                if link_id not in ids and len(ids) >= 10:
-                    raise HTTPException(status_code=400, detail="هر گروه حداکثر ۱۰ کانفیگ دارد")
+                if link_id not in ids and len(ids) >= MAX_SUB_LINKS:
+                    raise HTTPException(status_code=400, detail="هر گروه حداکثر ۵۰۰ کانفیگ دارد")
                 previous_sub = link.get("sub_id")
                 if previous_sub and previous_sub != sub_id and previous_sub in SUBS:
                     SUBS[previous_sub]["link_ids"] = [x for x in SUBS[previous_sub].get("link_ids", []) if x != link_id]
@@ -1874,7 +1875,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
 
     host = get_host(request)
     sub_origin = f"https://{host}:443"
-    link_ids = list(sub.get("link_ids", []))[:10]
+    link_ids = list(sub.get("link_ids", []))[:MAX_SUB_LINKS]
     valid_links = []
 
     async with LINKS_LOCK:
@@ -2301,8 +2302,8 @@ async def make_link(
                 link_data["owner_rep_id"] = owner_rep_id
             async with LINKS_LOCK:
                 group_link_ids = sub.setdefault("link_ids", [])
-                if uid not in group_link_ids and len(group_link_ids) >= 10:
-                    raise HTTPException(status_code=400, detail="هر گروه اشتراک حداکثر ۱۰ کانفیگ می‌پذیرد")
+                if uid not in group_link_ids and len(group_link_ids) >= MAX_SUB_LINKS:
+                    raise HTTPException(status_code=400, detail="هر گروه اشتراک حداکثر ۵۰۰ کانفیگ می‌پذیرد")
                 LINKS[uid] = link_data
                 if uid not in group_link_ids:
                     group_link_ids.append(uid)
@@ -2538,7 +2539,7 @@ async def list_subs(request: Request, _=Depends(require_auth)):
             item["sub_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}"
             item["clash_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}/clash"
             item["singbox_url"] = f"https://{host}/sub-group/{sub.get('uuid_key')}/singbox"
-            link_ids = list(sub.get("link_ids", []))[:10]
+            link_ids = list(sub.get("link_ids", []))[:MAX_SUB_LINKS]
             async with LINKS_LOCK:
                 group_links = [LINKS[lid] for lid in link_ids if lid in LINKS]
             item["links_count"] = len(group_links)
@@ -2562,8 +2563,8 @@ async def patch_sub(sub_id: str, request: Request, _=Depends(require_auth)):
             sub["desc"] = str(body["desc"]).strip()[:200]
         if "link_ids" in body and isinstance(body["link_ids"], list):
             requested = list(dict.fromkeys(str(x) for x in body["link_ids"]))
-            if len(requested) > 10:
-                raise HTTPException(status_code=400, detail="هر گروه حداکثر می‌تواند ۱۰ کانفیگ داشته باشد")
+            if len(requested) > MAX_SUB_LINKS:
+                raise HTTPException(status_code=400, detail="هر گروه حداکثر می‌تواند ۵۰۰ کانفیگ داشته باشد")
             async with LINKS_LOCK:
                 missing = [x for x in requested if x not in LINKS]
                 if missing:
@@ -2615,8 +2616,8 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
                 raise HTTPException(status_code=404, detail="کانفیگ یافت نشد")
             lids = sub.setdefault("link_ids", [])
             if action == "add":
-                if link_id not in lids and len(lids) >= 10:
-                    raise HTTPException(status_code=400, detail="ظرفیت گروه تکمیل است؛ حداکثر ۱۰ کانفیگ مجاز است")
+                if link_id not in lids and len(lids) >= MAX_SUB_LINKS:
+                    raise HTTPException(status_code=400, detail="ظرفیت گروه تکمیل است؛ حداکثر ۵۰۰ کانفیگ مجاز است")
                 old_sub_id = link.get("sub_id")
                 if old_sub_id and old_sub_id != sub_id and old_sub_id in SUBS:
                     old_sub = SUBS[old_sub_id]
@@ -2660,7 +2661,7 @@ async def public_sub_data(uuid_key: str, request: Request):
     host = get_host(request)
     sub_origin = f"https://{host}:443"
     if sub:
-        link_ids = list(sub.get("link_ids", []))[:10]
+        link_ids = list(sub.get("link_ids", []))[:MAX_SUB_LINKS]
         display_name = sub.get("name") or "POMP NET MOHAMMAD"
         description = sub.get("desc") or ""
         is_single = False
