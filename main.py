@@ -1093,9 +1093,9 @@ async def runtime_capabilities(_=Depends(require_auth)):
         "handlers": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
-            "xhttp": "pompnet-xhttp-packet-up" in inbound_tags or "pompnet-xhttp-stream-up" in inbound_tags,
-            "xhttp-packet-up": "pompnet-xhttp-packet-up" in inbound_tags,
-            "xhttp-stream-up": "pompnet-xhttp-stream-up" in inbound_tags,
+            "xhttp": True,
+            "xhttp-packet-up": True,
+            "xhttp-stream-up": True,
         },
         "protocols": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
