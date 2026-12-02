@@ -477,27 +477,45 @@ async def shutdown():
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+def _normalize_public_host(value: str) -> str:
+    """Return a hostname only; accept either a bare domain or an https:// URL."""
+    raw = (value or "").strip().split(",", 1)[0].strip()
+    if not raw:
+        return ""
+    try:
+        parsed = urlsplit(raw if "://" in raw else "//" + raw)
+        host = (parsed.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return ""
+    if not host or len(host) > 253:
+        return ""
+    labels = host.split(".")
+    if any(
+        not label or len(label) > 63 or label[0] == "-" or label[-1] == "-"
+        or any(not (ch.isalnum() or ch == "-") for ch in label)
+        for label in labels
+    ):
+        return ""
+    return host
+
+
 def get_host(request: Request | None = None) -> str:
+    # Configured public domain is authoritative. Never let an arbitrary Host
+    # header poison generated VLESS/subscription URLs or mutate global state.
     configured = (
-        os.environ.get("PANEL_DOMAIN", "").strip()
-        or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
-        or str(CONFIG.get("host") or "").strip()
+        _normalize_public_host(os.environ.get("PANEL_DOMAIN", ""))
+        or _normalize_public_host(os.environ.get("RAILWAY_PUBLIC_DOMAIN", ""))
+        or _normalize_public_host(str(CONFIG.get("host") or ""))
     )
-    configured = configured.split(",", 1)[0].strip().lower().rstrip(".")
     allowed = set(ALLOWED_PUBLIC_HOSTS)
-    if configured and configured != "localhost":
+    if configured:
         allowed.add(configured)
 
-    if request is not None:
+    if request is not None and not configured:
         header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
         raw = request.headers.get(header_name, "").split(",", 1)[0].strip()
-        candidate = raw.split(":", 1)[0].strip().lower().rstrip(".")
-        valid_host = (
-            1 <= len(candidate) <= 253
-            and all(part and len(part) <= 63 and part[0] != "-" and part[-1] != "-" and all(ch.isalnum() or ch == "-" for ch in part) for part in candidate.split("."))
-        )
-        if valid_host and (not allowed or candidate in allowed):
-            CONFIG["host"] = candidate
+        candidate = _normalize_public_host(raw)
+        if candidate and candidate in allowed:
             return candidate
 
     return configured or "localhost"
