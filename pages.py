@@ -2428,16 +2428,15 @@ async function saveSubLinks(){
   if(!currentSubId)return;
   const link_ids=[...lmodalInSub];
   try{
+    // The backend PATCH is atomic: it updates both SUBS.link_ids and LINKS.sub_id.
     const r=await authF('/api/subs/'+currentSubId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({link_ids})});
-    if(!r.ok)throw new Error();
-    await Promise.all(lmodalLinks.map(l=>
-      authF('/api/links/'+l.uuid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub_id:lmodalInSub.has(l.uuid)?currentSubId:null})})
-    ));
+    if(!r.ok)throw new Error('ذخیره گروه ناموفق بود');
     closeModal('modal-links');
-    toast('کانفیگ‌های گروه ذخیره شدند ✓','ok');
-    loadSubs();loadLinks();
-  }catch(e){toast('خطا در ذخیره','err')}
+    toast('کانفیگ‌های گروه به‌صورت یکپارچه ذخیره شدند ✓','ok');
+    await Promise.all([loadSubs(),loadLinks()]);
+  }catch(e){toast(e.message||'خطا در ذخیره','err')}
 }
+
 async function loadSubsPage(){
   document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all';
   try{
