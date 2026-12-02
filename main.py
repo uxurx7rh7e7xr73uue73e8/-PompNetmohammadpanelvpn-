@@ -35,7 +35,7 @@ if __name__ == "__main__":
     sys.modules.setdefault("main", sys.modules[__name__])
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [POMP NET MOHAMMAD] %(message)s")
-APP_NAME = "Panel POMP NET MOHAMMAD"
+APP_NAME = "POMP NET MOHAMMAD · SUPER JINX 2"
 APP_VERSION = "1.0.0.0"
 MAX_SUB_LINKS = 500  # Hard safety ceiling; normal groups can contain all selected configs.
 logger = logging.getLogger("POMP NET MOHAMMAD")
