@@ -42,11 +42,11 @@ async def wait_for_log(log_file: Path, marker: str, timeout: float = 5.0):
 
 async def verify_vless_request(url: str, uid: str, label: str, log_file: Path):
     header = (
-        b"\\x00"
+        b"\x00"
         + bytes.fromhex(uid.replace("-", ""))
-        + b"\\x00\\x01"
+        + b"\x00\x01"
         + TARGET_PORT.to_bytes(2, "big")
-        + b"\\x01"
+        + b"\x01"
         + socket.inet_aton("127.0.0.1")
     )
     marker = f"received request for tcp:127.0.0.1:{TARGET_PORT}"
@@ -74,7 +74,7 @@ async def run():
         reader, writer = await asyncio.open_connection("127.0.0.1", TARGET_PORT)
         writer.write(b"POMP-NET-LOCAL-ECHO-SELF-TEST")
         await writer.drain()
-        received = await asyncio.wait_for(reader.readexactly(30), timeout=3)
+        received = await asyncio.wait_for(reader.readexactly(len(b"POMP-NET-LOCAL-ECHO-SELF-TEST")), timeout=3)
         assert received == b"POMP-NET-LOCAL-ECHO-SELF-TEST"
         writer.close()
         await writer.wait_closed()
