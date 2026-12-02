@@ -446,7 +446,8 @@ async def _ensure_xray_usage_task():
         return
     try:
         from xray_core import get_xray_status
-        await _ensure_xray_usage_task()
+        if get_xray_status().get("running"):
+            XRAY_USAGE_TASK = asyncio.create_task(_xray_xhttp_usage_accounting_loop())
     except Exception as exc:
         logger.debug("Could not start XHTTP traffic accounting: %s", exc)
 
@@ -545,8 +546,6 @@ async def startup():
         from xray_core import sync_xray, get_xray_status
         await asyncio.to_thread(sync_xray, LINKS)
         await _ensure_xray_usage_task()
-        if get_xray_status().get("running"):
-            XRAY_USAGE_TASK = asyncio.create_task(_xray_xhttp_usage_accounting_loop())
     except Exception as exc:
         logger.exception("Xray Core startup sync failed: %s", exc)
 
