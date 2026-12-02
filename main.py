@@ -2759,10 +2759,24 @@ app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
 
 async def _xray_websocket_bridge(websocket, uid: str, inbound: str):
     import websockets
-    if not is_link_allowed(LINKS.get(uid)):
-        await websocket.close(code=1008, reason="configuration disabled, expired or quota reached")
-        return
     await websocket.accept()
+    expected_protocol = "vless-ws" if inbound == "vless" else "trojan-ws"
+    async with LINKS_LOCK:
+        initial_link = LINKS.get(uid)
+        allowed = bool(
+            initial_link
+            and initial_link.get("protocol") == expected_protocol
+            and is_link_allowed(initial_link)
+        )
+    if not allowed:
+        logger.warning(
+            "Xray %s bridge rejected uid=%s found=%s protocol=%s active=%s",
+            inbound, uid[:8], bool(initial_link),
+            initial_link.get("protocol") if initial_link else None,
+            initial_link.get("active") if initial_link else None,
+        )
+        await websocket.close(code=1008, reason="unknown, disabled, expired or quota reached")
+        return
     target = "ws://127.0.0.1:10000/vless" if inbound == "vless" else "ws://127.0.0.1:10001/trojan"
     upstream = None
     transferred = 0
@@ -2828,18 +2842,10 @@ async def _xray_websocket_bridge(websocket, uid: str, inbound: str):
 
 @app.websocket("/xray/vless/{uid}")
 async def xray_vless_websocket(websocket, uid: str):
-    link = LINKS.get(uid)
-    if not link or link.get("protocol") != "vless-ws":
-        await websocket.close(code=1008, reason="unknown VLESS user")
-        return
     await _xray_websocket_bridge(websocket, uid, "vless")
 
 @app.websocket("/xray/trojan/{uid}")
 async def xray_trojan_websocket(websocket, uid: str):
-    link = LINKS.get(uid)
-    if not link or link.get("protocol") != "trojan-ws":
-        await websocket.close(code=1008, reason="unknown Trojan user")
-        return
     await _xray_websocket_bridge(websocket, uid, "trojan")
 
 @app.get("/api/xray/status")
