@@ -53,6 +53,7 @@ jobs:
             --env ADMIN_USERNAME=ci-admin \
             --env ADMIN_PASSWORD=CI-Only-Test-Password-123 \
             --env SECRET_KEY=ci-only-secret-key-never-use-in-production \
+            --env XRAY_TEST_ALLOW_LOOPBACK=true \
             pomp-net-mohammad:ci
           docker run --detach --name pomp-net-literal-port-smoke \
             --publish 18081:8080 \
@@ -61,6 +62,7 @@ jobs:
             --env ADMIN_USERNAME=ci-admin \
             --env ADMIN_PASSWORD=CI-Only-Test-Password-123 \
             --env SECRET_KEY=ci-only-secret-key-never-use-in-production \
+            --env XRAY_TEST_ALLOW_LOOPBACK=true \
             pomp-net-mohammad:ci
           for attempt in $(seq 1 30); do
             normal_ok=0
