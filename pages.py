@@ -1808,6 +1808,12 @@ body{font-size:15px}
             <div class="proto-card-title">VLESS / WS</div>
             <div class="proto-card-desc">پایدار و همه‌منظوره</div>
           </div>
+          <div class="proto-card" data-val="vmess-ws" onclick="selectProto('vmess-ws',this)">
+            <div class="proto-card-check"><i class="ti ti-check"></i></div>
+            <div class="proto-card-icon"><i class="ti ti-network"></i></div>
+            <div class="proto-card-title">VMess / WS</div>
+            <div class="proto-card-desc">هسته بومی Xray · WebSocket + TLS</div>
+          </div>
           <div class="proto-card" data-val="trojan-ws" onclick="selectProto('trojan-ws',this)">
             <div class="proto-card-check"><i class="ti ti-check"></i></div>
             <div class="proto-card-icon"><i class="ti ti-shield-lock"></i></div>
