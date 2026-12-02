@@ -2781,7 +2781,7 @@ async def _xray_websocket_bridge(websocket: WebSocket, uid: str, inbound: str):
     upstream = None
     transferred = 0
     try:
-        upstream = await websockets.connect(target, max_size=None, ping_interval=20, close_timeout=3)
+        upstream = await websockets.connect(target, max_size=None, ping_interval=20, close_timeout=3, compression=None)
         logger.info("Xray bridge connected uid=%s inbound=%s", uid[:8], inbound)
         async def account_and_check(data):
             nonlocal transferred
