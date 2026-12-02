@@ -2949,7 +2949,7 @@ async function refreshRuntimeCapabilities(){
     const rows=[
       ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
       ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
-      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'inbound بومی Xray؛ تست کلاینت لازم است':'پیاده‌سازی نشده'],
+      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'قابلیت بومی Xray آماده؛ listener با کاربر فعال ساخته می‌شود':'پیاده‌سازی نشده'],
       ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'inbound بومی Xray؛ تست کلاینت لازم است':'پیاده‌سازی نشده'],
       ['Xray Core',d.xray_core?'در حال اجرا':'متوقف یا در دسترس نیست'],
       ['VMess / REALITY / Hysteria2 / TUIC',d.protocols?.vmess||d.protocols?.['vless-reality']||d.protocols?.hysteria2||d.protocols?.tuic?'فعال':'در این نسخه پیاده‌سازی نشده'],
