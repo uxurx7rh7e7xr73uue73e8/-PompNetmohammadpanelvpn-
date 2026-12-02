@@ -1476,6 +1476,47 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .pn-news-card p{font-size:12px;line-height:2;color:#b9a9cb}
 .pn-news-card small{display:block;color:#8f79a9;margin-top:14px}
 @media(max-width:850px){.pn-news-grid{grid-template-columns:1fr}.pn-support-card{grid-template-columns:1fr}.pn-form{grid-template-columns:1fr}.pn-wide{grid-column:auto}.pn-rep-row{grid-template-columns:1fr}.pn-rep-actions{justify-content:flex-start}}
+
+/* POMP NET MOHAMMAD — accessibility: larger, clearer dashboard typography */
+body{font-size:15px}
+.logo-name{font-size:15px}
+.logo-sub{font-size:11.5px}
+.nav-sec{font-size:10.5px}
+.nav-it{font-size:14px;gap:10px;padding:10px 14px;line-height:1.65}
+.nav-it i{font-size:18px}
+.nav-badge{font-size:10.5px}
+.mob-title{font-size:14.5px}
+.tb-title{font-size:20px;line-height:1.5}
+.tb-title i{font-size:22px}
+.tb-sub{font-size:13px;line-height:1.8}
+.badge{font-size:11.5px}
+.m-label{font-size:12px}
+.m-val{font-size:28px}
+.m-unit{font-size:13px}
+.m-sub{font-size:11.5px}
+.card-title{font-size:14.5px}
+.sr{font-size:13.5px;line-height:1.8}
+.sr-v{font-size:13px}
+.fg label{font-size:12px}
+.fi,.fs{font-size:14px;min-height:42px}
+.btn{font-size:13.5px;min-height:38px}
+.btn-sm{font-size:12px;min-height:32px}
+.metric{padding:19px 18px 16px}
+.traf-main-label{font-size:12px}
+.traf-mini-label,.traf-mini-sub{font-size:11px}
+.traf-chart-title{font-size:15.5px}
+.traf-chart-sub,.traf-legend-item,.traf-range-tab{font-size:12px}
+.cl{font-size:13px;line-height:2}
+@media(max-width:600px){
+ body{font-size:15.5px}
+ .nav-it{font-size:14.5px}
+ .tb-title{font-size:19px}
+ .tb-sub{font-size:13px}
+ .m-label{font-size:12.5px}
+ .fi,.fs{font-size:15px}
+ .btn{font-size:14px}
+ .card-title{font-size:15px}
+}
 </style>
 </head>
 <body>
