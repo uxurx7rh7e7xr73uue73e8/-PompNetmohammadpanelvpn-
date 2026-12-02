@@ -514,7 +514,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <a href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" class="social-link" title="Instagram"><i class="ti ti-brand-instagram"></i></a>
           <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="Twitter / X"><i class="ti ti-brand-x"></i></a>
           <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="GitHub"><i class="ti ti-brand-github"></i></a>
-          <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="Official Website"><i class="ti ti-world"></i></a>
+          <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="Official Repository"><i class="ti ti-world"></i></a>
         </div>
       </div>
     </div>
@@ -534,7 +534,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "Security Code",
         btnText: "Sign In to Dashboard",
         loggingIn: "Signing in...",
-        devBy: "Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by amirparsa)",
+        devBy: "Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by POMP NET MOHAMMAD)",
         langBtn: "فارسی",
       },
       fa: {
@@ -546,7 +546,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "کد امنیتی (کپچا)",
         btnText: "ورود به داشبورد مدیریت",
         loggingIn: "در حال بررسی و ورود...",
-        devBy: "توسعه‌یافته توسط <strong>تیم POMP NET MOHAMMAD</strong> (با مدیریت amirparsa)",
+        devBy: "توسعه‌یافته توسط <strong>تیم POMP NET MOHAMMAD</strong> (با مدیریت POMP NET MOHAMMAD)",
         langBtn: "English",
       }
     };
@@ -1522,8 +1522,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     </div>
   </div>
   <div class="dash-footer">
-    <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · POMP NET · SIGNATURE EDITION stable · Developed by POMP NET MOHAMMAD Team (Managed by amirparsa)</span>
-    <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت amirparsa</span>
+    <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · POMP NET · SIGNATURE EDITION stable · Developed by POMP NET MOHAMMAD Team (Managed by POMP NET MOHAMMAD)</span>
+    <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت POMP NET MOHAMMAD</span>
     <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
 </section>
@@ -1942,11 +1942,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">سازنده</div><div class="srv-tile-val">amirparsa</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">سازنده</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">مخزن رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli_support" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
@@ -1954,7 +1954,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">@NovaTunneli</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
     </div>
   </div>
@@ -1995,7 +1995,7 @@ function protoBadge(p){
 }
 let currentLang=localStorage.getItem('technamooz-lang')||'en';
 const I18N={
-'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','وب‌سایت رسمی':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
+'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','مخزن رسمی':'Official Repository','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
 };
 function translatePage(lang){document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0&&el.childNodes.length===1){const raw=el.textContent.trim();if(!el.dataset.i18nOriginal)el.dataset.i18nOriginal=raw;const original=el.dataset.i18nOriginal;el.textContent=lang==='en'?(I18N[original]||original):original;}})}
 function applyLanguage(lang){currentLang=lang;localStorage.setItem('technamooz-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
