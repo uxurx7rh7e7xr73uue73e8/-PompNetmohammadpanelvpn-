@@ -683,7 +683,7 @@ def generate_config_link(
     server_host = (clean_ip or "").strip() or host
 
     if protocol == "vmess-ws":
-        vmess = {"v": "2", "ps": remark, "add": server_host, "port": str(port_val), "id": uuid, "aid": "0", "scy": "auto", "net": "ws", "type": "none", "host": host, "path": f"/xray/vmess/{uuid}", "tls": "tls", "sni": host, "alpn": alpn_val}
+        vmess = {"v": "2", "ps": remark, "add": server_host, "port": str(port_val), "id": uuid, "aid": "0", "scy": "auto", "net": "ws", "type": "none", "host": host, "path": f"/xray/vmess", "tls": "tls", "sni": host, "alpn": alpn_val}
         return "vmess://" + base64.b64encode(json.dumps(vmess, ensure_ascii=False, separators=(",", ":")).encode()).decode()
 
     if protocol == "trojan-ws":
@@ -978,7 +978,7 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     servername: {host}
     network: ws
     ws-opts:
-      path: "/xray/vmess/{uid}"
+      path: "/xray/vmess"
       headers:
         Host: {host}""")
         elif proto == "trojan-ws":
@@ -1094,7 +1094,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         fp = link.get("fingerprint") or "chrome"
 
         if proto == "vmess-ws":
-            outbounds.append({"type": "vmess", "tag": tag, "server": server, "server_port": port, "uuid": uid, "security": "auto", "alter_id": 0, "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}}, "transport": {"type": "ws", "path": f"/xray/vmess/{uid}", "headers": {"Host": host}}})
+            outbounds.append({"type": "vmess", "tag": tag, "server": server, "server_port": port, "uuid": uid, "security": "auto", "alter_id": 0, "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}}, "transport": {"type": "ws", "path": f"/xray/vmess", "headers": {"Host": host}}})
         elif proto == "trojan-ws":
             outbounds.append({
                 "type": "trojan",
