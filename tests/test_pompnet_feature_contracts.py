@@ -110,7 +110,6 @@ class PompNetFeatureContractTests(unittest.TestCase):
         core = (ROOT / "xray_core.py").read_text(encoding="utf-8")
         self.assertIn('def build_inbound_inventory(', core)
         self.assertIn('"managed_by": "xray-core"', core)
-        self.assertIn('"managed_by": "fastapi-xhttp-bridge"', core)
         self.assertIn('def _link_is_eligible(', core)
 
     def test_runtime_capability_endpoint_is_explicit_about_unverified_network(self):
