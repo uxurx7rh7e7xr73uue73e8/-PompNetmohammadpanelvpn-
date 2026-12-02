@@ -215,7 +215,7 @@ REP_SESSIONS_LOCK = asyncio.Lock()
 REP_SESSION_COOKIE = "pompnet_rep_session"
 REP_PERMISSION_KEYS = ("profile", "configs", "subscriptions", "reports", "news", "support")
 
-PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
+PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality")
 DEFAULT_PROTOCOL = "vless-ws"
 FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
 DEFAULT_FINGERPRINT = "chrome"
@@ -226,6 +226,8 @@ DEFAULT_ALPN_BY_PROTOCOL = {
     "trojan-ws": "http/1.1",
     "xhttp-packet-up": "h2,http/1.1",
     "xhttp-stream-up": "h2,http/1.1",
+    "vless-grpc": "h2",
+    "vless-reality": "h2",
 }
 DEFAULT_PORT = 443
 MIN_PORT, MAX_PORT = 1, 65535
@@ -378,7 +380,7 @@ async def create_rep_session(rep_id: str) -> str:
 
 # ── Startup & Shutdown ────────────────────────────────────────────────────────
 async def _xray_xhttp_usage_accounting_loop():
-    """Account native XHTTP traffic from Xray StatsService and enforce quota/expiry."""
+    """Account native XHTTP, gRPC and REALITY traffic from Xray StatsService."""
     previous: dict[str, dict[str, int]] = {}
     blocked_applied: set[str] = set()
     while True:
@@ -391,7 +393,7 @@ async def _xray_xhttp_usage_accounting_loop():
                 xhttp_links = {
                     uid: dict(link) for uid, link in LINKS.items()
                     if isinstance(link, dict)
-                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up"}
+                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality"}
                 }
             if not xhttp_links:
                 previous.clear()
@@ -682,6 +684,30 @@ def generate_config_link(
 
     server_host = (clean_ip or "").strip() or host
 
+    if protocol == "vless-reality":
+        public_key = os.environ.get("REALITY_PUBLIC_KEY", "").strip()
+        short_id = os.environ.get("REALITY_SHORT_ID", "").strip()
+        server_name = os.environ.get("REALITY_SERVER_NAME", "").strip()
+        if not (public_key and short_id and server_name):
+            return ""
+        reality_port = int(os.environ.get("REALITY_PUBLIC_PORT", "8443"))
+        params = {
+            "encryption": "none", "security": "reality", "sni": server_name,
+            "fp": fp, "pbk": public_key, "sid": short_id, "type": "tcp",
+            "flow": "xtls-rprx-vision",
+        }
+        query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
+        return f"vless://{uuid}@{server_host}:{reality_port}?{query}#{quote(remark)}"
+
+    if protocol == "vless-grpc":
+        service_name = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc").strip() or "pompnet-grpc"
+        params = {
+            "encryption": "none", "security": "tls", "type": "grpc",
+            "serviceName": service_name, "sni": host, "fp": fp, "alpn": "h2",
+        }
+        query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
+        return f"vless://{uuid}@{server_host}:{port_val}?{query}#{quote(remark)}"
+
     if protocol == "vmess-ws":
         vmess = {"v": "2", "ps": remark, "add": server_host, "port": str(port_val), "id": uuid, "aid": "0", "scy": "auto", "net": "ws", "type": "none", "host": host, "path": f"/xray/vmess", "tls": "tls", "sni": host, "alpn": alpn_val}
         return "vmess://" + base64.b64encode(json.dumps(vmess, ensure_ascii=False, separators=(",", ":")).encode()).decode()
@@ -965,7 +991,39 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
         port = link.get("port") or 443
         fp = link.get("fingerprint") or "chrome"
 
-        if proto == "vmess-ws":
+        if proto == "vless-reality":
+            pub = os.environ.get("REALITY_PUBLIC_KEY", "").strip()
+            sid = os.environ.get("REALITY_SHORT_ID", "").strip()
+            sni = os.environ.get("REALITY_SERVER_NAME", "").strip()
+            if not (pub and sid and sni):
+                continue
+            proxies_yaml.append(f"""  - name: "{name}"
+    type: vless
+    server: {server}
+    port: {int(os.environ.get("REALITY_PUBLIC_PORT", "8443"))}
+    uuid: "{uid}"
+    flow: xtls-rprx-vision
+    network: tcp
+    tls: true
+    servername: {sni}
+    client-fingerprint: {fp}
+    reality-opts:
+      public-key: {pub}
+      short-id: {sid}""")
+        elif proto == "vless-grpc":
+            service = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc").strip() or "pompnet-grpc"
+            proxies_yaml.append(f"""  - name: "{name}"
+    type: vless
+    server: {server}
+    port: {port}
+    uuid: "{uid}"
+    tls: true
+    servername: {host}
+    client-fingerprint: {fp}
+    network: grpc
+    grpc-opts:
+      grpc-service-name: {service}""")
+        elif proto == "vmess-ws":
             proxies_yaml.append(f"""  - name: "{name}"
     type: vmess
     server: {server}
@@ -1085,7 +1143,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         # Never emit a fake HTTP transport as if it were XHTTP.
         if proto in {"xhttp-packet-up", "xhttp-stream-up"}:
             continue
-        if proto not in {"vless-ws", "vmess-ws", "trojan-ws"}:
+        if proto not in {"vless-ws", "vmess-ws", "trojan-ws", "vless-grpc", "vless-reality"}:
             continue
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
@@ -1093,7 +1151,32 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         port = link.get("port") or 443
         fp = link.get("fingerprint") or "chrome"
 
-        if proto == "vmess-ws":
+        if proto == "vless-reality":
+            public_key = os.environ.get("REALITY_PUBLIC_KEY", "").strip()
+            short_id = os.environ.get("REALITY_SHORT_ID", "").strip()
+            server_name = os.environ.get("REALITY_SERVER_NAME", "").strip()
+            if not (public_key and short_id and server_name):
+                tags.pop()
+                continue
+            outbounds.append({
+                "type": "vless", "tag": tag, "server": server,
+                "server_port": int(os.environ.get("REALITY_PUBLIC_PORT", "8443")),
+                "uuid": uid, "flow": "xtls-rprx-vision",
+                "tls": {
+                    "enabled": True, "server_name": server_name,
+                    "utls": {"enabled": True, "fingerprint": fp},
+                    "reality": {"enabled": True, "public_key": public_key, "short_id": short_id},
+                },
+            })
+        elif proto == "vless-grpc":
+            service_name = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc").strip() or "pompnet-grpc"
+            outbounds.append({
+                "type": "vless", "tag": tag, "server": server, "server_port": port,
+                "uuid": uid,
+                "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
+                "transport": {"type": "grpc", "service_name": service_name},
+            })
+        elif proto == "vmess-ws":
             outbounds.append({"type": "vmess", "tag": tag, "server": server, "server_port": port, "uuid": uid, "security": "auto", "alter_id": 0, "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}}, "transport": {"type": "ws", "path": f"/xray/vmess", "headers": {"Host": host}}})
         elif proto == "trojan-ws":
             outbounds.append({
@@ -1120,6 +1203,8 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
                     "path": f"/xray/vless/{uid}",
                     "headers": {"Host": host},
                 }
+            else:
+                continue
             outbounds.append({
                 "type": "vless",
                 "tag": tag,
@@ -1210,6 +1295,8 @@ async def runtime_capabilities(_=Depends(require_auth)):
             "xhttp": True,
             "xhttp-packet-up": True,
             "xhttp-stream-up": True,
+            "vless-grpc": "pompnet-vless-grpc" in inbound_tags,
+            "vless-reality": "pompnet-vless-reality" in inbound_tags,
         },
         "protocols": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
@@ -1217,7 +1304,8 @@ async def runtime_capabilities(_=Depends(require_auth)):
             "xhttp-packet-up": True,
             "xhttp-stream-up": True,
             "vmess": True,
-            "vless-reality": False,
+            "vless-grpc": "pompnet-vless-grpc" in inbound_tags,
+            "vless-reality": "pompnet-vless-reality" in inbound_tags,
             "hysteria2": False,
             "tuic": False,
         },
@@ -1227,6 +1315,8 @@ async def runtime_capabilities(_=Depends(require_auth)):
         "xray_managed_users": int(core["managed_users"]),
         "extended_protocols": False,
         "udp_443": False,
+        "reality_public_port": int(os.environ.get("REALITY_PUBLIC_PORT", "8443")),
+        "grpc_service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc"),
         "external_connectivity_verified": False,
         "note": "VLESS/Trojan از bridge وب‌سوکت احراز‌شده به Xray می‌رسند؛ XHTTP دو inbound بومی Xray دارد که Caddy از طریق h2c داخلی به آن‌ها proxy می‌کند. اتصال عمومی و تست V2RayNG هنوز جداگانه لازم است.",
     }
@@ -2286,7 +2376,11 @@ async def make_link(
     proto = str(protocol or DEFAULT_PROTOCOL).strip().lower()
     if proto not in PROTOCOLS:
         raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
+    if proto == "vless-reality" and not all(os.environ.get(k, "").strip() for k in ("REALITY_PRIVATE_KEY", "REALITY_PUBLIC_KEY", "REALITY_SERVER_NAME", "REALITY_SHORT_ID")):
+        raise HTTPException(status_code=503, detail="VLESS REALITY هنوز آماده نیست؛ کلید خصوصی/عمومی، Server Name و Short ID باید در Environment تنظیم شوند.")
     final_port = int(port or DEFAULT_PORT)
+    if proto == "vless-reality" and (port is None or final_port == DEFAULT_PORT):
+        final_port = int(os.environ.get("REALITY_PUBLIC_PORT", "8443"))
     if not 1 <= final_port <= 65535:
         raise HTTPException(status_code=400, detail="پورت باید بین ۱ تا ۶۵۵۳۵ باشد")
     fp = (fingerprint or DEFAULT_FINGERPRINT).strip()
@@ -2469,7 +2563,11 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
             proto = str(body["protocol"]).strip().lower()
             if proto not in PROTOCOLS:
                 raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
+            if proto == "vless-reality" and not all(os.environ.get(k, "").strip() for k in ("REALITY_PRIVATE_KEY", "REALITY_PUBLIC_KEY", "REALITY_SERVER_NAME", "REALITY_SHORT_ID")):
+                raise HTTPException(status_code=503, detail="VLESS REALITY هنوز پیکربندی نشده است.")
             link["protocol"] = proto
+            if proto == "vless-reality" and link.get("port", DEFAULT_PORT) == DEFAULT_PORT:
+                link["port"] = int(os.environ.get("REALITY_PUBLIC_PORT", "8443"))
         if "fingerprint" in body:
             fp = str(body["fingerprint"]).strip()
             if fp in FINGERPRINTS:

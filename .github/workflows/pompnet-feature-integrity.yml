@@ -23,3 +23,7 @@ jobs:
         run: python -m compileall -q main.py pages.py relay_vless.py speed_limit.py telegram_bot.py xhttp_siz10.py xray_core.py
       - name: Run project tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Validate Docker Compose configuration
+        run: PANEL_DOMAIN=ci.example.test ACME_EMAIL=ci@example.test docker compose config --quiet
+      - name: Build production Docker image and validate native Xray transports
+        run: docker build --tag pomp-net-mohammad:protocol-ci .

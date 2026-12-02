@@ -1798,6 +1798,8 @@ body{font-size:15px}
         <select id="nl-proto" style="display:none">
           <option value="vless-ws">VLESS / WebSocket</option>
           <option value="trojan-ws">Trojan / WebSocket</option>
+          <option value="vless-grpc">VLESS / gRPC</option>
+          <option value="vless-reality">VLESS / REALITY</option>
           <option value="xhttp-packet-up">XHTTP Ultra · packet-up</option>
           <option value="xhttp-stream-up">XHTTP Ultra · stream-up</option>
         </select>
@@ -1819,6 +1821,18 @@ body{font-size:15px}
             <div class="proto-card-icon"><i class="ti ti-shield-lock"></i></div>
             <div class="proto-card-title">Trojan / WS</div>
             <div class="proto-card-desc">احراز هویت با رمز و WebSocket</div>
+          </div>
+          <div class="proto-card" data-val="vless-grpc" onclick="selectProto('vless-grpc',this)">
+            <div class="proto-card-check"><i class="ti ti-check"></i></div>
+            <div class="proto-card-icon"><i class="ti ti-route"></i></div>
+            <div class="proto-card-title">VLESS / gRPC</div>
+            <div class="proto-card-desc">هسته Xray · gRPC روی HTTPS/TCP 443</div>
+          </div>
+          <div class="proto-card" data-val="vless-reality" onclick="selectProto('vless-reality',this)">
+            <div class="proto-card-check"><i class="ti ti-check"></i></div>
+            <div class="proto-card-icon"><i class="ti ti-shield-check"></i></div>
+            <div class="proto-card-title">VLESS / REALITY</div>
+            <div class="proto-card-desc">Xray native · پورت TCP جداگانه 8443</div>
           </div>
           <div class="proto-card" data-val="xhttp-packet-up" onclick="selectProto('xhttp-packet-up',this)">
             <div class="proto-card-check"><i class="ti ti-check"></i></div>
@@ -2191,7 +2205,7 @@ function expChip(exp,expired){
   return `<span class="exp-chip ec-ok"><i class="ti ti-calendar-check"></i> ${toFa(d)} روز مانده</span>`;
 }
 function protoBadge(p){
-  const m={'vless-ws':['VLESS · WS','pc-ws'],'trojan-ws':['Trojan · WS','pc-ws'],'xhttp-packet-up':['XHTTP · packet-up','pc-xhttp'],'xhttp-stream-up':['XHTTP · stream-up','pc-xhttp']};
+  const m={'vless-ws':['VLESS · WS','pc-ws'],'vmess-ws':['VMess · WS','pc-ws'],'trojan-ws':['Trojan · WS','pc-ws'],'vless-grpc':['VLESS · gRPC','pc-ws'],'vless-reality':['VLESS · REALITY','pc-xhttp'],'xhttp-packet-up':['XHTTP · packet-up','pc-xhttp'],'xhttp-stream-up':['XHTTP · stream-up','pc-xhttp']};
   const v=m[p]||m['vless-ws'];
   return `<span class="proto-chip ${v[1]}">${v[0]}</span>`;
 }
@@ -2268,6 +2282,9 @@ function setExpiry(days,el){
 }
 function selectProto(val,el){
   document.getElementById('nl-proto').value = val;
+  const port=document.getElementById('nl-port');
+  if(port && val==='vless-reality')port.value='8443';
+  else if(port && val!=='vless-reality' && port.value==='8443')port.value='443';
   document.querySelectorAll('.proto-card').forEach(c=>c.classList.remove('active'));
   el.classList.add('active');
 }
@@ -2375,7 +2392,7 @@ async function fetchStats(){
       if(vals.length){const avg=vals.reduce((a,b)=>a+b,0)/vals.length,peak=Math.max(...vals);document.getElementById('t-avg').innerHTML=avg.toFixed(2)+'<span class="m-unit">MB</span>';document.getElementById('t-peak').innerHTML=peak.toFixed(2)+'<span class="m-unit">MB</span>';}
     }
     if(ch2&&d.protocol_counts){
-      const labelsMap={'vless-ws':'VLESS / WS','trojan-ws':'Trojan / WS','xhttp-packet-up':'XHTTP packet-up','xhttp-stream-up':'XHTTP stream-up'};
+      const labelsMap={'vless-ws':'VLESS / WS','vmess-ws':'VMess / WS','trojan-ws':'Trojan / WS','vless-grpc':'VLESS / gRPC','vless-reality':'VLESS / REALITY','xhttp-packet-up':'XHTTP packet-up','xhttp-stream-up':'XHTTP stream-up'};
       const entries=Object.entries(d.protocol_counts);
       ch2.data.labels=entries.length?entries.map(([key])=>labelsMap[key]||key):['بدون کانفیگ'];
       ch2.data.datasets[0].data=entries.length?entries.map(([,value])=>value):[0];
@@ -2968,7 +2985,9 @@ async function refreshRuntimeCapabilities(){
       ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'قابلیت بومی Xray آماده؛ listener با کاربر فعال ساخته می‌شود':'پیاده‌سازی نشده'],
       ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'inbound بومی Xray؛ تست کلاینت لازم است':'پیاده‌سازی نشده'],
       ['Xray Core',d.xray_core?'در حال اجرا':'متوقف یا در دسترس نیست'],
-      ['VMess / REALITY / Hysteria2 / TUIC',d.protocols?.vmess||d.protocols?.['vless-reality']||d.protocols?.hysteria2||d.protocols?.tuic?'فعال':'در این نسخه پیاده‌سازی نشده'],
+      ['VMess / WebSocket',d.protocols?.vmess?'هسته Xray فعال؛ تست عمومی لازم است':'فعال نیست'],
+       ['Hysteria2',d.protocols?.hysteria2?'فعال':'هنوز پیاده‌سازی نشده'],
+       ['TUIC',d.protocols?.tuic?'فعال':'هنوز پیاده‌سازی نشده'],
       ['UDP خام روی 443',d.udp_443?'پشتیبانی‌شده':'پشتیبانی نشده']
     ];
     if(box)box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+esc(x[0])+'</span><span class="sr-v">'+esc(x[1])+'</span></div>').join('');

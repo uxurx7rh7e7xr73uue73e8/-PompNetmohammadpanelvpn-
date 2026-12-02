@@ -84,6 +84,48 @@ JSON
 RUN /usr/local/bin/xray run -test -config /tmp/pompnet-xray-transport-smoke.json \
     && rm -f /tmp/pompnet-xray-transport-smoke.json
 
+RUN python - <<'PY'
+import json
+import re
+import subprocess
+
+binary = "/usr/local/bin/xray"
+key_output = subprocess.check_output([binary, "x25519"], text=True)
+private_match = re.search(r"^PrivateKey:\s*(\S+)", key_output, re.MULTILINE)
+if not private_match:
+    raise SystemExit("Could not parse Xray REALITY private key from xray x25519 output")
+private_key = private_match.group(1)
+config = {
+    "log": {"loglevel": "warning"},
+    "inbounds": [
+        {
+            "listen": "127.0.0.1", "port": 10005, "protocol": "vless",
+            "settings": {"clients": [{"id": "00000000-0000-4000-8000-000000000005"}], "decryption": "none"},
+            "streamSettings": {
+                "network": "grpc", "security": "none",
+                "grpcSettings": {"serviceName": "pompnet-grpc", "multiMode": False},
+            },
+        },
+        {
+            "listen": "127.0.0.1", "port": 18443, "protocol": "vless",
+            "settings": {"clients": [{"id": "00000000-0000-4000-8000-000000000006", "flow": "xtls-rprx-vision"}], "decryption": "none"},
+            "streamSettings": {
+                "network": "raw", "security": "reality",
+                "realitySettings": {
+                    "show": False, "dest": "www.microsoft.com:443", "xver": 0,
+                    "serverNames": ["www.microsoft.com"], "privateKey": private_key,
+                    "shortIds": ["a1b2c3d4"],
+                },
+            },
+        },
+    ],
+    "outbounds": [{"tag": "direct", "protocol": "freedom", "settings": {}}],
+}
+path = "/tmp/pompnet-xray-reality-grpc-smoke.json"
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(config, handle)
+subprocess.run([binary, "run", "-test", "-config", path], check=True)
+PY
 COPY requirements.txt /app/requirements.txt
 RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r /app/requirements.txt

@@ -17,6 +17,13 @@
 		}
 	}
 
+	# Native Xray VLESS gRPC over the public HTTPS/TCP 443 listener.
+	handle /pompnet-grpc* {
+		reverse_proxy h2c://app:10005 {
+			flush_interval -1
+		}
+	}
+
 	# Panel API, login, subscriptions and authenticated WebSocket bridge.
 	handle {
 		encode zstd gzip
