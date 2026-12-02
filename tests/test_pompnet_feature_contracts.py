@@ -116,7 +116,8 @@ class PompNetFeatureContractTests(unittest.TestCase):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
         self.assertIn("/api/runtime/capabilities", source)
         self.assertIn('"external_connectivity_verified": False', source)
-        self.assertIn('"udp_443": False', source)
+        self.assertIn('"udp_443": bool(hysteria2_running and hysteria2_public_port == 443)', source)
+        self.assertIn('"external_connectivity_verified": False', source)
 
     def test_runtime_capabilities_distinguish_all_upstream_protocol_modes(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
