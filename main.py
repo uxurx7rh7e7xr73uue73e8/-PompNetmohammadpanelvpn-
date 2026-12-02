@@ -29,6 +29,7 @@ import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from starlette.websockets import WebSocketDisconnect
 
 if __name__ == "__main__":
     sys.modules.setdefault("main", sys.modules[__name__])
@@ -441,6 +442,11 @@ async def startup():
         await save_state()
 
     await ensure_default_link()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core startup sync failed: %s", exc)
 
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
@@ -458,6 +464,11 @@ async def shutdown():
     global http_client
     if http_client:
         await http_client.aclose()
+    try:
+        from xray_core import stop_xray
+        await asyncio.to_thread(stop_xray)
+    except Exception:
+        pass
     try:
         from telegram_bot import stop_bot
         await stop_bot()
@@ -540,7 +551,7 @@ def generate_config_link(
     server_host = (clean_ip or "").strip() or host
 
     if protocol == "trojan-ws":
-        path = f"/ws/{uuid}"
+        path = f"/xray/trojan/{uuid}"
         params = {
             "security": "tls",
             "type": "ws",
@@ -554,7 +565,7 @@ def generate_config_link(
         return f"trojan://{uuid}@{server_host}:{port_val}?{query}#{quote(remark)}"
 
     elif protocol == "vless-ws":
-        path = f"/ws/{uuid}"
+        path = f"/xray/vless/{uuid}"
         params = {
             "encryption": "none",
             "security": "tls",
@@ -720,6 +731,11 @@ async def remove_link(uid: str) -> str | None:
             if uid in sub.get("link_ids", []):
                 sub["link_ids"].remove(uid)
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after delete failed: %s", exc)
     log_activity("delete", f"کانفیگ «{label}» حذف شد", "warn")
     return label
 
@@ -789,6 +805,11 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
         link["active"] = bool(active)
         result = dict(link)
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after status change failed: %s", exc)
     log_activity("link", f"وضعیت کانفیگ «{uid[:8]}» به {'فعال' if active else 'غیرفعال'} تغییر یافت", "ok")
     return result
 
@@ -2212,6 +2233,11 @@ async def make_link(
             LINKS[uid] = link_data
 
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after create failed: %s", exc)
     log_activity("create", f"کانفیگ «{link_data['label']}» ({proto}) ساخته شد", "ok")
     return uid, link_data
 
@@ -2349,6 +2375,11 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
             reset_bucket(uid)
 
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after update failed: %s", exc)
     log_activity("update", f"کانفیگ «{link.get('label', uid[:8])}» ویرایش شد", "info")
     return {"ok": True, "link": link}
 
@@ -2721,6 +2752,96 @@ async def dashboard(request: Request):
 from relay_vless import websocket_tunnel
 app.add_api_websocket_route("/ws/{uuid}", websocket_tunnel)
 app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
+
+async def _xray_websocket_bridge(websocket, uid: str, inbound: str):
+    import websockets
+    if not is_link_allowed(LINKS.get(uid)):
+        await websocket.close(code=1008, reason="configuration disabled, expired or quota reached")
+        return
+    await websocket.accept()
+    target = "ws://127.0.0.1:10000/vless" if inbound == "vless" else "ws://127.0.0.1:10001/trojan"
+    upstream = None
+    transferred = 0
+    try:
+        upstream = await websockets.connect(target, max_size=None, ping_interval=20, close_timeout=3)
+        async def account_and_check(data):
+            nonlocal transferred
+            size = len(data.encode() if isinstance(data, str) else data)
+            async with LINKS_LOCK:
+                current = LINKS.get(uid)
+                if not is_link_allowed(current):
+                    raise PermissionError("configuration disabled, expired or quota reached")
+                limit = int(current.get("limit_bytes", 0) or 0)
+                used = int(current.get("used_bytes", 0) or 0)
+                if limit and used + size > limit:
+                    raise PermissionError("quota reached")
+                current["used_bytes"] = used + size
+            transferred += size
+        async def client_to_core():
+            while True:
+                event = await websocket.receive()
+                if event["type"] == "websocket.disconnect":
+                    return
+                data = event.get("bytes")
+                if data is None:
+                    data = event.get("text") or ""
+                if data:
+                    await account_and_check(data)
+                    await upstream.send(data)
+        async def core_to_client():
+            async for data in upstream:
+                await account_and_check(data)
+                if isinstance(data, str):
+                    await websocket.send_text(data)
+                else:
+                    await websocket.send_bytes(data)
+        tasks = {asyncio.create_task(client_to_core()), asyncio.create_task(core_to_client())}
+        done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for task in pending:
+            task.cancel()
+        for task in done:
+            error = task.exception()
+            if error and not isinstance(error, (WebSocketDisconnect, PermissionError)):
+                raise error
+            if isinstance(error, PermissionError):
+                try:
+                    await websocket.close(code=1008, reason="quota or account limit reached")
+                except Exception:
+                    pass
+    except (WebSocketDisconnect, websockets.exceptions.ConnectionClosed):
+        pass
+    except Exception as exc:
+        logger.warning("Xray bridge error for %s: %s", uid[:8], exc)
+        try:
+            await websocket.close(code=1011, reason="Xray Core unavailable")
+        except Exception:
+            pass
+    finally:
+        if upstream is not None:
+            await upstream.close()
+        if transferred:
+            await save_state()
+
+@app.websocket("/xray/vless/{uid}")
+async def xray_vless_websocket(websocket, uid: str):
+    link = LINKS.get(uid)
+    if not link or link.get("protocol") != "vless-ws":
+        await websocket.close(code=1008, reason="unknown VLESS user")
+        return
+    await _xray_websocket_bridge(websocket, uid, "vless")
+
+@app.websocket("/xray/trojan/{uid}")
+async def xray_trojan_websocket(websocket, uid: str):
+    link = LINKS.get(uid)
+    if not link or link.get("protocol") != "trojan-ws":
+        await websocket.close(code=1008, reason="unknown Trojan user")
+        return
+    await _xray_websocket_bridge(websocket, uid, "trojan")
+
+@app.get("/api/xray/status")
+async def xray_status(_=Depends(require_auth)):
+    from xray_core import get_xray_status
+    return get_xray_status()
 
 from xhttp_siz10 import router as xhttp_router
 app.include_router(xhttp_router)
