@@ -4,7 +4,8 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV XRAY_BINARY=/usr/local/bin/xray
-ENV XRAY_ENABLED=true\nENV SINGBOX_BINARY=/usr/local/bin/sing-box
+ENV XRAY_ENABLED=true
+ENV SINGBOX_BINARY=/usr/local/bin/sing-box
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip \
@@ -126,7 +127,20 @@ with open(path, "w", encoding="utf-8") as handle:
     json.dump(config, handle)
 subprocess.run([binary, "run", "-test", "-config", path], check=True)
 PY
-\n# Install the pinned sing-box release used for native UDP Hysteria2/TUIC listeners.\nRUN apt-get update && apt-get install -y --no-install-recommends curl tar \\\n    && arch="$(dpkg --print-architecture)" \\\n    && if [ "$arch" = "amd64" ]; then asset="sing-box-1.12.0-linux-amd64.tar.gz"; \\\n       elif [ "$arch" = "arm64" ]; then asset="sing-box-1.12.0-linux-arm64.tar.gz"; \\\n       else echo "Unsupported sing-box architecture: $arch" >&2; exit 1; fi \\\n    && curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/v1.12.0/$asset" -o /tmp/sing-box.tar.gz \\\n    && tar -xzf /tmp/sing-box.tar.gz -C /tmp \\\n    && install -m 0755 "/tmp/${asset%.tar.gz}/sing-box" /usr/local/bin/sing-box \\\n    && /usr/local/bin/sing-box version \\\n    && rm -rf /tmp/sing-box* /var/lib/apt/lists/*\n\nCOPY requirements.txt /app/requirements.txt
+
+# Install the pinned sing-box release used for native UDP Hysteria2/TUIC listeners.
+RUN apt-get update && apt-get install -y --no-install-recommends curl tar \
+    && arch="$(dpkg --print-architecture)" \
+    && if [ "$arch" = "amd64" ]; then asset="sing-box-1.12.0-linux-amd64.tar.gz"; \
+       elif [ "$arch" = "arm64" ]; then asset="sing-box-1.12.0-linux-arm64.tar.gz"; \
+       else echo "Unsupported sing-box architecture: $arch" >&2; exit 1; fi \
+    && curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/v1.12.0/$asset" -o /tmp/sing-box.tar.gz \
+    && tar -xzf /tmp/sing-box.tar.gz -C /tmp \
+    && install -m 0755 "/tmp/${asset%.tar.gz}/sing-box" /usr/local/bin/sing-box \
+    && /usr/local/bin/sing-box version \
+    && rm -rf /tmp/sing-box* /var/lib/apt/lists/*
+
+COPY requirements.txt /app/requirements.txt
 RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r /app/requirements.txt
 COPY . /app
