@@ -1,4 +1,9 @@
 {$PANEL_DOMAIN} {
+	# VMess WebSocket is proxied directly to its native Xray inbound.
+	handle /xray/vmess* {
+		reverse_proxy app:10004
+	}
+
 	# Native Xray XHTTP: do not apply web compression to tunnel payloads.
 	handle /xhttp-packet-up* {
 		reverse_proxy h2c://app:10002 {
