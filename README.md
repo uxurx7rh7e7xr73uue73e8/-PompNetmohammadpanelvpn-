@@ -1,17 +1,17 @@
 # POMP NET MOHAMMAD — SIGNATURE VPN PANEL
 
-**Premium branded build based on the upstream Panel Technamooz VPN project.**
+Premium-branded build using the upstream Panel Technamooz VPN runtime as its base.
 
-- Panel HTTP port: `8080`
-- VPN configuration default port: `443`
-- Admin username: `ADMIN_tanel9990`
-- Set the requested password privately using the `ADMIN_PASSWORD` deployment variable. Credentials are intentionally not stored in this public repository.
-- Upstream subscription routes: `/sub/{uuid}` and `/sub-group/{uuid_key}`, including supported Clash and sing-box variants.
+- Panel HTTP service: `8080`
+- Generated VPN profile default: `443`
+- Admin username default: `ADMIN_tanel9990`
+- Set `ADMIN_PASSWORD` privately in the deployment Variables/Secrets screen to the password you requested. It is never committed to this public repository. If omitted, the app generates and stores a one-time initial password in its persistent data directory and logs a warning.
+- Upstream subscription endpoints: `/sub/{uuid}` and `/sub-group/{uuid_key}`, including supported Clash and sing-box variants.
 
-## Deployment variables
+## Required deployment settings
 
-Set `PORT=8080`, `ADMIN_USERNAME=ADMIN_tanel9990`, `ADMIN_PASSWORD` (your private password), `SECRET_KEY` (long random secret), and `RAILWAY_PUBLIC_DOMAIN` in the deployment platform's private Variables/Secrets screen.
+`PORT=8080`, `ADMIN_USERNAME=ADMIN_tanel9990`, `ADMIN_PASSWORD=<private password>`, `SECRET_KEY=<long random secret>`, and the actual public domain in the platform's domain setting.
 
-The upstream API, persistence and protocol generation remain the application base. POMP NET branding, visual skin, logo and exported profile naming are customized separately.
+The upstream API, persistence and protocol generation are retained. The POMP NET identity, signature logo, dark-violet glass visual system and exported profile naming are customized.
 
-**HTTPS:** port 443 requires a domain, valid TLS certificate, and platform ingress/reverse proxy routing to the panel service. The app listener remains on 8080 while generated VPN profiles default to 443. Build success alone does not prove a real VPN client connection.
+**Port 443:** the app's web listener is 8080. Public HTTPS 443 requires a domain, valid TLS certificate, and platform ingress/reverse proxy routing. VPN profiles use 443 by default, but the port must be opened and the matching Xray/TLS transport deployed on the server. A build or generated subscription link alone does not prove a real V2RayNG connection.
