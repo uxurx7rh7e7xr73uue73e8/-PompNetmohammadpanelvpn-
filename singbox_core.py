@@ -104,7 +104,7 @@ def _stop() -> None:
 
 
 def sync_singbox(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    global _last_error, _last_count, _last_tags, _last_config_hash, _last_config_hash
+    global _last_error, _last_count, _last_tags, _last_config_hash
     with _lock:
         cfg = build_singbox_config(links)
         _last_count = sum(len(x.get("users", [])) for x in cfg["inbounds"])
