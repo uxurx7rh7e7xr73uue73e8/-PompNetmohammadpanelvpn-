@@ -31,6 +31,23 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("status"), "ok")
 
+    def test_configured_public_domain_is_used_for_generated_links(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from main import get_host
+
+        request = SimpleNamespace(headers={"host": "attacker.invalid:443"})
+        with patch.dict(os.environ, {"PANEL_DOMAIN": "https://panel.pompnet.example:443"}):
+            self.assertEqual(get_host(request), "panel.pompnet.example")
+
+    def test_public_domain_normalizer_rejects_malformed_hosts(self):
+        from main import _normalize_public_host
+
+        self.assertEqual(_normalize_public_host("panel.example.com:443"), "panel.example.com")
+        self.assertEqual(_normalize_public_host("https://panel.example.com/path"), "panel.example.com")
+        self.assertEqual(_normalize_public_host("bad host.example"), "")
+        self.assertEqual(_normalize_public_host(""), "")
+
     def test_optional_bootstrap_secret_is_supported_without_committing_it(self):
         from pathlib import Path
         source = (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
