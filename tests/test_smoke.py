@@ -154,7 +154,7 @@ class PanelSmokeTests(unittest.TestCase):
     def test_login_branding_and_manual_username_entry(self):
         from pages import LOGIN_HTML
 
-        self.assertIn("محمد پمپ نت", LOGIN_HTML)
+        self.assertIn("POMP NET MOHAMMAD", LOGIN_HTML)
         self.assertIn('id="welcome-screen"', LOGIN_HTML)
         self.assertIn('id="enter-panel-btn"', LOGIN_HTML)
         self.assertIn('id="setup-form"', LOGIN_HTML)
