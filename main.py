@@ -963,7 +963,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
+        tag = f"POMP NET MOHAMMAD • SUPER JINX - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
