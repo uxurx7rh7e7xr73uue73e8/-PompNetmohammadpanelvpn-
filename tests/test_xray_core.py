@@ -7,6 +7,7 @@ from xray_core import build_inbound_inventory, build_xray_config
 class XrayCoreConfigTests(unittest.TestCase):
     def setUp(self):
         self.vless_uid = "11111111-2222-4333-8444-555555555555"
+        self.vmess_uid = "55555555-2222-4333-8444-555555555555"
         self.trojan_uid = "22222222-2222-4333-8444-555555555555"
         self.disabled_uid = "33333333-2222-4333-8444-555555555555"
         self.xhttp_uid = "44444444-2222-4333-8444-555555555555"
@@ -37,6 +38,17 @@ class XrayCoreConfigTests(unittest.TestCase):
         self.assertEqual(config["api"]["services"], ["StatsService"])
         self.assertTrue(config["policy"]["levels"]["0"]["statsUserUplink"])
         self.assertTrue(config["policy"]["levels"]["0"]["statsUserDownlink"])
+
+    def test_vmess_ws_user_creates_native_xray_listener(self):
+        config = build_xray_config({self.vmess_uid: {"active": True, "protocol": "vmess-ws"}})
+        inbound = next(x for x in config["inbounds"] if x["tag"] == "pompnet-vmess-ws")
+        self.assertEqual(inbound["protocol"], "vmess")
+        self.assertEqual(inbound["listen"], "0.0.0.0")
+        self.assertEqual(inbound["port"], 10004)
+        self.assertEqual(inbound["streamSettings"]["network"], "ws")
+        self.assertEqual(inbound["streamSettings"]["wsSettings"]["path"], "/xray/vmess")
+        self.assertEqual(inbound["settings"]["clients"][0]["id"], self.vmess_uid)
+        self.assertEqual(inbound["settings"]["clients"][0]["alterId"], 0)
 
     def test_disabled_users_are_not_in_core(self):
         self.assertEqual(
@@ -85,13 +97,14 @@ class XrayCoreConfigTests(unittest.TestCase):
     def test_inventory_lists_real_xray_listeners_for_all_supported_transports(self):
         links = {
             self.vless_uid: {"active": True, "protocol": "vless-ws"},
+            self.vmess_uid: {"active": True, "protocol": "vmess-ws"},
             self.trojan_uid: {"active": True, "protocol": "trojan-ws"},
             self.xhttp_uid: {"active": True, "protocol": "xhttp-packet-up"},
             self.disabled_uid: {"active": False, "protocol": "xhttp-stream-up"},
         }
         inventory = build_inbound_inventory(links)
         self.assertEqual({x["tag"] for x in inventory["inbounds"]}, {
-            "pompnet-vless-ws", "pompnet-trojan-ws", "pompnet-xhttp-packet-up"
+            "pompnet-vless-ws", "pompnet-vmess-ws", "pompnet-trojan-ws", "pompnet-xhttp-packet-up"
         })
         packet = next(x for x in inventory["inbounds"] if x["tag"] == "pompnet-xhttp-packet-up")
         self.assertEqual(packet["active_users"], 1)
