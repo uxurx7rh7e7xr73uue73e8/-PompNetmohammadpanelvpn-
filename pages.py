@@ -21,16 +21,16 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     
     :root, [data-theme="dark"] {
-      --bg: #050509;
+      --bg: #07070a;
       --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(225, 29, 72, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(159, 18, 57, 0.14), transparent 60%);
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
       --card-border-glow: rgba(225, 29, 72, 0.4);
-      --text-main: #111018;
+      --text-main: #090611;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
       --accent: #8B35FF;
-      --accent-hover: #8B35FF;
+      --accent-hover: #6D28D9;
       --accent-soft: rgba(239, 35, 60, 0.12);
       --accent-glow: 0 0 25px rgba(239, 35, 60, 0.35);
       --input-bg: rgba(8, 8, 12, 0.6);
@@ -39,7 +39,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     }
     
     [data-theme="light"] {
-      --bg: #111018;
+      --bg: #090611;
       --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(225, 29, 72, 0.06), transparent 60%);
       --card-bg: rgba(255, 255, 255, 0.84);
       --card-border: rgba(114, 9, 183, 0.14);
@@ -347,7 +347,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       padding: 14px;
       border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #8B35FF, #8B35FF);
+      background: linear-gradient(135deg, #8B35FF, #6D28D9);
       color: #fff;
       font-family: inherit;
       font-size: 14.5px;
@@ -451,7 +451,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">POMP NET MOHAMMAD-version-1.0.0.0</div>
+        <div class="version-tag">technamooz-version-1.0.0.0</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
@@ -477,7 +477,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <div class="field-group">
           <label class="field-label" id="i18n-pass-label">Password</label>
           <div class="input-wrapper">
-            <input type="password" id="password" value="POMP NET MOHAMMAD" required autocomplete="current-password">
+            <input type="password" id="password" value="" required autocomplete="current-password">
             <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()">
               <i class="ti ti-eye" id="pw-eye-icon"></i>
             </button>
@@ -512,7 +512,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <a href="https://youtube.com/@pompnetmohammad_m?si=M0M4RXEhIkfuOTfI" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
           <a href="https://t.me/pompnet" target="_blank" class="social-link" title="Telegram Channel"><i class="ti ti-brand-telegram"></i></a>
           <a href="https://www.instagram.com/mohammad_panel_pomp_net?knvt=MW9sZTNyNHMxcGQ3ag==" target="_blank" class="social-link" title="Instagram"><i class="ti ti-brand-instagram"></i></a>
-          <a href="https://t.me/PompNett" target="_blank" class="social-link" title="Telegram Group"><i class="ti ti-brand-telegram"></i></a>
+          <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="Twitter / X"><i class="ti ti-brand-x"></i></a>
           <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="GitHub"><i class="ti ti-brand-github"></i></a>
           <a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" class="social-link" title="GitHub"><i class="ti ti-world"></i></a>
         </div>
@@ -521,8 +521,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
   </div>
 
   <script>
-    let currentLang = localStorage.getItem('POMP NET MOHAMMAD_lang') || 'en';
-    let currentTheme = localStorage.getItem('POMP NET MOHAMMAD_theme') || 'dark';
+    let currentLang = localStorage.getItem('technamooz_lang') || 'en';
+    let currentTheme = localStorage.getItem('technamooz_theme') || 'dark';
 
     const translations = {
       en: {
@@ -554,7 +554,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('POMP NET MOHAMMAD_theme', theme);
+      localStorage.setItem('technamooz_theme', theme);
     }
 
     function toggleTheme() {
@@ -563,7 +563,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     function applyLanguage(lang) {
       currentLang = lang;
-      localStorage.setItem('POMP NET MOHAMMAD_lang', lang);
+      localStorage.setItem('technamooz_lang', lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
 
@@ -597,7 +597,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     function fillDefaults() {
       document.getElementById('username').value = 'admin';
-      document.getElementById('password').value = 'POMP NET MOHAMMAD';
+      document.getElementById('password').value = '';
     }
 
     async function refreshCaptcha() {
@@ -675,19 +675,19 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 :root{
   --bg:#060f1d;--bg2:#0a1628;--bg3:#0e1e35;
   --card:#0d1b2e;--card-b:rgba(59,130,246,0.13);--card-bh:rgba(59,130,246,0.28);
-  --accent:#8B35FF;--accent2:#A78BFA;--accent-d:rgba(59,130,246,0.12);
+  --accent:#3B82F6;--accent2:#60A5FA;--accent-d:rgba(59,130,246,0.12);
   --green:#10B981;--green-bg:rgba(16,185,129,0.1);--green-t:#34D399;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#F87171;
   --amber:#F59E0B;--amber-bg:rgba(245,158,11,0.1);--amber-t:#FCD34D;
   --purple:#8B5CF6;--purple-bg:rgba(139,92,246,0.1);
-  --t1:#F1EAFE;--t2:#A78BFA;--t3:#5B21B6;
+  --t1:#E8F4FF;--t2:#7BAED4;--t3:#3D6B8E;
   --sidebar-w:248px;--radius:16px;
   --shadow:0 4px 24px rgba(0,0,0,0.35);
 }
 [data-theme="light"]{
   --bg:#F0F4FA;--bg2:#E4EDF9;--bg3:#D5E3F5;
   --card:#FFFFFF;--card-b:rgba(59,130,246,0.15);--card-bh:rgba(59,130,246,0.35);
-  --accent:#782BFF;--accent2:#5B21B6;--accent-d:rgba(37,99,235,0.08);
+  --accent:#2563EB;--accent2:#1D4ED8;--accent-d:rgba(37,99,235,0.08);
   --green:#059669;--green-bg:rgba(5,150,105,0.08);--green-t:#065F46;
   --red:#DC2626;--red-bg:rgba(220,38,38,0.08);--red-t:#991B1B;
   --amber:#D97706;--amber-bg:rgba(217,119,6,0.08);--amber-t:#92400E;
@@ -716,7 +716,7 @@ a{color:inherit;text-decoration:none}
 .nav-it.on{background:var(--accent-d);color:var(--t1);border-right-color:var(--accent);font-weight:600}
 .nav-badge{margin-right:auto;background:rgba(59,130,246,0.15);color:var(--accent2);font-size:9px;padding:1px 6px;border-radius:20px;font-weight:700}
 .sb-foot{padding:12px 14px;border-top:1px solid var(--card-b)}
-.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#8B35FF,#782BFF);color:#fff;border-radius:9px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit;border:none;cursor:pointer;width:100%;transition:.15s}
+.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#0098e6,#0077bb);color:#fff;border-radius:9px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit;border:none;cursor:pointer;width:100%;transition:.15s}
 .tg-btn:hover{filter:brightness(1.1)}
 .theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent-d);color:var(--t2);border-radius:9px;padding:8px;font-size:12px;font-weight:500;font-family:inherit;border:1px solid var(--card-b);cursor:pointer;width:100%;transition:.15s;margin-bottom:7px}
 .theme-btn:hover{background:var(--card-b);color:var(--t1)}
@@ -811,8 +811,8 @@ a{color:inherit;text-decoration:none}
 .btn{font-family:inherit;font-size:12px;font-weight:500;border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;transition:all .15s;white-space:nowrap}
 .btn i{font-size:13px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn-p{background:linear-gradient(135deg,#A78BFA,#8B5CF6);color:#fff;box-shadow:0 2px 14px rgba(139,92,246,.35)}
-.btn-p:hover{background:#782BFF;box-shadow:0 4px 18px rgba(59,130,246,.4)}
+.btn-p{background:linear-gradient(135deg,#2F8FFF,#8B5CF6);color:#fff;box-shadow:0 2px 14px rgba(139,92,246,.35)}
+.btn-p:hover{background:#2563EB;box-shadow:0 4px 18px rgba(59,130,246,.4)}
 .btn-o{background:transparent;border:1px solid var(--card-b);color:var(--t2)}
 .btn-o:hover{background:var(--accent-d);border-color:rgba(59,130,246,.3)}
 .btn-g{background:var(--accent-d);color:var(--accent2);border:1px solid rgba(59,130,246,.15)}
@@ -1248,7 +1248,7 @@ a{color:inherit;text-decoration:none}
 :root{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
   --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#8B35FF;--accent-2:#A78BFA;--accent-dark:#5B21B6;
+  --accent:#e11d48;--accent-2:#fb3b62;--accent-dark:#9f1239;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
   --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
 }
@@ -1271,14 +1271,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:lin
 .btn-s,.btn-secondary{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}
 input,select,textarea,.form-control{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(225,29,72,.13)!important}
-.badge,.status,.tag{border-radius:999px!important}.bg-red{background:rgba(225,29,72,.16)!important;color:#A78BFA!important}
+.badge,.status,.tag{border-radius:999px!important}.bg-red{background:rgba(225,29,72,.16)!important;color:#fb7185!important}
 .srv-hero{background:linear-gradient(135deg,rgba(225,29,72,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}
 .srv-tile{background:#15151b!important;border:1px solid var(--border)!important;border-radius:14px!important}
 .srv-tile-icon{color:var(--accent-2)!important;background:rgba(225,29,72,.11)!important}
 .footer{color:var(--dim)!important}.footer a,.df-link{color:var(--accent-2)!important}
 .login-wrap,.wrap{filter:drop-shadow(0 30px 80px rgba(0,0,0,.35))}
 .login-card,.wrap .card{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}
-.hint{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#A78BFA!important}
+.hint{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#fb7185!important}
 .login-card h1,.wrap h1{color:#fff!important}.login-card .sub,.wrap .sub{color:var(--muted)!important}
 @media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
 
@@ -1297,7 +1297,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   vertical-align: middle;
   margin-left: 4px;
 }
-.POMP NET MOHAMMAD-social-card {
+.technamooz-social-card {
   background: var(--card);
   border: 1px solid var(--card-b);
   border-radius: 16px;
@@ -1308,7 +1308,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   box-shadow: 0 8px 30px rgba(0,0,0,0.25);
   transition: border-color 0.25s;
 }
-.POMP NET MOHAMMAD-social-card:hover { border-color: var(--accent); }
+.technamooz-social-card:hover { border-color: var(--accent); }
 .tsc-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 .tsc-left { display: flex; align-items: center; gap: 12px; }
 .tsc-logo { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--card-bh); box-shadow: 0 0 16px var(--accent-d); }
@@ -1443,7 +1443,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
     <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">POMP NET MOHAMMAD-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">technamooz-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -1522,7 +1522,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     </div>
   </div>
   <div class="dash-footer">
-    <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · POMP NET MOHAMMAD-version-1.0.0.0 stable · Developed by POMP NET MOHAMMAD Team (Managed by POMP NET MOHAMMAD)</span>
+    <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · technamooz-version-1.0.0.0 stable · Developed by POMP NET MOHAMMAD Team (Managed by POMP NET MOHAMMAD)</span>
     <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت POMP NET MOHAMMAD</span>
     <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
@@ -1926,19 +1926,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     <div class="srv-tiles">
       <a class="srv-tile" href="https://t.me/pompnet" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@technamooz</div></div>
       </a>
       <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net?knvt=MW9sZTNyNHMxcGQ3ag==" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@technamooz</div></div>
       </a>
       <a class="srv-tile" href="https://youtube.com/@pompnetmohammad_m?si=M0M4RXEhIkfuOTfI" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@NovaTunneli</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@technamooz</div></div>
       </a>
-      <a class="srv-tile" href="https://t.me/PompNett" target="_blank" style="text-decoration:none;cursor:pointer">
-        <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">گروه تلگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
+        <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@technamooz</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
@@ -1946,22 +1946,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">گیت‌هاب</div><div class="srv-tile-val">POMP NET MOHAMMAD.ir</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD.ir</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli_support</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@technamooz_support</div></div>
       </a>
-      <a class="srv-tile" href="mailto:POMP NET MOHAMMAD@gmail.com" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/NovaTunneli" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">POMP NET MOHAMMAD@gmail.com</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
     </div>
   </div>
 </section>
 </main>
 <script>
-let isDark=localStorage.getItem('POMP NET MOHAMMAD-theme')!=='light';
+let isDark=localStorage.getItem('technamooz-theme')!=='light';
 function applyTheme(dark){
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   const icon=dark?'ti-sun':'ti-moon',label=dark?'تم روشن':'تم تاریک';
@@ -1969,7 +1969,7 @@ function applyTheme(dark){
   document.getElementById('theme-label').textContent=label;
   const mobI=document.getElementById('theme-mob-icon');if(mobI)mobI.className='ti '+icon;
 }
-function toggleTheme(){isDark=!isDark;localStorage.setItem('POMP NET MOHAMMAD-theme',isDark?'dark':'light');applyTheme(isDark)}
+function toggleTheme(){isDark=!isDark;localStorage.setItem('technamooz-theme',isDark?'dark':'light');applyTheme(isDark)}
 applyTheme(isDark);
 function toast(msg,type=''){
   const t=document.getElementById('toast');
@@ -1993,12 +1993,12 @@ function protoBadge(p){
   const v=m[p]||m['vless-ws'];
   return `<span class="proto-chip ${v[1]}">${v[0]}</span>`;
 }
-let currentLang=localStorage.getItem('POMP NET MOHAMMAD-lang')||'en';
+let currentLang=localStorage.getItem('technamooz-lang')||'en';
 const I18N={
-'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','گیت‌هاب':'GitHub','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','گروه تلگرام':'Telegram Group','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
+'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','وب‌سایت رسمی':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
 };
 function translatePage(lang){document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0&&el.childNodes.length===1){const raw=el.textContent.trim();if(!el.dataset.i18nOriginal)el.dataset.i18nOriginal=raw;const original=el.dataset.i18nOriginal;el.textContent=lang==='en'?(I18N[original]||original):original;}})}
-function applyLanguage(lang){currentLang=lang;localStorage.setItem('POMP NET MOHAMMAD-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
+function applyLanguage(lang){currentLang=lang;localStorage.setItem('technamooz-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
 function toggleLanguage(){applyLanguage(currentLang==='en'?'fa':'en');toast(currentLang==='en'?'English mode enabled':'حالت فارسی فعال شد');}
 applyLanguage(currentLang);
 
@@ -2041,7 +2041,7 @@ async function downloadBackup(){
     const r=await authF('/api/backup');
     if(!r.ok)throw new Error('backup failed');
     const blob=await r.blob(), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='POMP NET MOHAMMAD-backup.json';a.click();URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(blob);a.download='technamooz-backup.json';a.click();URL.revokeObjectURL(a.href);
     toast('فایل پشتیبان دانلود شد','ok');
   }catch(e){toast('دانلود پشتیبان ناموفق بود','err')}
 }
@@ -2049,7 +2049,7 @@ async function exportActiveLinks(){
   try{
     const r=await authF('/api/links/export'), d=await r.json();
     const blob=new Blob([(d.links||[]).join('\\n')+'\\n'],{type:'text/plain;charset=utf-8'}), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='POMP NET MOHAMMAD-active-links.txt';a.click();URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(blob);a.download='technamooz-active-links.txt';a.click();URL.revokeObjectURL(a.href);
     toast(`${d.count||0} لینک export شد`,'ok');
   }catch(e){toast('Export لینک‌ها ناموفق بود','err')}
 }
@@ -2571,7 +2571,7 @@ function checkPwStrength(val){
   reqNum.classList.toggle('met',hasNum);
   reqCase.classList.toggle('met',hasCase);
   let score=0;if(hasLen)score++;if(hasNum)score++;if(hasCase)score++;if(hasLong)score++;
-  const colors=['#EF4444','#F59E0B','#8B35FF','#10B981'],labels=['خیلی ضعیف','ضعیف','متوسط','قوی'];
+  const colors=['#EF4444','#F59E0B','#3B82F6','#10B981'],labels=['خیلی ضعیف','ضعیف','متوسط','قوی'];
   segs.forEach((s,i)=>{s.style.background=i<score?colors[Math.max(0,score-1)]:'rgba(100,116,139,.2)'});
   if(val.length===0){label.innerHTML='<i class="ti ti-shield"></i> قدرت رمز';return}
   label.innerHTML=`<i class="ti ti-shield-check" style="color:${colors[Math.max(0,score-1)]}"></i> ${labels[Math.max(0,score-1)]}`;
@@ -2591,18 +2591,18 @@ function initCharts(){
       legend:{display:false},
       tooltip:{
         backgroundColor:'rgba(13,27,46,.96)',borderColor:'rgba(59,130,246,.3)',borderWidth:1,
-        titleColor:'#F1EAFE',bodyColor:'#A78BFA',padding:11,cornerRadius:10,displayColors:false,
+        titleColor:'#E8F4FF',bodyColor:'#7BAED4',padding:11,cornerRadius:10,displayColors:false,
         titleFont:{family:'Vazirmatn',size:11,weight:'700'},bodyFont:{family:'Vazirmatn',size:11},
         callbacks:{label:v=>`${v.parsed.y.toFixed(2)} مگابایت`}
       }
     },
     scales:{
-      x:{grid:{display:false},border:{display:false},ticks:{color:'#5B21B6',font:{size:9,family:'Vazirmatn'}}},
-      y:{grid:{color:'rgba(59,130,246,.06)'},border:{display:false},ticks:{color:'#5B21B6',font:{size:9,family:'Vazirmatn'},callback:v=>v+' MB'}}
+      x:{grid:{display:false},border:{display:false},ticks:{color:'#3D6B8E',font:{size:9,family:'Vazirmatn'}}},
+      y:{grid:{color:'rgba(59,130,246,.06)'},border:{display:false},ticks:{color:'#3D6B8E',font:{size:9,family:'Vazirmatn'},callback:v=>v+' MB'}}
     },
     elements:{line:{capBezierPoints:true}}
   };
-  const ds1={label:'MB',data:[],borderColor:'#8B35FF',backgroundColor:grad1,fill:true,tension:.42,pointRadius:0,pointHoverRadius:6,pointHoverBackgroundColor:'#8B35FF',pointHoverBorderColor:'#fff',pointHoverBorderWidth:2,borderWidth:2.5};
+  const ds1={label:'MB',data:[],borderColor:'#3B82F6',backgroundColor:grad1,fill:true,tension:.42,pointRadius:0,pointHoverRadius:6,pointHoverBackgroundColor:'#3B82F6',pointHoverBorderColor:'#fff',pointHoverBorderWidth:2,borderWidth:2.5};
   ch1=new Chart(document.getElementById('ch1'),{type:'line',data:{labels:[],datasets:[ds1]},options:opts});
 
   function makeGradientV2(ctx,c1,c2,c3){
@@ -2615,7 +2615,7 @@ function initCharts(){
   ch3=new Chart(document.getElementById('ch3'),{
     type:'line',
     data:{labels:[],datasets:[
-      {label:'مصرف',data:[],borderColor:'#8B35FF',backgroundColor:gradFill3,fill:true,tension:.45,pointRadius:0,pointHoverRadius:7,pointHoverBackgroundColor:'#fff',pointHoverBorderColor:'#8B35FF',pointHoverBorderWidth:3,borderWidth:3,order:2},
+      {label:'مصرف',data:[],borderColor:'#3B82F6',backgroundColor:gradFill3,fill:true,tension:.45,pointRadius:0,pointHoverRadius:7,pointHoverBackgroundColor:'#fff',pointHoverBorderColor:'#3B82F6',pointHoverBorderWidth:3,borderWidth:3,order:2},
       {label:'میانگین',data:[],borderColor:'#F59E0B',borderDash:[6,5],borderWidth:1.6,pointRadius:0,fill:false,tension:0,order:1}
     ]},
     options:{
@@ -2625,14 +2625,14 @@ function initCharts(){
         legend:{display:false},
         tooltip:{
           backgroundColor:'rgba(13,27,46,.97)',borderColor:'rgba(59,130,246,.35)',borderWidth:1,
-          titleColor:'#F1EAFE',bodyColor:'#A78BFA',padding:13,cornerRadius:12,displayColors:true,boxPadding:4,
+          titleColor:'#E8F4FF',bodyColor:'#9DC3E8',padding:13,cornerRadius:12,displayColors:true,boxPadding:4,
           titleFont:{family:'Vazirmatn',size:11.5,weight:'700'},bodyFont:{family:'Vazirmatn',size:11},
           callbacks:{label:v=>` ${v.dataset.label}: ${v.parsed.y.toFixed(2)} MB`}
         }
       },
       scales:{
-        x:{grid:{display:false},border:{display:false},ticks:{color:'#5B21B6',font:{size:9.5,family:'Vazirmatn'},maxRotation:0}},
-        y:{grid:{color:'rgba(59,130,246,.05)'},border:{display:false},ticks:{color:'#5B21B6',font:{size:9.5,family:'Vazirmatn'},callback:v=>v+' MB'}}
+        x:{grid:{display:false},border:{display:false},ticks:{color:'#3D6B8E',font:{size:9.5,family:'Vazirmatn'},maxRotation:0}},
+        y:{grid:{color:'rgba(59,130,246,.05)'},border:{display:false},ticks:{color:'#3D6B8E',font:{size:9.5,family:'Vazirmatn'},callback:v=>v+' MB'}}
       }
     }
   });
@@ -2641,7 +2641,7 @@ function initCharts(){
     type:'doughnut',
     data:{labels:['VLESS/WS','XHTTP Ultra','HTTP Proxy'],datasets:[{
       data:[55,35,10],
-      backgroundColor:['#8B35FF','#10B981','#8B5CF6'],
+      backgroundColor:['#3B82F6','#10B981','#8B5CF6'],
       borderColor:getComputedStyle(document.documentElement).getPropertyValue('--card')||'#0d1b2e',
       borderWidth:4,hoverOffset:10,borderRadius:6,spacing:3
     }]},
@@ -2655,7 +2655,7 @@ function initCharts(){
   });
 }
 let ws;
-function wsLog(c,m){const l=document.getElementById('ws-log'),p=document.createElement('p');const colors={ok:'#34D399',err:'#F87171',info:'#A78BFA',sent:'#FCD34D'};p.style.color=colors[c]||'#fff';p.textContent='['+new Date().toLocaleTimeString('fa-IR')+'] '+m;l.appendChild(p);l.scrollTop=l.scrollHeight}
+function wsLog(c,m){const l=document.getElementById('ws-log'),p=document.createElement('p');const colors={ok:'#34D399',err:'#F87171',info:'#7BAED4',sent:'#FCD34D'};p.style.color=colors[c]||'#fff';p.textContent='['+new Date().toLocaleTimeString('fa-IR')+'] '+m;l.appendChild(p);l.scrollTop=l.scrollHeight}
 function wsConn(){const u=document.getElementById('ws-uuid').value.trim();if(!u){toast('UUID را وارد کنید','err');return}const url=(location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws/'+u;wsLog('info','اتصال: '+url);ws=new WebSocket(url);ws.onopen=()=>wsLog('ok','✓ متصل - UUID معتبر');ws.onerror=()=>wsLog('err','✗ خطا - UUID نامعتبر یا غیرفعال');ws.onmessage=m=>wsLog('info','دریافت '+(m.data.size||m.data.length)+' byte');ws.onclose=e=>wsLog('err','قطع ('+e.code+')'+(e.code===1008?' - دسترسی رد شد':''))}
 function wsSend(){const m=document.getElementById('ws-msg').value;if(!m||!ws||ws.readyState!==1)return;ws.send(m);wsLog('sent','ارسال: '+m);document.getElementById('ws-msg').value=''}
 function wsDisc(){if(ws)ws.close()}
@@ -2714,9 +2714,9 @@ def get_public_page_html(uuid_key: str) -> str:
 <style>
 *{{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}}
 :root{{
-  --bg:#050509;--bg2:#0d0916;--bg3:#130d20;
-  --card:#171020;--card-b:rgba(96,148,246,0.12);--card-bh:rgba(96,148,246,0.28);
-  --accent:#8B35FF;--accent2:#B388FF;--accent-d:rgba(59,124,246,0.1);
+  --bg:#060a14;--bg2:#0a1020;--bg3:#0d1428;
+  --card:#0c1326;--card-b:rgba(96,148,246,0.12);--card-bh:rgba(96,148,246,0.28);
+  --accent:#3B7CF6;--accent2:#6EA3FF;--accent-d:rgba(59,124,246,0.1);
   --green:#1FB87E;--green-bg:rgba(31,184,126,0.1);--green-t:#3FD79C;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#FB8585;
   --amber:#F2A33D;--amber-bg:rgba(242,163,61,0.1);--amber-t:#F9C988;
@@ -2726,9 +2726,9 @@ def get_public_page_html(uuid_key: str) -> str:
   --serif:'Vazirmatn',sans-serif;
 }}
 [data-theme="light"]{{
-  --bg:#F3EEFF;--bg2:#E9DFFF;--bg3:#D9C8FF;
+  --bg:#F0F3FA;--bg2:#E5ECF8;--bg3:#D9E3F4;
   --card:#FFFFFF;--card-b:rgba(59,124,246,0.14);--card-bh:rgba(59,124,246,0.32);
-  --accent:#782BFF;--accent2:#5B21B6;--accent-d:rgba(46,99,214,0.08);
+  --accent:#2E63D6;--accent2:#1E4CB8;--accent-d:rgba(46,99,214,0.08);
   --green:#0E9A6A;--green-bg:rgba(14,154,106,0.08);--green-t:#0A7553;
   --red:#DC2626;--red-bg:rgba(220,38,38,0.08);--red-t:#A51E1E;
   --amber:#C97A12;--amber-bg:rgba(201,122,18,0.08);--amber-t:#8F5A0C;
@@ -2767,11 +2767,11 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .stat-val{{font-size:22px;font-weight:800;color:var(--t1);line-height:1;letter-spacing:-.01em}}
 .stat-sub{{font-size:9.5px;color:var(--t3);margin-top:6px}}
 
-.copy-all-bar{{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--accent) 0%,#782BFF 100%);border-radius:18px;padding:16px 19px;margin-bottom:18px;box-shadow:0 10px 30px rgba(59,124,246,.28);flex-wrap:wrap}}
+.copy-all-bar{{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--accent) 0%,#2952C8 100%);border-radius:18px;padding:16px 19px;margin-bottom:18px;box-shadow:0 10px 30px rgba(59,124,246,.28);flex-wrap:wrap}}
 .copy-all-text{{flex:1;min-width:160px}}
 .copy-all-title{{font-size:13.5px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}}
 .copy-all-sub{{font-size:10px;color:rgba(255,255,255,.78);margin-top:3px}}
-.copy-all-btn{{background:#fff;color:#5B21B6;border:none;border-radius:12px;padding:10px 19px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.18s;white-space:nowrap}}
+.copy-all-btn{{background:#fff;color:#1D4ED8;border:none;border-radius:12px;padding:10px 19px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.18s;white-space:nowrap}}
 .copy-all-btn:hover{{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.22)}}
 .copy-all-btn:active{{transform:translateY(0) scale(.98)}}
 
@@ -2820,7 +2820,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .cfg-actions{{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}}
 .btn{{font-family:inherit;font-size:11.5px;font-weight:700;border-radius:10px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;transition:all .15s;white-space:nowrap}}
 .btn i{{font-size:13px}}
-.btn-p{{background:linear-gradient(135deg,#A78BFA,#8B5CF6);color:#fff;box-shadow:0 3px 14px rgba(139,92,246,.35)}}
+.btn-p{{background:linear-gradient(135deg,#2F8FFF,#8B5CF6);color:#fff;box-shadow:0 3px 14px rgba(139,92,246,.35)}}
 .btn-p:hover{{background:var(--accent2)}}
 .btn-g{{background:var(--accent-d);color:var(--accent2);border:1px solid rgba(96,148,246,.16)}}
 .btn-g:hover{{background:rgba(96,148,246,.2)}}
@@ -2880,11 +2880,11 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
   .lock-form{{padding:20px 22px 26px}}
 }}
 @keyframes spin{{to{{transform:rotate(360deg)}}}}
-/* POMP NET MOHAMMAD POMP NET MOHAMMAD-version-1.0.0.0 stable — premium dark red / black visual system */
+/* POMP NET MOHAMMAD technamooz-version-1.0.0.0 stable — premium dark red / black visual system */
 :root{{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
   --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#8B35FF;--accent-2:#A78BFA;--accent-dark:#5B21B6;
+  --accent:#e11d48;--accent-2:#fb3b62;--accent-dark:#9f1239;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
   --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
 }}
@@ -2907,14 +2907,14 @@ body:before{{content:"";position:fixed;inset:0;pointer-events:none;background:li
 .btn-s,.btn-secondary{{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}}
 input,select,textarea,.form-control{{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}}
 input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(225,29,72,.13)!important}}
-.badge,.status,.tag{{border-radius:999px!important}}.bg-red{{background:rgba(225,29,72,.16)!important;color:#A78BFA!important}}
+.badge,.status,.tag{{border-radius:999px!important}}.bg-red{{background:rgba(225,29,72,.16)!important;color:#fb7185!important}}
 .srv-hero{{background:linear-gradient(135deg,rgba(225,29,72,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}}
 .srv-tile{{background:#15151b!important;border:1px solid var(--border)!important;border-radius:14px!important}}
 .srv-tile-icon{{color:var(--accent-2)!important;background:rgba(225,29,72,.11)!important}}
 .footer{{color:var(--dim)!important}}.footer a,.df-link{{color:var(--accent-2)!important}}
 .login-wrap,.wrap{{filter:drop-shadow(0 30px 80px rgba(0,0,0,.35))}}
 .login-card,.wrap .card{{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}}
-.hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#A78BFA!important}}
+.hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#fb7185!important}}
 .login-card h1,.wrap h1{{color:#fff!important}}.login-card .sub,.wrap .sub{{color:var(--muted)!important}}
 @media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
 
@@ -2935,7 +2935,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP NET MOHAMMAD-version-1.0.0.0 stable</div></div>
+      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">technamooz-version-1.0.0.0 stable</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>
@@ -2945,18 +2945,18 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/pompnet" target="_blank">@NovaTunneli</a> · POMP NET MOHAMMAD POMP NET MOHAMMAD-version-1.0.0.0 stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/pompnet" target="_blank">@technamooz</a> · POMP NET MOHAMMAD technamooz-version-1.0.0.0 stable</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
 let savedPw='';
 
-let isDark=localStorage.getItem('POMP NET MOHAMMAD-pub-theme')!=='light';
+let isDark=localStorage.getItem('technamooz-pub-theme')!=='light';
 function applyTheme(dark){{
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   document.getElementById('theme-icon').className='ti '+(dark?'ti-sun':'ti-moon');
 }}
-function toggleTheme(){{isDark=!isDark;localStorage.setItem('POMP NET MOHAMMAD-pub-theme',isDark?'dark':'light');applyTheme(isDark)}}
+function toggleTheme(){{isDark=!isDark;localStorage.setItem('technamooz-pub-theme',isDark?'dark':'light');applyTheme(isDark)}}
 applyTheme(isDark);
 
 function toast(msg,type=''){{
@@ -3040,9 +3040,9 @@ function renderContent(d){{
   const baseSubUrl = d.sub_url || (window.location.protocol + '//' + window.location.host + '/sub-group/' + UUID_KEY);
   const subUrl = baseSubUrl + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : '');
 
-  window._POMP NET MOHAMMADSubUrl  = subUrl;
-  window._POMP NET MOHAMMADSubName = d.name;
-  window._POMP NET MOHAMMADLinks   = d.links.map(l => ({{
+  window._technamoozSubUrl  = subUrl;
+  window._technamoozSubName = d.name;
+  window._technamoozLinks   = d.links.map(l => ({{
     vless : l.vless_link,
     sub   : l.sub_url + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : ''),
     label : l.label,
@@ -3057,11 +3057,11 @@ function renderContent(d){{
       <div class="sub-sub-box">
         <span class="sub-sub-url">${{esc(subUrl)}}</span>
         <button class="btn btn-pur" style="padding:7px 12px;font-size:10.5px"
-          onclick="navigator.clipboard.writeText(window._POMP NET MOHAMMADSubUrl).then(()=>toast('لینک ساب کپی شد ✓','ok'))">
+          onclick="navigator.clipboard.writeText(window._technamoozSubUrl).then(()=>toast('لینک ساب کپی شد ✓','ok'))">
           <i class="ti ti-copy"></i> کپی لینک ساب
         </button>
         <button class="btn btn-g" style="padding:7px 12px;font-size:10.5px"
-          onclick="showQR(window._POMP NET MOHAMMADSubName + ' — کل گروه', window._POMP NET MOHAMMADSubUrl)">
+          onclick="showQR(window._technamoozSubName + ' — کل گروه', window._technamoozSubUrl)">
           <i class="ti ti-qrcode"></i> QR کل
         </button>
       </div>
@@ -3130,11 +3130,11 @@ function renderContent(d){{
               </div>
               <div class="cfg-actions">
                 <button class="btn btn-p"
-                  onclick="navigator.clipboard.writeText(window._POMP NET MOHAMMADLinks[${{i}}].vless).then(()=>toast('لینک کپی شد ✓','ok'))">
+                  onclick="navigator.clipboard.writeText(window._technamoozLinks[${{i}}].vless).then(()=>toast('لینک کپی شد ✓','ok'))">
                   <i class="ti ti-copy"></i> کپی لینک
                 </button>
                 <button class="btn btn-g"
-                  onclick="showQR(window._POMP NET MOHAMMADLinks[${{i}}].label, window._POMP NET MOHAMMADLinks[${{i}}].vless)">
+                  onclick="showQR(window._technamoozLinks[${{i}}].label, window._technamoozLinks[${{i}}].vless)">
                   <i class="ti ti-qrcode"></i> QR
                 </button>
               </div>
@@ -3148,7 +3148,7 @@ function renderContent(d){{
 }}
 
 function copyAllConfigs(){{
-  const links=window._POMP NET MOHAMMADLinks||[];
+  const links=window._technamoozLinks||[];
   if(!links.length){{toast('کانفیگی برای کپی نیست','');return}}
   const text=links.map(l=>l.vless).join('\\n');
   navigator.clipboard.writeText(text).then(()=>toast('همه‌ی '+toFa(links.length)+' کانفیگ کپی شد ✓','ok'));
