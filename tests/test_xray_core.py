@@ -131,11 +131,16 @@ class XrayCoreConfigTests(unittest.TestCase):
             self.trojan_uid: {"active": True, "protocol": "trojan-ws"},
             self.xhttp_uid: {"active": True, "protocol": "xhttp-packet-up"},
             self.disabled_uid: {"active": False, "protocol": "xhttp-stream-up"},
+            "66666666-2222-4333-8444-555555555555": {"active": True, "protocol": "vless-grpc"},
         }
         inventory = build_inbound_inventory(links)
         self.assertEqual({x["tag"] for x in inventory["inbounds"]}, {
-            "pompnet-vless-ws", "pompnet-vmess-ws", "pompnet-trojan-ws", "pompnet-xhttp-packet-up"
+            "pompnet-vless-ws", "pompnet-vmess-ws", "pompnet-trojan-ws",
+            "pompnet-xhttp-packet-up", "pompnet-vless-grpc"
         })
+        grpc = next(x for x in inventory["inbounds"] if x["tag"] == "pompnet-vless-grpc")
+        self.assertEqual(grpc["transport"], "grpc")
+        self.assertEqual(grpc["path"], "/pompnet-grpc")
         packet = next(x for x in inventory["inbounds"] if x["tag"] == "pompnet-xhttp-packet-up")
         self.assertEqual(packet["active_users"], 1)
         self.assertEqual(packet["port"], 10002)
