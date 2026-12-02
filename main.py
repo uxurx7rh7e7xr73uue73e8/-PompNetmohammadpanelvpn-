@@ -26,7 +26,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.websockets import WebSocketDisconnect
@@ -2757,7 +2757,7 @@ from relay_vless import websocket_tunnel
 app.add_api_websocket_route("/ws/{uuid}", websocket_tunnel)
 app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
 
-async def _xray_websocket_bridge(websocket, uid: str, inbound: str):
+async def _xray_websocket_bridge(websocket: WebSocket, uid: str, inbound: str):
     import websockets
     await websocket.accept()
     expected_protocol = "vless-ws" if inbound == "vless" else "trojan-ws"
@@ -2841,11 +2841,11 @@ async def _xray_websocket_bridge(websocket, uid: str, inbound: str):
             await save_state()
 
 @app.websocket("/xray/vless/{uid}")
-async def xray_vless_websocket(websocket, uid: str):
+async def xray_vless_websocket(websocket: WebSocket, uid: str):
     await _xray_websocket_bridge(websocket, uid, "vless")
 
 @app.websocket("/xray/trojan/{uid}")
-async def xray_trojan_websocket(websocket, uid: str):
+async def xray_trojan_websocket(websocket: WebSocket, uid: str):
     await _xray_websocket_bridge(websocket, uid, "trojan")
 
 @app.get("/api/xray/status")
