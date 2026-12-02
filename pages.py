@@ -485,7 +485,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">MOHAMMAD POMP NET</div>
+        <div class="version-tag">POMP NET MOHAMMAD • SUPER JINX</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
@@ -3680,8 +3680,7 @@ def get_public_page_html(uuid_key):
     document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
     style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
     document = document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
-    # Strip upstream Jinx labels from the rendered subscription document only.
-    document = document.replace("SUPER_JINX", "POMP_NET")
-    document = document.replace("SUPER JINX", "POMP NET MOHAMMAD")
-    document = document.replace("JINX", "")
+    # Keep the product identity consistent on real subscription pages.
+    document = document.replace("SUPER_JINX", "POMP_NET_SUPER_JINX")
+    document = document.replace("SUPER JINX", "POMP NET MOHAMMAD • SUPER JINX")
     return document
