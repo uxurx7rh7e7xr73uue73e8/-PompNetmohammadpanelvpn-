@@ -713,7 +713,7 @@ def generate_config_link(
     server_host = (clean_ip or "").strip() or host
 
     if protocol in {"hysteria2", "tuic"}:
-        server_port = int(os.environ.get("HYSTERIA2_PUBLIC_PORT" if protocol == "hysteria2" else "TUIC_PUBLIC_PORT", str(port_val)))
+        server_port = int(os.environ.get("HYSTERIA2_PUBLIC_PORT" if protocol == "hysteria2" else "TUIC_PUBLIC_PORT", "443" if protocol == "hysteria2" else "8445"))
         if protocol == "hysteria2":
             return f"hysteria2://{uuid}@{server_host}:{server_port}/?sni={quote(host)}&alpn=h3#{quote(remark)}"
         return f"tuic://{uuid}:{uuid}@{server_host}:{server_port}?congestion_control=bbr&udp_relay_mode=native&alpn=h3&sni={quote(host)}#{quote(remark)}"
