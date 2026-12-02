@@ -564,6 +564,22 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("network: xhttp", clash)
         self.assertIn('path: "/xhttp-packet-up"', clash)
         self.assertNotIn(links[3][0], singbox)
+        with patch.dict(os.environ, {
+            "REALITY_PUBLIC_KEY": "public-test-key",
+            "REALITY_SHORT_ID": "a1b2c3d4",
+            "REALITY_SERVER_NAME": "www.microsoft.com",
+            "REALITY_PUBLIC_PORT": "8443",
+        }):
+            extended = [
+                (uid, {"protocol": "vless-grpc", "label": "gRPC"}),
+                ("52345678-1234-5678-1234-567812345678", {"protocol": "vless-reality", "label": "REALITY"}),
+            ]
+            clash_extended = generate_clash_meta_yaml(extended, "panel.example.com")
+            singbox_extended = json.dumps(generate_singbox_json(extended, "panel.example.com"))
+        self.assertIn("grpc-service-name: pompnet-grpc", clash_extended)
+        self.assertIn("reality-opts:", clash_extended)
+        self.assertIn('"type": "grpc"', singbox_extended)
+        self.assertIn('"public_key": "public-test-key"', singbox_extended)
 
     def test_vless_header_requires_the_uuid_bound_to_the_route(self):
         import asyncio
