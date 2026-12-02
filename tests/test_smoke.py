@@ -328,8 +328,8 @@ class PanelSmokeTests(unittest.TestCase):
             first = generate_config_label()
             LINKS["existing-test-id"] = {"label": first}
             second = generate_config_label()
-            self.assertTrue(first.startswith("👑 POMP NET • "))
-            self.assertTrue(second.startswith("👑 POMP NET • "))
+            self.assertTrue(first.startswith("👑 POMP NET MOHAMMAD • "))
+            self.assertTrue(second.startswith("👑 POMP NET MOHAMMAD • "))
             self.assertNotEqual(first, second)
         finally:
             LINKS.clear()
