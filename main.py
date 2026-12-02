@@ -42,8 +42,10 @@ app = FastAPI(title=f"{APP_NAME} v{APP_VERSION} stable", docs_url=None, redoc_ur
 
 # ── Persistence ───────────────────────────────────────────────────────────────
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
-DATA_FILE = DATA_DIR / "POMP NET MOHAMMAD_state.json"
-SECRET_FILE = DATA_DIR / "POMP NET MOHAMMAD_secret.key"
+DATA_FILE = DATA_DIR / "pompnet_mohammad_state.json"
+SECRET_FILE = DATA_DIR / "pompnet_mohammad_secret.key"
+LEGACY_DATA_FILE = DATA_DIR / "technamooz_state.json"
+LEGACY_SECRET_FILE = DATA_DIR / "technamooz_secret.key"
 SAVE_LOCK = asyncio.Lock()
 
 
@@ -53,10 +55,11 @@ def _load_or_create_secret() -> str:
         return env_secret
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if SECRET_FILE.exists():
-            existing = SECRET_FILE.read_text(encoding="utf-8").strip()
-            if existing:
-                return existing
+        for secret_path in (SECRET_FILE, LEGACY_SECRET_FILE):
+            if secret_path.exists():
+                existing = secret_path.read_text(encoding="utf-8").strip()
+                if existing:
+                    return existing
         new_secret = secrets.token_urlsafe(32)
         SECRET_FILE.write_text(new_secret, encoding="utf-8")
         return new_secret
@@ -66,7 +69,7 @@ def _load_or_create_secret() -> str:
 
 
 CONFIG = {
-    "port": int(os.environ.get("PORT", 8000)),
+    "port": int(os.environ.get("PORT", 8080)),
     "secret": _load_or_create_secret(),
     "host": os.environ.get("RAILWAY_PUBLIC_DOMAIN", "localhost"),
 }
@@ -88,8 +91,9 @@ async def load_state():
     global LINKS, AUTH, SUBS
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if DATA_FILE.exists():
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
+        state_path = DATA_FILE if DATA_FILE.exists() else LEGACY_DATA_FILE
+        if state_path.exists():
+            with open(state_path, "r", encoding="utf-8") as f:
                 raw = f.read()
             data = json.loads(raw)
             loaded_links = data.get("links", {})
