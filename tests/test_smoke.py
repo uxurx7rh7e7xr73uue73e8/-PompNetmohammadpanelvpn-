@@ -180,7 +180,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('data-pg="support-project"', DASHBOARD_HTML)
         self.assertIn('data-pg="representatives"', DASHBOARD_HTML)
         self.assertIn('data-pg="news"', DASHBOARD_HTML)
-        self.assertIn("POMP NET — subtle live motion", DASHBOARD_HTML)
+        self.assertIn("POMP NET MOHAMMAD", DASHBOARD_HTML)
         self.assertIn("شماره کارت هنوز تنظیم نشده", DASHBOARD_HTML)
         self.assertIn("loadRepresentatives", DASHBOARD_HTML)
         for section in ("telegram", "support-project", "representatives", "news", "support", "inbounds"):
