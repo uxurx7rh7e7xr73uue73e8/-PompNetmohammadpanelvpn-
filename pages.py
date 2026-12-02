@@ -12,7 +12,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POMP NET MOHAMMAD · SUPER JINX ULTIMATE · Admin Login</title>
+  <title>POMP NET MOHAMMAD · POMP NET · Admin Login</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -491,7 +491,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">SUPER JINX ULTIMATE</div>
+        <div class="version-tag">POMP NET</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
@@ -1656,7 +1656,7 @@ body{font-size:15px}
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
     <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="Panel POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">SUPER JINX ULTIMATE <span class="badge-stable">stable</span></div></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">POMP NET <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -3123,7 +3123,7 @@ def get_public_page_html(uuid_key: str) -> str:
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>POMP NET MOHAMMAD · SUPER JINX ULTIMATE</title>
+<title>POMP NET MOHAMMAD · POMP NET</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
