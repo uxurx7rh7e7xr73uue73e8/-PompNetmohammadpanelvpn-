@@ -345,7 +345,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "POMP NET MOHAMMAD",
+    remark: str = "POMP NET MOHAMMAD ✦ VIOLET PHANTOM",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
