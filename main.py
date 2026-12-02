@@ -505,8 +505,12 @@ def get_host(request: Request | None = None) -> str:
     configured = (
         _normalize_public_host(os.environ.get("PANEL_DOMAIN", ""))
         or _normalize_public_host(os.environ.get("RAILWAY_PUBLIC_DOMAIN", ""))
-        or _normalize_public_host(str(CONFIG.get("host") or ""))
     )
+    if not configured:
+        runtime_host = _normalize_public_host(str(CONFIG.get("host") or ""))
+        if runtime_host and runtime_host != "localhost":
+            configured = runtime_host
+
     allowed = set(ALLOWED_PUBLIC_HOSTS)
     if configured:
         allowed.add(configured)
@@ -515,7 +519,7 @@ def get_host(request: Request | None = None) -> str:
         header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
         raw = request.headers.get(header_name, "").split(",", 1)[0].strip()
         candidate = _normalize_public_host(raw)
-        if candidate and candidate in allowed:
+        if candidate and (not allowed or candidate in allowed):
             return candidate
 
     return configured or "localhost"
