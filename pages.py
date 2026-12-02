@@ -2,10 +2,10 @@
 # ══════════════════════════════════════════════════════════════════════════════
 # طراحی گلاسمورفیسم فوق‌حرفه‌ای، دو زبانه (انگلیسی و فارسی)، تم تاریک و روشن
 # پشتیبانی از VLESS WS، Trojan WS و XHTTP و اشتراک‌های Clash Meta و Sing-box
-# توسعه‌یافته توسط تیم POMP NET MOHAMMAD با مدیریت amirparsa
+# توسعه‌یافته توسط تیم POMP NET MOHAMMAD با مدیریت POMP NET MOHAMMAD
 # ══════════════════════════════════════════════════════════════════════════════
 
-LOGO_B64 = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZDRiNGZmIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiM4YjM1ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0MjEwOGUiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iciI+PHN0b3Agc3RvcC1jb2xvcj0iI2E4NWNmZiIgc3RvcC1vcGFjaXR5PSIuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODA1MGYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSIjMDcwNTBkIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMjAiIGZpbGw9InVybCgjcikiLz48cmVjdCB4PSIxOCIgeT0iMTgiIHdpZHRoPSI0NzYiIGhlaWdodD0iNDc2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNhNTZhZmYiIHN0cm9rZS1vcGFjaXR5PSIuNDgiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xNDIgMzU1VjE1N2gxMTJjNjUgMCAxMDMgMzQgMTAzIDkxc y0zOCA5MS0xMDMgOTFoLTQ4djE2em02NC03Mmg0NWMyNyAwIDQyLTEyIDQyLTM1cy0xNS0zNS00Mi0zNWgtNDV6IiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTEyNiAzOTBoMjYwIiBzdHJva2U9IiM5YzU1ZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjM4NiIgY3k9IjEyOCIgcj0iMTMiIGZpbGw9IiNkNGI0ZmYiLz48Y2lyY2xlIGN4PSI0MTIiIGN5PSIxNTQiIHI9IjUiIGZpbGw9IiM4YjM1ZmYiLz48L3N2Zz4="
+LOGO_B64 = "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjZDRiNGZmIi8+PHN0b3Agb2Zmc2V0PSIuNDgiIHN0b3AtY29sb3I9IiM4YjM1ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0MjEwOGUiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0iciI+PHN0b3Agc3RvcC1jb2xvcj0iI2E4NWNmZiIgc3RvcC1vcGFjaXR5PSIuMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwODA1MGYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSIjMDcwNTBkIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMjAiIGZpbGw9InVybCgjcikiLz48cmVjdCB4PSIxOCIgeT0iMTgiIHdpZHRoPSI0NzYiIGhlaWdodD0iNDc2IiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9IiNhNTZhZmYiIHN0cm9rZS1vcGFjaXR5PSIuNDgiIHN0cm9rZS13aWR0aD0iMyIvPjxwYXRoIGQ9Ik0xNDIgMzU1VjE1N2gxMTJjNjUgMCAxMDMgMzQgMTAzIDkxcy0zOCA5MS0xMDMgOTFoLTQ4djE2em02NC03Mmg0NWMyNyAwIDQyLTEyIDQyLTM1cy0xNS0zNS00Mi0zNWgtNDV6IiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTEyNiAzOTBoMjYwIiBzdHJva2U9IiM5YzU1ZmYiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOCIvPjxjaXJjbGUgY3g9IjM4NiIgY3k9IjEyOCIgcj0iMTMiIGZpbGw9IiNkNGI0ZmYiLz48Y2lyY2xlIGN4PSI0MTIiIGN5PSIxNTQiIHI9IjUiIGZpbGw9IiM4YjM1ZmYiLz48L3N2Zz4="
 
 LOGIN_HTML = r"""<!DOCTYPE html>
 <html lang="en" dir="ltr" data-theme="dark">
@@ -462,14 +462,14 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">Amirparsa / POMP NET MOHAMMAD</span>
+        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">ADMIN_tanel9990 · password is set privately at deploy</span>
       </div>
 
       <form id="login-form">
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" value="Amirparsa" required autocomplete="username" autofocus>
+            <input type="text" id="username" value="ADMIN_tanel9990" required autocomplete="username" autofocus>
             <i class="ti ti-user input-icon"></i>
           </div>
         </div>
@@ -477,7 +477,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <div class="field-group">
           <label class="field-label" id="i18n-pass-label">Password</label>
           <div class="input-wrapper">
-            <input type="password" id="password" value="POMP NET MOHAMMAD" required autocomplete="current-password">
+            <input type="password" id="password" value="" required autocomplete="current-password">
             <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()">
               <i class="ti ti-eye" id="pw-eye-icon"></i>
             </button>
@@ -506,7 +506,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="login-footer">
         <div class="login-footer-text" id="i18n-dev-by">
-          Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by amirparsa)
+          Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by POMP NET MOHAMMAD)
         </div>
         <div class="social-links">
           <a href="https://youtube.com/@NovaTunneli" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
@@ -596,8 +596,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     }
 
     function fillDefaults() {
-      document.getElementById('username').value = 'Amirparsa';
-      document.getElementById('password').value = 'POMP NET MOHAMMAD';
+      document.getElementById('username').value = 'ADMIN_tanel9990';
+      document.getElementById('password').value = ''; document.getElementById('password').focus();
     }
 
     async function refreshCaptcha() {
@@ -1524,7 +1524,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   <div class="dash-footer">
     <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · POMP NET · SIGNATURE EDITION stable · Developed by POMP NET MOHAMMAD Team (Managed by amirparsa)</span>
     <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت amirparsa</span>
-    <a class="df-link" href="https://t.me/NovaTunneli_support" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
+    <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
 </section>
 <section class="pg" id="pg-links">
@@ -1928,33 +1928,33 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://www.instagram.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net/" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://www.youtube.com/@NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://youtube.com/@pompnetmohammad_m" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://x.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://github.com/amirparsa" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">سازنده</div><div class="srv-tile-val">amirparsa</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD.ir</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli_support" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="mailto:POMP NET MOHAMMAD@gmail.com" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">POMP NET MOHAMMAD@gmail.com</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">ایمیل</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
     </div>
   </div>
