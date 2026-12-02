@@ -410,7 +410,7 @@ def vless_link_for_link(link: dict, uid: str, host: str) -> str:
     return generate_config_link(
         uid,
         host,
-        remark=f"POMP NET MOHAMMAD-{link.get('label', '')}",
+        remark=f"✦ POMP NET MOHAMMAD · {link.get('label', '')}",
         protocol=proto,
         fingerprint=link.get("fingerprint"),
         alpn=link.get("alpn"),
