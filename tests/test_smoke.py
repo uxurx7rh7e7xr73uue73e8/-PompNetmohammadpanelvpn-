@@ -561,6 +561,18 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('uuid: "' + uid_tuic + '"', yaml)
         self.assertIn("congestion-controller: bbr", yaml)
         self.assertNotIn("network: xhttp", yaml)
+        hy2_link = generate_config_link(uid_hy2, "panel.example.com", protocol="hysteria2")
+        tuic_link = generate_config_link(uid_tuic, "panel.example.com", protocol="tuic")
+        self.assertEqual(urlsplit(hy2_link).scheme, "hysteria2")
+        self.assertEqual(urlsplit(hy2_link).port, 443)
+        self.assertEqual(urlsplit(tuic_link).scheme, "tuic")
+        self.assertEqual(urlsplit(tuic_link).port, 8445)
+        singbox = generate_singbox_json([
+            (uid_hy2, {"protocol": "hysteria2", "label": "HY2"}),
+            (uid_tuic, {"protocol": "tuic", "label": "TUIC"}),
+        ], "panel.example.com")
+        self.assertEqual(next(x for x in singbox["outbounds"] if x["type"] == "hysteria2")["server_port"], 443)
+        self.assertEqual(next(x for x in singbox["outbounds"] if x["type"] == "tuic")["server_port"], 8445)
 
     def test_clash_and_singbox_subscriptions_use_xray_bridge_paths(self):
         uid = "12345678-1234-5678-1234-567812345678"
