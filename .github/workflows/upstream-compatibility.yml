@@ -1,0 +1,24 @@
+name: Live Technamooz upstream compatibility
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  compare-upstream:
+    name: Compare live upstream API surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout POMP NET repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compare upstream routes and callables
+        run: python scripts/check_upstream_compatibility.py
