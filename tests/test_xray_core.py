@@ -46,6 +46,13 @@ class XrayCoreConfigTests(unittest.TestCase):
         }
         self.assertEqual(build_xray_config(links)["inbounds"], [])
 
+    def test_panel_generated_random_uuid_format_is_accepted(self):
+        generated_format_uid = "abcdef01-2345-6789-abcd-0123456789ab"
+        config = build_xray_config({
+            generated_format_uid: {"active": True, "protocol": "vless-ws"}
+        })
+        self.assertEqual(config["inbounds"][0]["settings"]["clients"][0]["id"], generated_format_uid)
+
     def test_invalid_uuid_is_never_added_to_core(self):
         config = build_xray_config({"not-a-uuid": {"active": True, "protocol": "vless-ws"}})
         self.assertEqual(config["inbounds"], [])
