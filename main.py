@@ -199,6 +199,7 @@ error_logs: deque = deque(maxlen=60)
 activity_logs: deque = deque(maxlen=250)
 hourly_traffic: dict = defaultdict(int)
 http_client: httpx.AsyncClient | None = None
+XRAY_USAGE_TASK: asyncio.Task | None = None
 
 LINKS: dict = {}
 LINKS_LOCK = asyncio.Lock()
@@ -374,6 +375,71 @@ async def create_rep_session(rep_id: str) -> str:
 
 
 # ── Startup & Shutdown ────────────────────────────────────────────────────────
+async def _xray_xhttp_usage_accounting_loop():
+    """Account native XHTTP traffic from Xray StatsService and enforce quota/expiry."""
+    previous: dict[str, dict[str, int]] = {}
+    blocked_applied: set[str] = set()
+    while True:
+        await asyncio.sleep(5)
+        try:
+            from xray_core import get_xray_status, read_xray_user_traffic, sync_xray
+            if not get_xray_status().get("running"):
+                continue
+            async with LINKS_LOCK:
+                xhttp_links = {
+                    uid: dict(link) for uid, link in LINKS.items()
+                    if isinstance(link, dict)
+                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up"}
+                }
+            if not xhttp_links:
+                previous.clear()
+                blocked_applied.clear()
+                continue
+
+            counters = await asyncio.to_thread(read_xray_user_traffic)
+            changed = False
+            needs_sync = False
+            async with LINKS_LOCK:
+                for uid, link in xhttp_links.items():
+                    live = LINKS.get(uid)
+                    if not isinstance(live, dict):
+                        continue
+                    current = counters.get(uid, {"uplink": 0, "downlink": 0})
+                    prior = previous.get(uid, {"uplink": 0, "downlink": 0})
+                    delta = 0
+                    for direction in ("uplink", "downlink"):
+                        now_value = max(0, int(current.get(direction, 0)))
+                        old_value = max(0, int(prior.get(direction, 0)))
+                        delta += now_value - old_value if now_value >= old_value else now_value
+                    previous[uid] = {
+                        "uplink": max(0, int(current.get("uplink", 0))),
+                        "downlink": max(0, int(current.get("downlink", 0))),
+                    }
+                    if delta:
+                        live["used_bytes"] = max(0, int(live.get("used_bytes", 0))) + delta
+                        changed = True
+                    allowed = is_link_allowed(live)
+                    if not allowed and uid not in blocked_applied:
+                        needs_sync = True
+                        blocked_applied.add(uid)
+                    elif allowed:
+                        blocked_applied.discard(uid)
+
+                current_ids = set(xhttp_links)
+                blocked_applied.intersection_update(current_ids)
+                previous = {uid: value for uid, value in previous.items() if uid in current_ids}
+                snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+
+            if changed:
+                await save_state()
+            if needs_sync:
+                await asyncio.to_thread(sync_xray, snapshot)
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.debug("XHTTP traffic accounting will retry: %s", exc)
+
+
 @app.on_event("startup")
 async def startup():
     global http_client
@@ -463,9 +529,12 @@ async def startup():
         await save_state()
 
     await ensure_default_link()
+    global XRAY_USAGE_TASK
     try:
-        from xray_core import sync_xray
+        from xray_core import sync_xray, get_xray_status
         await asyncio.to_thread(sync_xray, LINKS)
+        if get_xray_status().get("running"):
+            XRAY_USAGE_TASK = asyncio.create_task(_xray_xhttp_usage_accounting_loop())
     except Exception as exc:
         logger.exception("Xray Core startup sync failed: %s", exc)
 
@@ -482,7 +551,14 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    global http_client
+    global http_client, XRAY_USAGE_TASK
+    if XRAY_USAGE_TASK:
+        XRAY_USAGE_TASK.cancel()
+        try:
+            await XRAY_USAGE_TASK
+        except asyncio.CancelledError:
+            pass
+        XRAY_USAGE_TASK = None
     if http_client:
         await http_client.aclose()
     try:
