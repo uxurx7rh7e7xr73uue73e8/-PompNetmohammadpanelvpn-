@@ -494,7 +494,7 @@ async def _handle_message(msg: dict):
                     await _send(
                         chat_id,
                         f"✅ <b>احراز هویت موفقیت‌آمیز بود!</b>\n"
-                        f"شما به عنوان ادمین مجاز پنل POMP NET MOHAMMAD ثبت شدید.\n"
+                        f"شما به عنوان ادمین مجاز پنل POMP NET MOHAMMAD · SUPER JINX ثبت شدید.\n"
                         f"🆔 شناسه شما: <code>{chat_id}</code>\n\n"
                         f"از منوی زیر برای مدیریت سرور استفاده کنید:",
                         _main_menu_kb(),
@@ -514,7 +514,7 @@ async def _handle_message(msg: dict):
 
         await _send(
             chat_id,
-            f"⛔ <b>عدم دسترسی به پنل POMP NET MOHAMMAD</b>\n\n"
+            f"⛔ <b>عدم دسترسی به پنل POMP NET MOHAMMAD · SUPER JINX</b>\n\n"
             f"🆔 شناسه تلگرام شما:\n<code>{chat_id}</code>\n\n"
             f"🔑 <b>اتصال سریع:</b>\n"
             f"برای دسترسی فوری، دستور زیر را به همراه رمز ورود به پنل ارسال کنید:\n"
@@ -525,7 +525,7 @@ async def _handle_message(msg: dict):
 
     if text in ("/start", "/menu"):
         _pending.pop(chat_id, None)
-        await _send(chat_id, "👋 به ربات مدیریت POMP NET MOHAMMAD Panel خوش اومدی.\nاز دکمه‌های زیر برای مدیریت کانفیگ‌ها استفاده کن:", _main_menu_kb())
+        await _send(chat_id, "👋 به ربات مدیریت POMP NET MOHAMMAD · SUPER JINX خوش اومدی.\nاز دکمه‌های زیر برای مدیریت کانفیگ‌ها استفاده کن:", _main_menu_kb())
         return
 
     if text == "/cancel":
@@ -552,7 +552,7 @@ async def _handle_message(msg: dict):
         data = pending["data"]
 
         if step == "label":
-            data["label"] = text[:60] or "کانفیگ جدید"
+            data["label"] = text[:60] or generate_config_label()
             pending["step"] = "protocol"
             await _send(chat_id, _wizard_prompt("protocol", data), _wizard_protocol_kb())
             return
@@ -638,7 +638,7 @@ async def _format_system_status():
     active_conns = len(connections)
 
     txt = (
-        "📊 <b>وضعیت زنده سرور و سیستم POMP NET MOHAMMAD</b>\n\n"
+        "📊 <b>وضعیت زنده سرور و سیستم POMP NET MOHAMMAD · SUPER JINX</b>\n\n"
         f"⏱ <b>مدت زمان روشن بودن سرور (Uptime):</b> <code>{uptime()}</code>\n"
         f"👥 <b>اتصالات آنلاین هم‌زمان:</b> <code>{active_conns}</code> اتصال\n"
         f"📦 <b>کل ترافیک مصرف‌شده سرور:</b> <code>{fmt_bytes(server_total_bytes)}</code>\n"
@@ -667,7 +667,7 @@ async def _handle_callback(cb: dict):
 
     if data == "menu":
         _pending.pop(chat_id, None)
-        await _edit(chat_id, message_id, "منوی مدیریت POMP NET MOHAMMAD Panel:", _main_menu_kb())
+        await _edit(chat_id, message_id, "منوی مدیریت POMP NET MOHAMMAD · SUPER JINX:", _main_menu_kb())
         return
 
     if data == "sysstatus":
