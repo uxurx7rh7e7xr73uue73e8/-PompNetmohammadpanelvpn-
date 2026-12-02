@@ -122,6 +122,27 @@ class PompNetFeatureContractTests(unittest.TestCase):
         self.assertNotIn('محمد پمپ نت', pages)
         self.assertNotIn('Technamooz', pages)
 
+    def test_news_and_support_card_are_locked_at_api_and_restore_layers(self):
+        source = (ROOT / "main.py").read_text(encoding="utf-8")
+        self.assertIn('بخش اخبار قفل است', source)
+        self.assertIn('شماره کارت قفل است', source)
+        self.assertIn('"read_only": True', source)
+        restore = source[source.index('async def restore_backup'):source.index('# ── Subscriptions')]
+        self.assertNotIn('"news": NEWS', restore)
+        self.assertNotIn('support_card_number', restore)
+        self.assertIn('"news_restored": False', restore)
+        self.assertIn('"support_card_restored": False', restore)
+
+    def test_locked_controls_are_not_rendered_in_admin_panel(self):
+        pages = (ROOT / "pages.py").read_text(encoding="utf-8")
+        self.assertNotIn('id="news-form"', pages)
+        self.assertNotIn('data-news-edit', pages)
+        self.assertNotIn('data-news-delete', pages)
+        self.assertNotIn('id="support-card-input"', pages)
+        self.assertNotIn('saveSupportCard()', pages)
+        self.assertIn('آرشیو رسمی فقط‌خواندنی', pages)
+        self.assertIn('شماره کارت قفل‌شده', pages)
+
 
 if __name__ == "__main__":
     unittest.main()
