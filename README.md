@@ -47,17 +47,17 @@
 | 🧭 داشبورد | صفحات مدیریتی و داده‌های برنامه؛ بدون آمار ساختگی |
 | 🔗 اشتراک‌ها | گروه‌بندی اشتراک، مدیریت عضویت لینک‌ها و صفحات عمومی |
 | 📡 خروجی اشتراک | مسیرهای استاندارد، Clash و sing-box بر اساس لینک‌های مجاز موجود |
-| 🧩 پروتکل‌ها | handlerهای VLESS WebSocket، Trojan WebSocket و دو حالت XHTTP |
+| 🧩 پروتکل‌ها | VLESS WebSocket، VMess WebSocket، Trojan WebSocket و دو حالت XHTTP با listenerهای واقعی Xray |
 | 🧠 هسته مستقل | Xray Core در Docker نصب و از چرخه ساخت/ویرایش/فعال‌سازی/حذف کاربران پنل همگام می‌شود؛ VLESS و Trojan از WebSocket bridge عبور می‌کنند |
 
 ### 🧠 Xray Core مستقل و مدیریت کاربران
 
 - Dockerfile نسخه رسمی Xray Core را برای معماری‌های amd64 و arm64 دریافت و نصب می‌کند.
-- برنامه هنگام شروع، کاربران فعال VLESS و Trojan را از state پایدار پنل به فایل پیکربندی Xray تبدیل می‌کند؛ ایجاد، ویرایش، فعال‌سازی و حذف لینک نیز باعث همگام‌سازی مجدد هسته می‌شود.
-- inboundهای VLESS/Trojan WebSocket روی loopback کانتینر هستند و از WebSocket bridge احراز‌شده عبور می‌کنند. inboundهای XHTTP packet-up/stream-up روی پورت‌های داخلی 10002/10003 فقط در شبکه Docker در دسترس Caddy هستند؛ این پورت‌ها روی میزبان publish نشده‌اند.
+- برنامه هنگام شروع، کاربران فعال VLESS، VMess و Trojan را از state پایدار پنل به فایل پیکربندی Xray تبدیل می‌کند؛ ایجاد، ویرایش، فعال‌سازی و حذف لینک نیز باعث همگام‌سازی مجدد هسته می‌شود.
+- inboundهای VLESS/Trojan WebSocket روی loopback کانتینر هستند و از WebSocket bridge احراز‌شده عبور می‌کنند. VMess WebSocket روی پورت داخلی 10004 در شبکه Docker به Caddy متصل است و مسیر اختصاصی `/xray/vmess` دارد. inboundهای XHTTP packet-up/stream-up روی پورت‌های داخلی 10002/10003 فقط در شبکه Docker در دسترس Caddy هستند؛ این پورت‌ها روی میزبان publish نشده‌اند.
 - وضعیت زنده هسته از API محافظت‌شده GET /api/xray/status و بخش capability برنامه قابل مشاهده است.
 - مصرف از اندازه payloadهای WebSocket در bridge محاسبه و با سقف حجمی لینک کنترل می‌شود؛ این شمارش با آمار بایت لایه شبکه یکسان نیست و محدودیت IP و سرعت مسیر relay قدیمی، خودکار به Xray منتقل نشده‌اند.
-- XHTTP با inboundهای بومی Xray و مسیرهای جداگانه `/xhttp-packet-up` و `/xhttp-stream-up` اجرا می‌شود؛ Caddy درخواست‌ها را با h2c در شبکه داخلی Docker به Xray می‌رساند. ماژول قدیمی `xhttp_siz10.py` برای سازگاری و تست نگه داشته شده، اما لینک‌های جدید از listenerهای native Xray استفاده می‌کنند. REALITY، gRPC، Hysteria2، TUIC و UDP/443 در این نسخه فعال نیستند.
+- XHTTP با inboundهای بومی Xray و مسیرهای جداگانه `/xhttp-packet-up` و `/xhttp-stream-up` اجرا می‌شود؛ Caddy درخواست‌ها را با h2c در شبکه داخلی Docker به Xray می‌رساند. ماژول قدیمی `xhttp_siz10.py` برای سازگاری و تست نگه داشته شده، اما لینک‌های جدید از listenerهای native Xray استفاده می‌کنند. VMess/WS نیز به‌صورت inbound بومی Xray و با WebSocket proxy مستقیم Caddy پیاده‌سازی شده است. REALITY، gRPC، Hysteria2، TUIC و UDP/443 در این نسخه فعال نیستند.
 - نصب Xray در Docker یا سبز شدن CI به‌تنهایی اتصال عمومی را اثبات نمی‌کند؛ برای تأیید نهایی باید سرویس روی میزبان دارای WebSocket/TLS مستقر شود و یک کلاینت واقعی مانند v2rayNG آزمایش شود.
 
 | 📊 مصرف | ثبت ترافیک در مسیرهای relay پشتیبانی‌شده؛ جزئیات دقت سنجش به مسیر اجرایی وابسته است |

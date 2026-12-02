@@ -487,7 +487,7 @@ class PanelSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertEqual(
             set(PROTOCOLS),
-            {"vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up"},
+            {"vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up"},
         )
         self.assertIn("/ws/{uuid}", paths)
         self.assertIn("/trojan/{uuid}", paths)
@@ -508,7 +508,15 @@ class PanelSmokeTests(unittest.TestCase):
             "xhttp-packet-up": ("vless", "xhttp", "/xhttp-packet-up"),
             "xhttp-stream-up": ("vless", "xhttp", "/xhttp-stream-up"),
         }
+        expected["vmess-ws"] = ("vmess", "ws", "/xray/vmess")
         for protocol, (scheme, transport, path) in expected.items():
+            if protocol == "vmess-ws":
+                import base64
+                payload = json.loads(base64.b64decode(generate_config_link(uid, "panel.example.com", protocol=protocol).removeprefix("vmess://")))
+                self.assertEqual(payload["net"], "ws")
+                self.assertEqual(payload["path"], path)
+                self.assertEqual(payload["tls"], "tls")
+                continue
             with self.subTest(protocol=protocol):
                 link = generate_config_link(uid, "panel.example.com", protocol=protocol)
                 parsed = urlsplit(link)
@@ -524,18 +532,21 @@ class PanelSmokeTests(unittest.TestCase):
         uid = "12345678-1234-5678-1234-567812345678"
         links = [
             (uid, {"protocol": "vless-ws", "label": "VLESS"}),
+            ("42345678-1234-5678-1234-567812345678", {"protocol": "vmess-ws", "label": "VMess"}),
             ("22345678-1234-5678-1234-567812345678", {"protocol": "trojan-ws", "label": "Trojan"}),
             ("32345678-1234-5678-1234-567812345678", {"protocol": "xhttp-packet-up", "label": "XHTTP"}),
         ]
         clash = generate_clash_meta_yaml(links, "panel.example.com")
         singbox = json.dumps(generate_singbox_json(links, "panel.example.com"))
         self.assertIn("/xray/vless/" + uid, clash)
-        self.assertIn("/xray/trojan/" + links[1][0], clash)
+        self.assertIn("/xray/vmess", clash)
+        self.assertIn("/xray/trojan/" + links[2][0], clash)
         self.assertIn("/xray/vless/" + uid, singbox)
-        self.assertIn("/xray/trojan/" + links[1][0], singbox)
+        self.assertIn("/xray/vmess", singbox)
+        self.assertIn("/xray/trojan/" + links[2][0], singbox)
         self.assertIn("network: xhttp", clash)
         self.assertIn('path: "/xhttp-packet-up"', clash)
-        self.assertNotIn(links[2][0], singbox)
+        self.assertNotIn(links[3][0], singbox)
 
     def test_vless_header_requires_the_uuid_bound_to_the_route(self):
         import asyncio

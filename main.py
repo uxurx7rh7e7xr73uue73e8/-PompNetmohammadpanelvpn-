@@ -215,13 +215,14 @@ REP_SESSIONS_LOCK = asyncio.Lock()
 REP_SESSION_COOKIE = "pompnet_rep_session"
 REP_PERMISSION_KEYS = ("profile", "configs", "subscriptions", "reports", "news", "support")
 
-PROTOCOLS = ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
+PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
 DEFAULT_PROTOCOL = "vless-ws"
 FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
 DEFAULT_FINGERPRINT = "chrome"
 
 DEFAULT_ALPN_BY_PROTOCOL = {
     "vless-ws": "http/1.1",
+    "vmess-ws": "http/1.1",
     "trojan-ws": "http/1.1",
     "xhttp-packet-up": "h2,http/1.1",
     "xhttp-stream-up": "h2,http/1.1",
@@ -681,6 +682,10 @@ def generate_config_link(
 
     server_host = (clean_ip or "").strip() or host
 
+    if protocol == "vmess-ws":
+        vmess = {"v": "2", "ps": remark, "add": server_host, "port": str(port_val), "id": uuid, "aid": "0", "scy": "auto", "net": "ws", "type": "none", "host": host, "path": f"/xray/vmess", "tls": "tls", "sni": host, "alpn": alpn_val}
+        return "vmess://" + base64.b64encode(json.dumps(vmess, ensure_ascii=False, separators=(",", ":")).encode()).decode()
+
     if protocol == "trojan-ws":
         path = f"/xray/trojan/{uuid}"
         params = {
@@ -960,7 +965,23 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
         port = link.get("port") or 443
         fp = link.get("fingerprint") or "chrome"
 
-        if proto == "trojan-ws":
+        if proto == "vmess-ws":
+            proxies_yaml.append(f"""  - name: "{name}"
+    type: vmess
+    server: {server}
+    port: {port}
+    uuid: "{uid}"
+    alterId: 0
+    cipher: auto
+    udp: true
+    tls: true
+    servername: {host}
+    network: ws
+    ws-opts:
+      path: "/xray/vmess"
+      headers:
+        Host: {host}""")
+        elif proto == "trojan-ws":
             proxies_yaml.append(f"""  - name: "{name}"
     type: trojan
     server: {server}
@@ -1064,7 +1085,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         # Never emit a fake HTTP transport as if it were XHTTP.
         if proto in {"xhttp-packet-up", "xhttp-stream-up"}:
             continue
-        if proto not in {"vless-ws", "trojan-ws"}:
+        if proto not in {"vless-ws", "vmess-ws", "trojan-ws"}:
             continue
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
@@ -1072,7 +1093,9 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         port = link.get("port") or 443
         fp = link.get("fingerprint") or "chrome"
 
-        if proto == "trojan-ws":
+        if proto == "vmess-ws":
+            outbounds.append({"type": "vmess", "tag": tag, "server": server, "server_port": port, "uuid": uid, "security": "auto", "alter_id": 0, "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}}, "transport": {"type": "ws", "path": f"/xray/vmess", "headers": {"Host": host}}})
+        elif proto == "trojan-ws":
             outbounds.append({
                 "type": "trojan",
                 "tag": tag,
@@ -1182,6 +1205,7 @@ async def runtime_capabilities(_=Depends(require_auth)):
         "web_app": "running",
         "handlers": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
+            "vmess-ws": True,
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
             "xhttp": True,
             "xhttp-packet-up": True,
@@ -1192,7 +1216,7 @@ async def runtime_capabilities(_=Depends(require_auth)):
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
             "xhttp-packet-up": True,
             "xhttp-stream-up": True,
-            "vmess": False,
+            "vmess": True,
             "vless-reality": False,
             "hysteria2": False,
             "tuic": False,

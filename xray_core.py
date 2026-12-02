@@ -57,6 +57,7 @@ def _valid_uuid(uid: Any) -> bool:
 def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
     groups = {
         "vless-ws": [],
+        "vmess-ws": [],
         "trojan-ws": [],
         "xhttp-packet-up": [],
         "xhttp-stream-up": [],
@@ -68,6 +69,8 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
         if proto in groups:
             if proto == "trojan-ws":
                 groups[proto].append({"password": uid, "email": "pompnet-" + uid, "level": 0})
+            elif proto == "vmess-ws":
+                groups[proto].append({"id": uid, "alterId": 0, "email": "pompnet-" + uid[:8], "level": 0})
             else:
                 groups[proto].append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
 
@@ -81,6 +84,12 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 "network": "ws", "security": "none",
                 "wsSettings": {"path": "/vless"},
             },
+        })
+    if groups["vmess-ws"]:
+        inbounds.append({
+            "tag": "pompnet-vmess-ws", "listen": "0.0.0.0", "port": 10004,
+            "protocol": "vmess", "settings": {"clients": groups["vmess-ws"]},
+            "streamSettings": {"network": "ws", "security": "none", "wsSettings": {"path": "/xray/vmess"}},
         })
     if groups["trojan-ws"]:
         inbounds.append({

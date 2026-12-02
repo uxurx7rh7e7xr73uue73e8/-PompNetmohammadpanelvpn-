@@ -16,6 +16,7 @@ services:
       - "8080"
       - "10002"
       - "10003"
+      - "10004"
     healthcheck:
       test:
         - CMD
