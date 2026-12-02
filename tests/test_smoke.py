@@ -901,5 +901,14 @@ class PanelSmokeTests(unittest.TestCase):
             BOT_SETTINGS.clear()
             BOT_SETTINGS.update(old_settings)
 
+
+    def test_password_visibility_controls_exist_for_panel_password_fields(self):
+        from pages import LOGIN_HTML, DASHBOARD_HTML
+        self.assertIn('togglePasswordVisibility()', LOGIN_HTML)
+        self.assertIn('title="نمایش رمز"', LOGIN_HTML)
+        self.assertIn('function installPasswordVisibilityControls()', DASHBOARD_HTML)
+        self.assertIn('pn-password-reveal', DASHBOARD_HTML)
+        self.assertIn("aria-label","نمایش رمز")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
