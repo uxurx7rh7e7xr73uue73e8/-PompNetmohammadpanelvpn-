@@ -3,6 +3,12 @@ import os
 import unittest
 from unittest.mock import patch
 
+# Set the same isolated defaults as test_smoke before importing the app module.
+os.environ.setdefault("ADMIN_USERNAME", "ci-admin")
+os.environ.setdefault("ADMIN_PASSWORD", "CI-Only-Test-Password-123")
+os.environ.setdefault("SECRET_KEY", "ci-only-secret-key-never-use-in-production")
+os.environ.setdefault("DATA_DIR", "/tmp/pompnet-ci-runtime-data")
+
 import main
 
 
