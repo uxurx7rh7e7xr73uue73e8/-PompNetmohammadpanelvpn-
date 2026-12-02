@@ -62,9 +62,10 @@ async def run():
                 raise AssertionError("VLESS payload did not return from TCP echo")
         print("VLESS -> FastAPI WebSocket bridge -> Xray Core -> TCP echo: PASS")
     except Exception:
-        error_log = DATA_DIR / "xray-error.log"
-        if error_log.exists():
-            print("Xray error log:\\n" + error_log.read_text(encoding="utf-8", errors="replace")[-5000:])
+        for log_name in ("xray-error.log", "xray-access.log"):
+            log_file = DATA_DIR / log_name
+            if log_file.exists():
+                print(f"{log_name}:\\n" + log_file.read_text(encoding="utf-8", errors="replace")[-8000:])
         raise
     finally:
         server.close()
