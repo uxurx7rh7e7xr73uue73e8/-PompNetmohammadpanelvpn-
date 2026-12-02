@@ -14,6 +14,8 @@ services:
       - pompnet_data:/data
     expose:
       - "8080"
+      - "10002"
+      - "10003"
     healthcheck:
       test:
         - CMD
