@@ -1,13 +1,22 @@
 #!/bin/sh
 set -eu
 
-# The panel's internal HTTP listener is deliberately fixed to TCP 8080.
-# Railway's public HTTPS edge (TCP 443) forwards web requests to this port.
-# Never pass a literal "$PORT" placeholder to uvicorn.
-PORT_VALUE=8080
-if [ "${PORT:-8080}" != "8080" ]; then
-  echo "[POMP NET MOHAMMAD] Ignoring PORT override; panel listener is fixed at 8080." >&2
-fi
+# Use the port injected by Railway/Render/other container hosts when valid.
+# Docker Compose and local runs default to 8080; public HTTPS 443 is terminated
+# by the platform edge or by Caddy in the bundled VPS deployment.
+PORT_VALUE="${PORT:-8080}"
+case "$PORT_VALUE" in
+  ''|*[!0-9]*)
+    echo "[POMP NET MOHAMMAD] Invalid PORT='$PORT_VALUE'; falling back to 8080." >&2
+    PORT_VALUE=8080
+    ;;
+  *)
+    if [ "$PORT_VALUE" -lt 1 ] || [ "$PORT_VALUE" -gt 65535 ]; then
+      echo "[POMP NET MOHAMMAD] PORT='$PORT_VALUE' is out of range; falling back to 8080." >&2
+      PORT_VALUE=8080
+    fi
+    ;;
+esac
 
-echo "[POMP NET MOHAMMAD] Starting web application on 0.0.0.0:8080"
-exec python -m uvicorn main:app --host 0.0.0.0 --port 8080
+echo "[POMP NET MOHAMMAD] Starting web application on 0.0.0.0:$PORT_VALUE"
+exec python -m uvicorn main:app --host 0.0.0.0 --port "$PORT_VALUE"

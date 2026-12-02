@@ -45,16 +45,17 @@ class DockerEntrypointTests(unittest.TestCase):
         self.assertEqual(railway["deploy"]["healthcheckPath"], "/health")
         self.assertIn("EXPOSE 8080", dockerfile)
 
-    def test_always_binds_fixed_panel_port_8080(self):
-        for port_value in (None, "8080", "49152", "$PORT", "70000"):
+    def test_uses_valid_host_port_and_falls_back_safely(self):
+        cases = ((None, "8080"), ("8080", "8080"), ("49152", "49152"), ("$PORT", "8080"), ("70000", "8080"), ("0", "8080"), ("abc", "8080"))
+        for port_value, expected_port in cases:
             with self.subTest(port=port_value):
                 result, args = self.run_entrypoint(port_value)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(
                     args,
-                    ["-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"],
+                    ["-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", expected_port],
                 )
-                self.assertIn("0.0.0.0:8080", result.stdout)
+                self.assertIn(f"0.0.0.0:{expected_port}", result.stdout)
 
 
 
