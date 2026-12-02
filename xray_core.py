@@ -1,0 +1,98 @@
+"""Managed Xray Core lifecycle; LINKS in the panel remains the source of truth."""
+from __future__ import annotations
+import json, os, shutil, subprocess, tempfile, threading
+from pathlib import Path
+from typing import Any
+
+DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
+XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
+XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", str(DATA_DIR / "xray-config.json")))
+XRAY_ENABLED = os.environ.get("XRAY_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
+_lock = threading.RLock()
+_process: subprocess.Popen | None = None
+_last_error = ""
+_last_user_count = 0
+
+def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    vless, trojan = [], []
+    for uid, link in links.items():
+        if not link or not link.get("active", True) or link.get("protocol") not in {"vless-ws", "trojan-ws"}:
+            continue
+        if not isinstance(uid, str) or len(uid) < 16 or any(c not in "0123456789abcdefABCDEF-" for c in uid):
+            continue
+        if link["protocol"] == "vless-ws":
+            vless.append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
+        else:
+            trojan.append({"password": uid, "email": "pompnet-" + uid[:8], "level": 0})
+    inbounds = []
+    if vless:
+        inbounds.append({"tag":"pompnet-vless-ws","listen":"127.0.0.1","port":10000,"protocol":"vless",
+            "settings":{"clients":vless,"decryption":"none"},
+            "streamSettings":{"network":"ws","security":"none","wsSettings":{"path":"/vless"}}})
+    if trojan:
+        inbounds.append({"tag":"pompnet-trojan-ws","listen":"127.0.0.1","port":10001,"protocol":"trojan",
+            "settings":{"clients":trojan},
+            "streamSettings":{"network":"ws","security":"none","wsSettings":{"path":"/trojan"}}})
+    return {"log":{"loglevel":"warning"},"inbounds":inbounds,
+            "outbounds":[{"tag":"direct","protocol":"freedom","settings":{}}],
+            "routing":{"domainStrategy":"AsIs","rules":[]}}
+
+def _write_config(config):
+    XRAY_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix="xray-", suffix=".json", dir=str(XRAY_CONFIG.parent))
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as f:
+            json.dump(config,f,separators=(",",":")); f.flush(); os.fsync(f.fileno())
+        os.chmod(name,0o600); os.replace(name,XRAY_CONFIG)
+    finally:
+        try: os.unlink(name)
+        except FileNotFoundError: pass
+
+def _stop_process():
+    global _process
+    if _process is not None and _process.poll() is None:
+        _process.terminate()
+        try: _process.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            _process.kill(); _process.wait(timeout=3)
+    _process = None
+
+def sync_xray(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    global _process, _last_error, _last_user_count
+    with _lock:
+        config = build_xray_config(links)
+        _last_user_count = sum(len(x.get("settings",{}).get("clients",[])) for x in config["inbounds"])
+        if not XRAY_ENABLED:
+            _stop_process(); _last_error = "disabled by XRAY_ENABLED"; return get_xray_status()
+        binary = shutil.which(XRAY_BINARY) if os.path.sep not in XRAY_BINARY else XRAY_BINARY
+        if not binary or not Path(binary).exists():
+            _last_error = "Xray binary not found: " + XRAY_BINARY; return get_xray_status()
+        _write_config(config)
+        if not config["inbounds"]:
+            _stop_process(); _last_error = ""; return get_xray_status()
+        check = subprocess.run([binary,"run","-test","-config",str(XRAY_CONFIG)],capture_output=True,text=True,timeout=15)
+        if check.returncode:
+            _last_error = (check.stderr or check.stdout or "Xray config validation failed")[-1500:]
+            _stop_process(); return get_xray_status()
+        _stop_process()
+        _process = subprocess.Popen([binary,"run","-config",str(XRAY_CONFIG)],stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,close_fds=True)
+        try:
+            _process.wait(timeout=0.15)
+            if _process.returncode is not None:
+                _last_error = "Xray exited immediately with code " + str(_process.returncode)
+                _process = None; return get_xray_status()
+        except subprocess.TimeoutExpired: pass
+        _last_error = ""
+        return get_xray_status()
+
+def get_xray_status():
+    with _lock:
+        binary = shutil.which(XRAY_BINARY) if os.path.sep not in XRAY_BINARY else XRAY_BINARY
+        return {"enabled":XRAY_ENABLED,"installed":bool(binary and Path(binary).exists()),
+                "running":_process is not None and _process.poll() is None,
+                "managed_users":_last_user_count,"config_path":str(XRAY_CONFIG),"error":_last_error,
+                "note":"VLESS/Trojan WebSocket sessions pass through the panel bridge; payload bytes are accounted against link quota."}
+
+def stop_xray():
+    with _lock: _stop_process()
