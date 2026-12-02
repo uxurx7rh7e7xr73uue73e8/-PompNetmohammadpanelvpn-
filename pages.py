@@ -445,13 +445,13 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     <div class="glass-card">
       <div class="brand-header">
         <div class="logo-wrapper">
-          <img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD">
         </div>
         <h1 class="brand-title">
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">technamooz-version-1.0.0.0</div>
+        <div class="version-tag">POMP NET · PREMIUM EDITION</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
@@ -673,9 +673,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#060f1d;--bg2:#0a1628;--bg3:#0e1e35;
-  --card:#0d1b2e;--card-b:rgba(59,130,246,0.13);--card-bh:rgba(59,130,246,0.28);
-  --accent:#3B82F6;--accent2:#60A5FA;--accent-d:rgba(59,130,246,0.12);
+  --bg:#07060b;--bg2:#0d0b14;--bg3:#151020;
+  --card:#111019;--card-b:rgba(139,53,255,0.18);--card-bh:rgba(169,105,255,0.42);
+  --accent:#8B35FF;--accent2:#C59BFF;--accent-d:rgba(139,53,255,0.16);
   --green:#10B981;--green-bg:rgba(16,185,129,0.1);--green-t:#34D399;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#F87171;
   --amber:#F59E0B;--amber-bg:rgba(245,158,11,0.1);--amber-t:#FCD34D;
@@ -686,8 +686,8 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 }
 [data-theme="light"]{
   --bg:#F0F4FA;--bg2:#E4EDF9;--bg3:#D5E3F5;
-  --card:#FFFFFF;--card-b:rgba(59,130,246,0.15);--card-bh:rgba(59,130,246,0.35);
-  --accent:#2563EB;--accent2:#1D4ED8;--accent-d:rgba(37,99,235,0.08);
+  --card:#FFFFFF;--card-b:rgba(120,43,255,0.15);--card-bh:rgba(120,43,255,0.35);
+  --accent:#782BFF;--accent2:#5B21B6;--accent-d:rgba(120,43,255,0.10);
   --green:#059669;--green-bg:rgba(5,150,105,0.08);--green-t:#065F46;
   --red:#DC2626;--red-bg:rgba(220,38,38,0.08);--red-t:#991B1B;
   --amber:#D97706;--amber-bg:rgba(217,119,6,0.08);--amber-t:#92400E;
@@ -811,8 +811,8 @@ a{color:inherit;text-decoration:none}
 .btn{font-family:inherit;font-size:12px;font-weight:500;border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;transition:all .15s;white-space:nowrap}
 .btn i{font-size:13px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn-p{background:linear-gradient(135deg,#2F8FFF,#8B5CF6);color:#fff;box-shadow:0 2px 14px rgba(139,92,246,.35)}
-.btn-p:hover{background:#2563EB;box-shadow:0 4px 18px rgba(59,130,246,.4)}
+.btn-p{background:linear-gradient(135deg,#782BFF,#B46BFF);color:#fff;box-shadow:0 2px 18px rgba(139,53,255,.38)}
+.btn-p:hover{background:#8B35FF;box-shadow:0 4px 22px rgba(139,53,255,.5)}
 .btn-o{background:transparent;border:1px solid var(--card-b);color:var(--t2)}
 .btn-o:hover{background:var(--accent-d);border-color:rgba(59,130,246,.3)}
 .btn-g{background:var(--accent-d);color:var(--accent2);border:1px solid rgba(59,130,246,.15)}
@@ -1247,8 +1247,8 @@ a{color:inherit;text-decoration:none}
 /* POMP NET MOHAMMAD v1.0.0.0 stable — premium dark red / black visual system */
 :root{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#e11d48;--accent-2:#fb3b62;--accent-dark:#9f1239;
+  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
+  --accent:#8b35ff;--accent-2:#bd8cff;--accent-dark:#4c1d95;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
   --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
 }
@@ -1430,7 +1430,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </div>
 <div class="mob-top">
   <div class="ml">
-    <div class="mob-logo"><img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD"></div>
+    <div class="mob-logo"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
     <span class="mob-title">POMP NET MOHAMMAD</span>
   </div>
   <div class="mob-right">
@@ -1442,8 +1442,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 <aside class="sidebar" id="sb">
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
-    <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">technamooz-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
+    <div class="logo-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">POMP NET · PREMIUM EDITION <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -1522,7 +1522,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     </div>
   </div>
   <div class="dash-footer">
-    <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · technamooz-version-1.0.0.0 stable · Developed by POMP NET MOHAMMAD Team (Managed by POMP NET MOHAMMAD)</span>
+    <span class="df-text">POMP NET MOHAMMAD v1.0.0.0 stable · POMP NET · PREMIUM EDITION stable · Developed by POMP NET MOHAMMAD Team (Managed by POMP NET MOHAMMAD)</span>
     <span class="df-text">توسط تیم POMP NET MOHAMMAD · مدیریت POMP NET MOHAMMAD</span>
     <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
@@ -1926,19 +1926,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     <div class="srv-tiles">
       <a class="srv-tile" href="https://t.me/pompnet" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@pompnet</div></div>
       </a>
       <a class="srv-tile" href="https://www.instagram.com/mohammad_panel_pomp_net?knvt=MW9sZTNyNHMxcGQ3ag==" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@pompnet</div></div>
       </a>
       <a class="srv-tile" href="https://youtube.com/@pompnetmohammad_m?si=M0M4RXEhIkfuOTfI" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@pompnet</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@pompnet</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
@@ -1950,7 +1950,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@technamooz_support</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
@@ -2880,7 +2880,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
   .lock-form{{padding:20px 22px 26px}}
 }}
 @keyframes spin{{to{{transform:rotate(360deg)}}}}
-/* POMP NET MOHAMMAD technamooz-version-1.0.0.0 stable — premium dark red / black visual system */
+/* POMP NET MOHAMMAD POMP NET · PREMIUM EDITION stable — premium dark red / black visual system */
 :root{{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
   --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
@@ -2919,6 +2919,18 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 @media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
 
 
+
+/* POMP NET MOHAMMAD — signature violet subscription experience */
+body{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.14),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}
+.brand{position:relative;padding:18px 20px;border:1px solid rgba(169,105,255,.25);border-radius:24px;background:linear-gradient(135deg,rgba(30,18,48,.92),rgba(12,10,19,.88));box-shadow:0 18px 55px rgba(0,0,0,.35),0 0 34px rgba(139,53,255,.12);backdrop-filter:blur(22px)}
+.brand:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 35%,rgba(139,53,255,.07))}
+.brand-img{border:1px solid rgba(190,145,255,.55)!important;box-shadow:0 0 0 5px rgba(139,53,255,.08),0 0 34px rgba(139,53,255,.42)!important}
+.brand-name{letter-spacing:.04em;text-shadow:0 0 22px rgba(176,125,255,.35)}
+.card,.sub-card,.usage-card,.cfg-card{border-color:rgba(169,105,255,.2)!important;box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)!important;backdrop-filter:blur(18px)}
+.btn-primary,.btn-p,.copy-all-btn{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.3)!important}
+.progress,.usage-bar,.ubar-f{background:linear-gradient(90deg,#6f2bd6,#bd8cff)!important}
+@keyframes pompGlow{0%,100%{box-shadow:0 0 22px rgba(139,53,255,.12)}50%{box-shadow:0 0 36px rgba(139,53,255,.25)}}
+.brand,.sub-card{animation:pompGlow 6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -2934,8 +2946,8 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">technamooz-version-1.0.0.0 stable</div></div>
+      <div class="brand-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
+      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP NET · PREMIUM EDITION stable</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>
@@ -2945,7 +2957,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/pompnet" target="_blank">@technamooz</a> · POMP NET MOHAMMAD technamooz-version-1.0.0.0 stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/pompnet" target="_blank">@pompnet</a> · POMP NET MOHAMMAD POMP NET · PREMIUM EDITION stable</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
