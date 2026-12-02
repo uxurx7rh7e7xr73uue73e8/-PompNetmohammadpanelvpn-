@@ -908,7 +908,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn('title="نمایش رمز"', LOGIN_HTML)
         self.assertIn('function installPasswordVisibilityControls()', DASHBOARD_HTML)
         self.assertIn('pn-password-reveal', DASHBOARD_HTML)
-        self.assertIn("aria-label","نمایش رمز")
+        self.assertIn('aria-label="نمایش رمز"', LOGIN_HTML)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
