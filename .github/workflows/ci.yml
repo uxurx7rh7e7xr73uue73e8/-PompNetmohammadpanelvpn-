@@ -73,6 +73,7 @@ jobs:
                 data_dir="$(docker exec "$container" sh -c 'printf %s "$DATA_DIR"')"
                 docker exec "$container" python -c "import glob,json,os; p='$data_dir/xray-config.json'; d=json.load(open(p)); assert any(i.get('protocol')=='vless' for i in d.get('inbounds',[])); assert any(open(x).read().strip()=='xray' for x in glob.glob('/proc/[0-9]*/comm')); print('Xray Core process and generated VLESS config verified')"
                 docker exec "$container" /usr/local/bin/xray run -test -config "$data_dir/xray-config.json"
+                docker exec "$container" python /app/tests/xray_bridge_smoke.py
               done
               exit 0
             fi
