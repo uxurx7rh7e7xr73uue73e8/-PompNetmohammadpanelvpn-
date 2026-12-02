@@ -57,13 +57,13 @@ python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 
-export ADMIN_USERNAME=admin
+export ADMIN_USERNAME=ADMIN_tanel9990
 export DATA_DIR=./data
 export PORT=8080
 export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 
 # بهتر است رمز محرمانه خودتان را در محیط اجرا تنظیم کنید:
-export ADMIN_PASSWORD='یک-رمز-قوی-و-محرمانه'
+export ADMIN_PASSWORD='رمز-محرمانه-خودت'
 
 uvicorn main:app --host 0.0.0.0 --port "${PORT}"
 ```
@@ -72,7 +72,7 @@ uvicorn main:app --host 0.0.0.0 --port "${PORT}"
 
 ### رمز اولیه مدیر
 
-- نام کاربری پیش‌فرض: `admin`.
+- نام کاربری پیش‌فرض: `ADMIN_tanel9990`.
 - رمز ثابت و عمومی در سورس قرار داده نشده است.
 - اگر `ADMIN_PASSWORD` تنظیم نشود، برنامه یک رمز تصادفی می‌سازد، آن را در فایل خصوصی `DATA_DIR/.initial_admin_password` با دسترسی محدود ذخیره می‌کند و فقط در لاگ شروع اولیه هشدار می‌دهد.
 - پوشه داده را خصوصی نگه دارید و حتماً Volume پایدار به `DATA_DIR` متصل کنید. رمز و فایل state را در GitHub منتشر نکنید.
@@ -84,7 +84,7 @@ uvicorn main:app --host 0.0.0.0 --port "${PORT}"
 | `PORT` | پورت وب؛ پیش‌فرض 8080 |
 | `DATA_DIR` | محل ذخیره state و کلید؛ پیش‌فرض `/data` |
 | `SECRET_KEY` | کلید محرمانه نشست‌ها؛ در استقرار ثابت و امن تنظیم شود |
-| `ADMIN_USERNAME` | نام کاربری مدیر؛ پیش‌فرض `admin` |
+| `ADMIN_USERNAME` | نام کاربری مدیر؛ پیش‌فرض `ADMIN_tanel9990` |
 | `ADMIN_PASSWORD` | رمز انتخابی مدیر؛ در Secrets میزبان تنظیم شود |
 | `TELEGRAM_BOT_TOKEN` | توکن ربات تلگرام؛ اختیاری و محرمانه |
 | `TELEGRAM_ADMIN_IDS` | شناسه عددی مدیران ربات؛ اختیاری |
