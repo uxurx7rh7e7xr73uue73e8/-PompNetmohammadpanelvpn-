@@ -15,6 +15,7 @@ ECHO_PORT = 19090
 
 
 async def echo_client(reader, writer):
+    print("TCP echo accepted connection")
     try:
         while data := await reader.read(65536):
             print("TCP echo received:", data[:80])
@@ -39,6 +40,14 @@ async def run():
     server = await asyncio.start_server(echo_client, ECHO_HOST, ECHO_PORT)
     payload = b"POMP-NET-XRAY-E2E-OK"
     try:
+        reader, writer = await asyncio.open_connection(ECHO_HOST, ECHO_PORT)
+        writer.write(b"LOCAL-ECHO-SELF-TEST")
+        await writer.drain()
+        local_echo = await asyncio.wait_for(reader.readexactly(len(b"LOCAL-ECHO-SELF-TEST")), timeout=3)
+        assert local_echo == b"LOCAL-ECHO-SELF-TEST"
+        writer.close()
+        await writer.wait_closed()
+        print("Local TCP echo server self-test: PASS")
         header = (
             b"\x00"
             + bytes.fromhex(uid.replace("-", ""))
