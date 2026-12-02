@@ -128,7 +128,10 @@ def sync_singbox(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             _last_config_hash = ""
             _last_error = ""
             return get_singbox_status()
-        config_hash = hashlib.sha256(json.dumps(cfg, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        config_hash = hashlib.sha256(
+            json.dumps(cfg, sort_keys=True, separators=(",", ":")).encode()
+            + CERT_FILE.read_bytes() + KEY_FILE.read_bytes()
+        ).hexdigest()
         if _process is not None and _process.poll() is None and config_hash == _last_config_hash:
             return get_singbox_status()
         SINGBOX_CONFIG.parent.mkdir(parents=True, exist_ok=True)
