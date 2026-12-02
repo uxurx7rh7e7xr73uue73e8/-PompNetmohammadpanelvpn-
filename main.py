@@ -838,7 +838,7 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     client-fingerprint: {fp}
     network: ws
     ws-opts:
-      path: "/ws/{uid}"
+      path: "/xray/trojan/{uid}"
       headers:
         Host: {host}""")
         elif proto == "vless-ws":
@@ -853,7 +853,7 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     client-fingerprint: {fp}
     network: ws
     ws-opts:
-      path: "/ws/{uid}"
+      path: "/xray/vless/{uid}"
       headers:
         Host: {host}""")
         else:
@@ -946,7 +946,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
                 },
                 "transport": {
                     "type": "ws",
-                    "path": f"/ws/{uid}",
+                    "path": f"/xray/trojan/{uid}",
                     "headers": {"Host": host},
                 },
             })
@@ -954,7 +954,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
             if proto == "vless-ws":
                 transport = {
                     "type": "ws",
-                    "path": f"/ws/{uid}",
+                    "path": f"/xray/vless/{uid}",
                     "headers": {"Host": host},
                 }
             else:
