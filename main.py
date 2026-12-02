@@ -1,8 +1,8 @@
 # main.py
 # ══════════════════════════════════════════════════════════════════════════════
-# POMP NET MOHAMMAD v1.0.0.0 stable
+# Panel Technamooz v1.0.0.0 stable
 # پنل فوق‌حرفه‌ای و بهینه‌سازی‌شده ساخت و مدیریت کانفیگ VLESS / Trojan / XHTTP
-# توسعه‌یافته توسط تیم POMP NET MOHAMMAD با مدیریت amirparsa
+# توسعه‌یافته توسط تیم Technamooz با مدیریت amirparsa
 # ══════════════════════════════════════════════════════════════════════════════
 
 import asyncio
@@ -32,20 +32,18 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 if __name__ == "__main__":
     sys.modules.setdefault("main", sys.modules[__name__])
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [POMP NET MOHAMMAD] %(message)s")
-APP_NAME = "POMP NET MOHAMMAD"
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [Technamooz] %(message)s")
+APP_NAME = "Panel Technamooz"
 APP_VERSION = "1.0.0.0"
-logger = logging.getLogger("POMP NET MOHAMMAD")
+logger = logging.getLogger("Technamooz")
 IRAN_TZ = ZoneInfo("Asia/Tehran")
 
 app = FastAPI(title=f"{APP_NAME} v{APP_VERSION} stable", docs_url=None, redoc_url=None)
 
 # ── Persistence ───────────────────────────────────────────────────────────────
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
-DATA_FILE = DATA_DIR / "pompnet_mohammad_state.json"
-SECRET_FILE = DATA_DIR / "pompnet_mohammad_secret.key"
-LEGACY_DATA_FILE = DATA_DIR / "technamooz_state.json"
-LEGACY_SECRET_FILE = DATA_DIR / "technamooz_secret.key"
+DATA_FILE = DATA_DIR / "technamooz_state.json"
+SECRET_FILE = DATA_DIR / "technamooz_secret.key"
 SAVE_LOCK = asyncio.Lock()
 
 
@@ -55,11 +53,10 @@ def _load_or_create_secret() -> str:
         return env_secret
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        for secret_path in (SECRET_FILE, LEGACY_SECRET_FILE):
-            if secret_path.exists():
-                existing = secret_path.read_text(encoding="utf-8").strip()
-                if existing:
-                    return existing
+        if SECRET_FILE.exists():
+            existing = SECRET_FILE.read_text(encoding="utf-8").strip()
+            if existing:
+                return existing
         new_secret = secrets.token_urlsafe(32)
         SECRET_FILE.write_text(new_secret, encoding="utf-8")
         return new_secret
@@ -91,9 +88,8 @@ async def load_state():
     global LINKS, AUTH, SUBS
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        state_path = DATA_FILE if DATA_FILE.exists() else LEGACY_DATA_FILE
-        if state_path.exists():
-            with open(state_path, "r", encoding="utf-8") as f:
+        if DATA_FILE.exists():
+            with open(DATA_FILE, "r", encoding="utf-8") as f:
                 raw = f.read()
             data = json.loads(raw)
             loaded_links = data.get("links", {})
@@ -179,7 +175,7 @@ def log_activity(kind: str, message: str, level: str = "info"):
 
 
 # ── Auth & Credentials ────────────────────────────────────────────────────────
-SESSION_COOKIE = "pompnet_session"
+SESSION_COOKIE = "technamooz_session"
 SESSION_TTL = 60 * 60 * 24 * 365
 
 
@@ -204,28 +200,9 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(legacy, stored)
 
 
-def _initial_admin_password() -> str:
-    configured = os.environ.get("ADMIN_PASSWORD", "").strip()
-    if configured:
-        return configured
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    password_file = DATA_DIR / ".initial_admin_password"
-    if password_file.exists():
-        existing = password_file.read_text(encoding="utf-8").strip()
-        if existing:
-            return existing
-    generated = secrets.token_urlsafe(24)
-    fd = os.open(password_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        handle.write(generated)
-    logger.warning("No ADMIN_PASSWORD was configured. One-time initial admin password: %s", generated)
-    return generated
-
-
-INITIAL_ADMIN_PASSWORD = _initial_admin_password()
 AUTH = {
     "username": os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990"),
-    "password_hash": hash_password(INITIAL_ADMIN_PASSWORD),
+    "password_hash": hash_password(os.environ.get("ADMIN_PASSWORD", "CHANGE_THIS_IN_DEPLOY_ENV")),
 }
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
@@ -345,7 +322,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "POMP NET MOHAMMAD",
+    remark: str = "Technamooz",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
@@ -415,7 +392,7 @@ def vless_link_for_link(link: dict, uid: str, host: str) -> str:
     return generate_config_link(
         uid,
         host,
-        remark=f"POMP NET MOHAMMAD-{link.get('label', '')}",
+        remark=f"Technamooz-{link.get('label', '')}",
         protocol=proto,
         fingerprint=link.get("fingerprint"),
         alpn=link.get("alpn"),
@@ -510,13 +487,13 @@ async def ensure_default_link():
     if not LINKS:
         uid = generate_uuid()
         LINKS[uid] = {
-            "label": "پیش‌فرض POMP NET MOHAMMAD",
+            "label": "پیش‌فرض Technamooz",
             "active": True,
             "created_at": datetime.now().isoformat(),
             "used_bytes": 0,
             "limit_bytes": 0,
             "expires_at": None,
-            "note": "کانفیگ اولیه ساخته‌شده توسط تیم POMP NET MOHAMMAD",
+            "note": "کانفیگ اولیه ساخته‌شده توسط تیم Technamooz",
             "sub_id": None,
             "protocol": "vless-ws",
             "fingerprint": "chrome",
@@ -550,7 +527,7 @@ async def create_sub_group(name: str, desc: str = "", password: str = "") -> tup
     sub_id = generate_uuid()
     uuid_key = secrets.token_urlsafe(16)
     sub = {
-        "name": (name or "گروه جدید POMP NET MOHAMMAD").strip()[:60],
+        "name": (name or "گروه جدید Technamooz").strip()[:60],
         "desc": (desc or "").strip()[:200],
         "password_hash": hash_password(password) if password else None,
         "uuid_key": uuid_key,
@@ -621,7 +598,7 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
+        name = f"POMP NET MOHAMMAD ✦ {link.get('label', 'Node')} ({proto})"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
@@ -678,8 +655,8 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     proxies_str = "\n".join(proxies_yaml) if proxies_yaml else "  []"
     quoted_names = "\n".join(f"      - \"{n}\"" for n in proxy_names)
 
-    return f"""# Generated by POMP NET MOHAMMAD v1.0.0.0 stable
-# Community: https://t.me/NovaTunneli | Website: https://github.com/uxurx7rh7e7xr73uue73e8
+    return f"""# Generated by Panel Technamooz v1.0.0.0 stable
+# Community: https://t.me/technamooz | Website: https://technamooz.ir
 port: 7890
 socks-port: 7891
 allow-lan: true
@@ -726,7 +703,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
+        tag = f"POMP NET MOHAMMAD ✦ {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
@@ -819,8 +796,8 @@ async def health():
         "status": "ok",
         "app": APP_NAME,
         "version": APP_VERSION,
-        "team": "POMP NET MOHAMMAD",
-        "manager": "POMP NET MOHAMMAD",
+        "team": "Technamooz",
+        "manager": "amirparsa",
     }
 
 
@@ -838,8 +815,8 @@ async def system_info(_=Depends(require_auth)):
         "app_name": APP_NAME,
         "app_version": APP_VERSION,
         "status": "stable",
-        "team": "POMP NET MOHAMMAD",
-        "manager": "POMP NET MOHAMMAD",
+        "team": "Technamooz",
+        "manager": "amirparsa",
         "uptime": uptime(),
         "total_traffic": fmt_bytes(stats["total_bytes"]),
         "total_requests": stats["total_requests"],
@@ -861,10 +838,10 @@ async def download_backup(_=Depends(require_auth)):
             "links": dict(LINKS),
             "subs": dict(SUBS),
             "telegram": dict(BOT_SETTINGS),
-            "author": "POMP NET MOHAMMAD",
+            "author": "Technamooz (amirparsa)",
         }
     content = json.dumps(data, ensure_ascii=False, indent=2)
-    filename = f"POMP NET MOHAMMAD_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    filename = f"pompnet_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     return Response(
         content=content,
         media_type="application/json",
@@ -908,7 +885,7 @@ async def subscription_single(uuid: str, request: Request):
     host = get_host(request)
     fmt = request.query_params.get("format", "").lower()
     if request.url.path.endswith("/clash") or fmt == "clash":
-        yaml_content = generate_clash_meta_yaml([(uuid, link)], host, link.get("label", "POMP NET MOHAMMAD"))
+        yaml_content = generate_clash_meta_yaml([(uuid, link)], host, link.get("label", "Technamooz"))
         return Response(content=yaml_content, media_type="text/yaml")
     elif request.url.path.endswith("/singbox") or fmt == "singbox":
         sb_json = generate_singbox_json([(uuid, link)], host)
@@ -928,7 +905,7 @@ async def subscription_single(uuid: str, request: Request):
             exp_ts = 0
 
     headers = {
-        "profile-title": quote(link.get("label", "POMP NET MOHAMMAD")),
+        "profile-title": quote(link.get("label", "Technamooz")),
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
         "Subscription-UserInfo": f"upload={used}; download=0; total={total}; expire={exp_ts}",
@@ -962,7 +939,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
 
     fmt = request.query_params.get("format", "").lower()
     if request.url.path.endswith("/clash") or fmt == "clash":
-        yaml_content = generate_clash_meta_yaml(valid_links, host, sub.get("name", "POMP NET MOHAMMAD Group"))
+        yaml_content = generate_clash_meta_yaml(valid_links, host, sub.get("name", "Technamooz Group"))
         return Response(content=yaml_content, media_type="text/yaml")
     elif request.url.path.endswith("/singbox") or fmt == "singbox":
         sb_json = generate_singbox_json(valid_links, host)
@@ -973,7 +950,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
     content = base64.b64encode("\n".join(uris).encode()).decode()
 
     headers = {
-        "profile-title": quote(sub.get("name", "POMP NET MOHAMMAD Group")),
+        "profile-title": quote(sub.get("name", "Technamooz Group")),
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
     }
@@ -988,7 +965,7 @@ async def subscription_all(request: Request, _=Depends(require_auth)):
 
     fmt = request.query_params.get("format", "").lower()
     if fmt == "clash":
-        return Response(content=generate_clash_meta_yaml(valid_links, host, "POMP NET MOHAMMAD All"), media_type="text/yaml")
+        return Response(content=generate_clash_meta_yaml(valid_links, host, "POMP NET MOHAMMAD · ALL ACCESS"), media_type="text/yaml")
     elif fmt == "singbox":
         return Response(content=json.dumps(generate_singbox_json(valid_links, host), indent=2), media_type="application/json")
 
@@ -1226,7 +1203,7 @@ async def make_link(
         fp = DEFAULT_FINGERPRINT
 
     link_data = {
-        "label": label or "POMP NET ✦ VIOLET PHANTOM",
+        "label": label or "کانفیگ Technamooz",
         "active": True,
         "created_at": datetime.now().isoformat(),
         "used_bytes": 0,
@@ -1295,7 +1272,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
 async def create_link(request: Request, _=Depends(require_auth)):
     body = await request.json()
     uid, link_data = await make_link(
-        label=str(body.get("label", "POMP NET ✦ VIOLET PHANTOM")).strip(),
+        label=str(body.get("label", "کانفیگ جدید")).strip(),
         limit_value=float(body.get("limit_value", 0) or 0),
         limit_unit=str(body.get("limit_unit", "GB")),
         expires_days=float(body.get("expires_days", 0) or 0),
@@ -1432,7 +1409,7 @@ async def export_links(request: Request, _=Depends(require_auth)):
 @app.post("/api/subs")
 async def create_sub(request: Request, _=Depends(require_auth)):
     body = await request.json()
-    name = (body.get("name") or "گروه جدید POMP NET MOHAMMAD").strip()[:60]
+    name = (body.get("name") or "گروه جدید Technamooz").strip()[:60]
     desc = (body.get("desc") or "").strip()[:200]
     password = (body.get("password") or "").strip()
     sub_id, sub = await create_sub_group(name=name, desc=desc, password=password)
