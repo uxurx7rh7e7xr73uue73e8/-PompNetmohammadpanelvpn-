@@ -154,7 +154,14 @@ async def load_state():
             # Existing installations without this key are treated as already initialized.
             ADMIN_SETUP_COMPLETED = bool(data.get("admin_setup_completed", True))
             if data.get("username"):
-                AUTH["username"] = str(data["username"]).strip()
+                saved_username = str(data["username"]).strip()
+                if saved_username in {"ADMIN_tanel9990", "Amirparsa"}:
+                    # Migrate only known shipped defaults; preserve owner-customized usernames.
+                    AUTH["username"] = "admin"
+                    await save_state()
+                    logger.info("Migrated the shipped administrator username to admin")
+                else:
+                    AUTH["username"] = saved_username
             logger.info(f"Loaded state: {len(LINKS)} links, {len(SUBS)} subs")
             if state_source != DATA_FILE:
                 # Write the migrated state under the POMP NET filename; keep the
@@ -270,7 +277,7 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(legacy, stored)
 
 
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip()
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin").strip()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
 POMP_SETUP_PASSWORD = os.environ.get("POMP_SETUP_PASSWORD", "").strip()
 if ADMIN_PASSWORD and len(ADMIN_PASSWORD) < 12:
