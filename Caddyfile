@@ -1,4 +1,17 @@
 {$PANEL_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy app:8080
+
+	# Native Xray XHTTP listeners. TLS terminates at Caddy; h2c stays inside Docker.
+	handle /xhttp-packet-up* {
+		reverse_proxy h2c://app:10002
+	}
+
+	handle /xhttp-stream-up* {
+		reverse_proxy h2c://app:10003
+	}
+
+	# Panel API, login, subscriptions and authenticated WebSocket bridge.
+	handle {
+		reverse_proxy app:8080
+	}
 }
