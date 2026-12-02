@@ -17,9 +17,11 @@ services:
       - "10002"
       - "10003"
       - "10004"
-      - "10005"\n      - "8444/udp"\n      - "8445/udp"
+      - "10005"
     ports:
-      - "${REALITY_PUBLIC_PORT:-8443}:${REALITY_LISTEN_PORT:-8443}/tcp"\n      - "${HYSTERIA2_PUBLIC_PORT:-8444}:${HYSTERIA2_LISTEN_PORT:-8444}/udp"\n      - "${TUIC_PUBLIC_PORT:-8445}:${TUIC_LISTEN_PORT:-8445}/udp"
+      - "${REALITY_PUBLIC_PORT:-8443}:${REALITY_LISTEN_PORT:-8443}/tcp"
+      - "${HYSTERIA2_PUBLIC_PORT:-8444}:${HYSTERIA2_LISTEN_PORT:-8444}/udp"
+      - "${TUIC_PUBLIC_PORT:-8445}:${TUIC_LISTEN_PORT:-8445}/udp"
     healthcheck:
       test:
         - CMD
