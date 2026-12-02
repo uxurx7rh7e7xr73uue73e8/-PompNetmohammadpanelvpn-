@@ -13,6 +13,10 @@ services:
       PANEL_DOMAIN: ${PANEL_DOMAIN:?Set PANEL_DOMAIN in .env}
       SINGBOX_CERT_FILE: /caddy-data/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${PANEL_DOMAIN}/${PANEL_DOMAIN}.crt
       SINGBOX_KEY_FILE: /caddy-data/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${PANEL_DOMAIN}/${PANEL_DOMAIN}.key
+      HYSTERIA2_LISTEN_PORT: ${HYSTERIA2_LISTEN_PORT:-8444}
+      TUIC_LISTEN_PORT: ${TUIC_LISTEN_PORT:-8445}
+      HYSTERIA2_PUBLIC_PORT: ${HYSTERIA2_PUBLIC_PORT:-443}
+      TUIC_PUBLIC_PORT: ${TUIC_PUBLIC_PORT:-8445}
     volumes:
       - pompnet_data:/data
       - caddy_data:/caddy-data:ro
