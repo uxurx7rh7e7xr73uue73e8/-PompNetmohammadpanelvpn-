@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Compare the deployed POMP NET app against the live Technamooz upstream API surface.
+"""Guard the complete runtime source contract of the live Technamooz upstream.
 
-This is a source-compatibility guard only; it does not prove network/VPN operation.
+Checks that the customized distribution retains upstream runtime modules,
+Python dependencies, and every callable/route in upstream main.py.
+This is a source-compatibility check, never a network/VPN E2E test.
 """
 from __future__ import annotations
 
@@ -9,15 +11,25 @@ import ast
 import sys
 import urllib.request
 
-UPSTREAM = {
-    "main.py": "https://raw.githubusercontent.com/technamooz/Panel_Technamooz_VPN/main/main.py",
-}
-TARGET_MAIN = "main.py"
+RAW = "https://raw.githubusercontent.com/technamooz/Panel_Technamooz_VPN/main/"
+API = "https://api.github.com/repos/technamooz/Panel_Technamooz_VPN/contents/"
+RUNTIME_FILES = (
+    "main.py",
+    "pages.py",
+    "relay_vless.py",
+    "speed_limit.py",
+    "telegram_bot.py",
+    "xhttp_siz10.py",
+    "requirements.txt",
+    "Procfile",
+    "railway.json",
+    "LICENSE",
+)
 
 
-def read_source(url: str) -> str:
+def fetch(url: str) -> str:
     request = urllib.request.Request(
-        url, headers={"User-Agent": "POMP-NET-upstream-compatibility-check"}
+        url, headers={"User-Agent": "POMP-NET-upstream-contract-check"}
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read().decode("utf-8")
@@ -50,29 +62,52 @@ def surface(source: str) -> tuple[set[str], set[str]]:
     return callables, routes
 
 
-def main() -> int:
-    with open(TARGET_MAIN, encoding="utf-8") as file:
-        target_callables, target_routes = surface(file.read())
+def requirements(text: str) -> set[str]:
+    result = set()
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or line.startswith(("-", "--")):
+            continue
+        result.add(line.lower())
+    return result
 
-    upstream_source = read_source(UPSTREAM["main.py"])
-    upstream_callables, upstream_routes = surface(upstream_source)
+
+def main() -> int:
+    missing_files = [name for name in RUNTIME_FILES if not __import__("pathlib").Path(name).is_file()]
+    if missing_files:
+        print("Missing upstream runtime files: " + ", ".join(missing_files))
+        return 1
+
+    upstream_requirements = requirements(fetch(RAW + "requirements.txt"))
+    target_requirements = requirements(open("requirements.txt", encoding="utf-8").read())
+    missing_dependencies = sorted(upstream_requirements - target_requirements)
+    if missing_dependencies:
+        print("Missing upstream Python dependencies:")
+        for item in missing_dependencies:
+            print("  - " + item)
+        return 1
+
+    target_callables, target_routes = surface(open("main.py", encoding="utf-8").read())
+    upstream_callables, upstream_routes = surface(fetch(RAW + "main.py"))
     missing_callables = sorted(upstream_callables - target_callables)
     missing_routes = sorted(upstream_routes - target_routes)
 
-    print(f"Upstream callable count: {len(upstream_callables)}")
-    print(f"Target callable count:   {len(target_callables)}")
-    print(f"Upstream route count:    {len(upstream_routes)}")
-    print(f"Target route count:      {len(target_routes)}")
+    print(f"Required upstream runtime files: {len(RUNTIME_FILES)} present")
+    print(f"Upstream Python dependencies: {len(upstream_requirements)}; all retained")
+    print(f"Upstream callable count: {len(upstream_callables)}; target: {len(target_callables)}")
+    print(f"Upstream route count: {len(upstream_routes)}; target: {len(target_routes)}")
     if missing_callables or missing_routes:
         if missing_callables:
             print("Missing upstream callables:")
-            print("\\n".join(f"  - {item}" for item in missing_callables))
+            for item in missing_callables:
+                print("  - " + item)
         if missing_routes:
             print("Missing upstream routes:")
-            print("\\n".join(f"  - {item}" for item in missing_routes))
+            for item in missing_routes:
+                print("  - " + item)
         return 1
-    print("PASS: all live upstream main.py callables and routes are present.")
-    print("NOTE: source compatibility is not an end-to-end VPN connectivity test.")
+    print("PASS: upstream runtime files, dependencies, callables and routes are retained.")
+    print("NOTE: source compatibility is not proof of TLS, public ports, or VPN client connectivity.")
     return 0
 
 
