@@ -23,7 +23,17 @@ RUN apt-get update \
 RUN cat > /tmp/pompnet-xray-transport-smoke.json <<'JSON'
 {
   "log": {"loglevel": "warning"},
+  "api": {"tag": "api", "services": ["StatsService"]},
+  "stats": {},
+  "policy": {"levels": {"0": {"statsUserUplink": true, "statsUserDownlink": true}}},
   "inbounds": [
+    {
+      "tag": "api",
+      "listen": "127.0.0.1",
+      "port": 10085,
+      "protocol": "dokodemo-door",
+      "settings": {"address": "127.0.0.1"}
+    },
     {
       "listen": "127.0.0.1",
       "port": 10000,
@@ -67,7 +77,8 @@ RUN cat > /tmp/pompnet-xray-transport-smoke.json <<'JSON'
       }
     }
   ],
-  "outbounds": [{"tag": "direct", "protocol": "freedom", "settings": {}}]
+  "outbounds": [{"tag": "direct", "protocol": "freedom", "settings": {}}],
+  "routing": {"rules": [{"type": "field", "inboundTag": ["api"], "outboundTag": "api"}]}
 }
 JSON
 RUN /usr/local/bin/xray run -test -config /tmp/pompnet-xray-transport-smoke.json \
