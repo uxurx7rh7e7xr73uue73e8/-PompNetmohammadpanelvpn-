@@ -2426,6 +2426,8 @@ async def make_link(
     if proto not in PROTOCOLS:
         raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
     if proto in {"hysteria2", "tuic"}:
+        if final_limit_bytes > 0:
+            raise HTTPException(status_code=400, detail="محدودیت حجمی برای Hysteria2/TUIC تا اتصال آمار sing-box به سهمیه پنل پشتیبانی نمی‌شود؛ فعلاً پلن نامحدود انتخاب کنید.")
         cert = Path(os.environ.get("SINGBOX_CERT_FILE", str(DATA_DIR / "tls" / "fullchain.pem")))
         key = Path(os.environ.get("SINGBOX_KEY_FILE", str(DATA_DIR / "tls" / "privkey.pem")))
         if not (cert.is_file() and key.is_file()):
