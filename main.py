@@ -1226,7 +1226,7 @@ async def make_link(
         fp = DEFAULT_FINGERPRINT
 
     link_data = {
-        "label": label or "کانفیگ POMP NET MOHAMMAD",
+        "label": label or "POMP NET ✦ VIOLET PHANTOM",
         "active": True,
         "created_at": datetime.now().isoformat(),
         "used_bytes": 0,
@@ -1295,7 +1295,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
 async def create_link(request: Request, _=Depends(require_auth)):
     body = await request.json()
     uid, link_data = await make_link(
-        label=str(body.get("label", "کانفیگ جدید")).strip(),
+        label=str(body.get("label", "POMP NET ✦ VIOLET PHANTOM")).strip(),
         limit_value=float(body.get("limit_value", 0) or 0),
         limit_unit=str(body.get("limit_unit", "GB")),
         expires_days=float(body.get("expires_days", 0) or 0),
