@@ -109,6 +109,17 @@ class PompNetFeatureContractTests(unittest.TestCase):
         self.assertIn('"external_connectivity_verified": False', source)
         self.assertIn('"udp_443": False', source)
 
+    def test_runtime_capabilities_distinguish_all_upstream_protocol_modes(self):
+        source = (ROOT / "main.py").read_text(encoding="utf-8")
+        for protocol in ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up",
+                         "vmess", "vless-reality", "hysteria2", "tuic"):
+            self.assertIn('"'+protocol+'"', source)
+        pages = (ROOT / "pages.py").read_text(encoding="utf-8")
+        for label in ("XHTTP · packet-up", "XHTTP · stream-up", "VLESS · WebSocket",
+                      "Trojan · WebSocket"):
+            self.assertIn(label, pages)
+        self.assertIn("Xray Core را داخل کانتینر نصب و مدیریت می‌کند", pages)
+
     def test_pompnet_brand_is_used_in_generated_configs_and_storage(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
         self.assertIn('pompnet_mohammad_state.json', source)
