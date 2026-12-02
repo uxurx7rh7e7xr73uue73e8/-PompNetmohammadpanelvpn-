@@ -44,8 +44,11 @@ app = FastAPI(title=f"{APP_NAME} v{APP_VERSION} stable", docs_url=None, redoc_ur
 
 # ── Persistence ───────────────────────────────────────────────────────────────
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
-DATA_FILE = DATA_DIR / "technamooz_state.json"
-SECRET_FILE = DATA_DIR / "technamooz_secret.key"
+DATA_FILE = DATA_DIR / "pompnet_mohammad_state.json"
+SECRET_FILE = DATA_DIR / "pompnet_mohammad_secret.key"
+# One-time compatibility reads keep existing installations and credentials intact.
+LEGACY_DATA_FILE = DATA_DIR / "technamooz_state.json"
+LEGACY_SECRET_FILE = DATA_DIR / "technamooz_secret.key"
 SUPPORT_CARD_FILE = DATA_DIR / "pompnet_support_card.txt"
 TELEGRAM_TOKEN_FILE = DATA_DIR / "telegram_bot_token.txt"
 SAVE_LOCK = asyncio.Lock()
@@ -57,10 +60,16 @@ def _load_or_create_secret() -> str:
         return env_secret
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if SECRET_FILE.exists():
-            existing = SECRET_FILE.read_text(encoding="utf-8").strip()
-            if existing:
-                return existing
+        for secret_path in (SECRET_FILE, LEGACY_SECRET_FILE):
+            if secret_path.exists():
+                existing = secret_path.read_text(encoding="utf-8").strip()
+                if existing:
+                    if secret_path != SECRET_FILE and not SECRET_FILE.exists():
+                        temporary = SECRET_FILE.with_suffix(".tmp")
+                        temporary.write_text(existing, encoding="utf-8")
+                        os.chmod(temporary, 0o600)
+                        temporary.replace(SECRET_FILE)
+                    return existing
         new_secret = secrets.token_urlsafe(32)
         SECRET_FILE.write_text(new_secret, encoding="utf-8")
         return new_secret
@@ -100,8 +109,9 @@ async def load_state():
     global LINKS, AUTH, SUBS, AUTH_STATE_LOADED, REPRESENTATIVES, NEWS, ADMIN_SETUP_COMPLETED
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
-        if DATA_FILE.exists():
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
+        state_source = DATA_FILE if DATA_FILE.exists() else LEGACY_DATA_FILE
+        if state_source.exists():
+            with open(state_source, "r", encoding="utf-8") as f:
                 raw = f.read()
             data = json.loads(raw)
             loaded_links = data.get("links", {})
@@ -139,6 +149,11 @@ async def load_state():
             if data.get("username"):
                 AUTH["username"] = str(data["username"]).strip()
             logger.info(f"Loaded state: {len(LINKS)} links, {len(SUBS)} subs")
+            if state_source != DATA_FILE:
+                # Write the migrated state under the POMP NET filename; keep the
+                # legacy file untouched as a rollback copy.
+                await save_state()
+                logger.info("Migrated legacy panel state to the POMP NET data filename")
     except Exception as e:
         logger.warning(f"Could not load state: {e}")
 
@@ -218,7 +233,7 @@ def log_activity(kind: str, message: str, level: str = "info"):
 
 
 # ── Auth & Credentials ────────────────────────────────────────────────────────
-SESSION_COOKIE = "technamooz_session"
+SESSION_COOKIE = "pompnet_session"
 SESSION_TTL = 60 * 60 * 24 * 365
 
 
@@ -359,7 +374,7 @@ async def startup():
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
     # Never overwrite an existing data file that cannot supply its saved admin hash.
-    if DATA_FILE.exists() and not AUTH_STATE_LOADED:
+    if (DATA_FILE.exists() or LEGACY_DATA_FILE.exists()) and not AUTH_STATE_LOADED:
         raise RuntimeError("Persistent panel state exists but has no readable admin credential hash; refusing unsafe reinitialization.")
 
     if not AUTH_STATE_LOADED:
@@ -537,11 +552,11 @@ def generate_config_label() -> str:
     sequence = max(1, len(LINKS) + 1)
     while sequence < 1_000_000:
         stem = CONFIG_NAME_STEMS[(sequence - 1) % len(CONFIG_NAME_STEMS)]
-        candidate = f"👑 POMP NET MOHAMMAD • {stem}-{sequence:03d}"
+        candidate = f"👑 POMP NET MOHAMMAD • SUPER JINX • {stem}-{sequence:03d}"
         if candidate.casefold() not in used:
             return candidate
         sequence += 1
-    return f"👑 POMP NET MOHAMMAD • NODE-{secrets.token_hex(4).upper()}"
+    return f"👑 POMP NET MOHAMMAD • SUPER JINX • NODE-{secrets.token_hex(4).upper()}"
 
 def generate_uuid() -> str:
     h = secrets.token_hex(16)
@@ -555,7 +570,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "POMP NET MOHAMMAD",
+    remark: str = "POMP NET MOHAMMAD | SUPER JINX",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
@@ -625,7 +640,7 @@ def vless_link_for_link(link: dict, uid: str, host: str) -> str:
     return generate_config_link(
         uid,
         host,
-        remark=f"POMP NET MOHAMMAD-{link.get('label', '')}",
+        remark=f"POMP NET MOHAMMAD • SUPER JINX • {link.get('label', '')}",
         protocol=proto,
         fingerprint=link.get("fingerprint"),
         alpn=link.get("alpn"),
@@ -837,13 +852,13 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
 
 
 # ── Subscription Formats Generators (Clash & Sing-box) ─────────────────────────
-def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD") -> str:
+def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD • SUPER JINX") -> str:
     proxies_yaml = []
     proxy_names = []
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
+        name = f"POMP NET MOHAMMAD • SUPER JINX - {link.get('label', 'Node')} ({proto})"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
