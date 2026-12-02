@@ -276,6 +276,12 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       right: auto;
       left: 14px;
     }
+    .pn-password-wrap{position:relative;width:100%;display:flex;align-items:center}
+    .pn-password-wrap input{width:100%;padding-right:46px!important}
+    html[dir="rtl"] .pn-password-wrap input{padding-left:46px!important;padding-right:14px!important}
+    .pn-password-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;border:0;background:transparent;color:var(--text-muted);font-size:19px;cursor:pointer;padding:7px;display:inline-flex;align-items:center;justify-content:center}
+    html[dir="rtl"] .pn-password-toggle{right:auto;left:10px}
+    .pn-password-toggle:hover,.toggle-pw-btn:hover{color:var(--accent)}
     .toggle-pw-btn {
       position: absolute;
       right: 14px;
@@ -509,10 +515,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       <form id="setup-form" class="pomp-setup-form" hidden>
         <h3><i class="ti ti-shield-lock"></i> ساخت رمز دائمی پنل</h3>
         <p>این مرحله فقط یک‌بار برای نصب تازه نمایش داده می‌شود. رمز اولیه نصب را از متغیر محرمانه POMP_SETUP_PASSWORD (اگر تنظیم کرده‌اید) یا فایل خصوصی INITIAL_ADMIN_CREDENTIALS.txt در فضای ذخیره‌سازی سرور وارد کنید؛ سپس نام کاربری و رمز دائمی خود را بسازید. رمز اولیه پس از ثبت موفق حذف می‌شود.</p>
-        <div class="field-group"><label class="field-label" for="bootstrap-password">رمز اولیه نصب</label><div class="input-wrapper"><input type="password" id="bootstrap-password" required autocomplete="one-time-code"></div></div>
+        <div class="field-group"><label class="field-label" for="bootstrap-password">رمز اولیه نصب</label><div class="input-wrapper"><input type="password" id="bootstrap-password" required autocomplete="one-time-code"><button class="toggle-pw-btn" type="button" aria-label="نمایش رمز" onclick="toggleFieldPassword('bootstrap-password',this)"><i class="ti ti-eye"></i></button></div></div>
         <div class="field-group"><label class="field-label" for="setup-username">نام کاربری مدیر</label><div class="input-wrapper"><input type="text" id="setup-username" value="" minlength="3" maxlength="64" required autocomplete="username"></div></div>
-        <div class="field-group"><label class="field-label" for="setup-password">رمز دائمی جدید (حداقل ۱۲ نویسه)</label><div class="input-wrapper"><input type="password" id="setup-password" minlength="12" required autocomplete="new-password"></div></div>
-        <div class="field-group"><label class="field-label" for="setup-password-confirm">تکرار رمز دائمی</label><div class="input-wrapper"><input type="password" id="setup-password-confirm" minlength="12" required autocomplete="new-password"></div></div>
+        <div class="field-group"><label class="field-label" for="setup-password">رمز دائمی جدید (حداقل ۱۲ نویسه)</label><div class="input-wrapper"><input type="password" id="setup-password" minlength="12" required autocomplete="new-password"><button class="toggle-pw-btn" type="button" aria-label="نمایش رمز" onclick="toggleFieldPassword('setup-password',this)"><i class="ti ti-eye"></i></button></div></div>
+        <div class="field-group"><label class="field-label" for="setup-password-confirm">تکرار رمز دائمی</label><div class="input-wrapper"><input type="password" id="setup-password-confirm" minlength="12" required autocomplete="new-password"><button class="toggle-pw-btn" type="button" aria-label="نمایش رمز" onclick="toggleFieldPassword('setup-password-confirm',this)"><i class="ti ti-eye"></i></button></div></div>
         <button class="setup-submit" type="submit"><i class="ti ti-key"></i> ثبت امن رمز و ادامه</button>
         <div class="pomp-setup-status" id="setup-status" aria-live="polite"></div>
       </form>
@@ -630,6 +636,16 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     function toggleLanguage() {
       applyLanguage(currentLang === 'en' ? 'fa' : 'en');
+    }
+
+    function toggleFieldPassword(fieldId, button) {
+      const field = document.getElementById(fieldId);
+      if (!field) return;
+      const showing = field.type === 'password';
+      field.type = showing ? 'text' : 'password';
+      const icon = button && button.querySelector('i');
+      if (icon) icon.className = showing ? 'ti ti-eye-off' : 'ti ti-eye';
+      if (button) button.setAttribute('aria-label', showing ? 'مخفی کردن رمز' : 'نمایش رمز');
     }
 
     function togglePasswordVisibility() {
@@ -1571,7 +1587,7 @@ body{font-size:15px}
       </div>
       <div class="modal-v2-field" style="margin-bottom:0">
         <label><i class="ti ti-lock"></i> رمز صفحه پابلیک (اختیاری)</label>
-        <input class="modal-v2-input" id="ns-pw" type="password" placeholder="خالی بگذارید = بدون رمز">
+        <div class="pn-password-wrap"><input class="modal-v2-input" id="ns-pw" type="password" placeholder="خالی بگذارید = بدون رمز"><button class="pn-password-toggle" type="button" aria-label="نمایش رمز" onclick="toggleFieldPassword('ns-pw',this)"><i class="ti ti-eye"></i></button></div>
       </div>
       <div class="cl" style="margin-top:14px"><i class="ti ti-info-circle"></i><span>صفحه پابلیک این گروه با یک لینک منحصر‌به‌فرد در اینترنت در دسترس خواهد بود.</span></div>
       <div class="modal-v2-footer">
@@ -2082,7 +2098,7 @@ body{font-size:15px}
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-brand-telegram"></i> مدیریت ربات تلگرام</div><div class="tb-sub">توکن فقط در فایل خصوصی Volume ذخیره می‌شود و در بکاپ قرار نمی‌گیرد.</div></div></div>
   <div class="g2">
     <div class="pn-form-card"><h3>تنظیم اتصال ربات</h3>
-      <label class="pn-wide">توکن ربات تلگرام<input id="tg-token" type="password" autocomplete="off" placeholder="توکن جدید؛ خالی = حفظ توکن ذخیره‌شده"></label>
+      <label class="pn-wide">توکن ربات تلگرام<div class="pn-password-wrap"><input id="tg-token" type="password" autocomplete="off" placeholder="توکن جدید؛ خالی = حفظ توکن ذخیره‌شده"><button class="pn-password-toggle" type="button" aria-label="نمایش توکن" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button></div></label>
       <label class="pn-wide">شناسه مدیران تلگرام<input id="tg-admins" type="text" inputmode="numeric" placeholder="شناسه‌ها را با کاما جدا کنید"></label>
       <label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input id="tg-enabled" type="checkbox" style="width:auto"> فعال‌بودن ربات</label>
       <button class="btn btn-p" type="button" onclick="saveTelegramSettings()">اعتبارسنجی و ذخیره تنظیمات</button>
@@ -2967,8 +2983,8 @@ document.querySelector('.nav-it[data-pg="news"]')?.addEventListener('click',()=>
       <button onclick="document.getElementById('cred-modal').style.display='none'" style="background:none;border:none;color:var(--t2);font-size:18px;cursor:pointer;"><i class="ti ti-x"></i></button>
     </div>
     <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="ADMIN_tanel9990"></div>
-    <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"></div>
-    <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۱۲ نویسه"></div>
+    <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><div class="pn-password-wrap"><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"><button class="pn-password-toggle" type="button" aria-label="نمایش رمز" onclick="toggleFieldPassword('cred-current',this)"><i class="ti ti-eye"></i></button></div></div>
+    <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><div class="pn-password-wrap"><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۱۲ نویسه"><button class="pn-password-toggle" type="button" aria-label="نمایش رمز" onclick="toggleFieldPassword('cred-new',this)"><i class="ti ti-eye"></i></button></div></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button class="btn btn-g" onclick="document.getElementById('cred-modal').style.display='none'" data-i18n="cancel">انصراف</button>
       <button class="btn btn-p" onclick="saveCredentials()" data-i18n="save">ذخیره تغییرات</button>

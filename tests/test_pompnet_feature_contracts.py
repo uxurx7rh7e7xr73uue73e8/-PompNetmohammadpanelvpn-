@@ -143,6 +143,18 @@ class PompNetFeatureContractTests(unittest.TestCase):
         self.assertIn('آرشیو رسمی فقط‌خواندنی', pages)
         self.assertIn('شماره کارت قفل‌شده', pages)
 
+    def test_password_visibility_controls_cover_panel_password_inputs(self):
+        pages = (ROOT / "pages.py").read_text(encoding="utf-8")
+        for field in ("bootstrap-password", "setup-password", "setup-password-confirm",
+                      "password", "ns-pw", "tg-token", "cred-current", "cred-new", "lock-pw"):
+            self.assertIn(f'id="{field}"', pages, f"Missing password field {field}")
+        for field in ("bootstrap-password", "setup-password", "setup-password-confirm",
+                      "ns-pw", "tg-token", "cred-current", "cred-new"):
+            self.assertIn(f"toggleFieldPassword('{field}',this)", pages,
+                          f"Missing show/hide control for {field}")
+        self.assertIn("function toggleFieldPassword(fieldId, button)", pages)
+        self.assertIn("ti-eye-off", pages)
+
 
 if __name__ == "__main__":
     unittest.main()
