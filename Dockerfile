@@ -129,7 +129,7 @@ subprocess.run([binary, "run", "-test", "-config", path], check=True)
 PY
 
 # Install the pinned sing-box release used for native UDP Hysteria2/TUIC listeners.
-RUN apt-get update && apt-get install -y --no-install-recommends curl tar \
+RUN apt-get update && apt-get install -y --no-install-recommends curl tar openssl \
     && arch="$(dpkg --print-architecture)" \
     && if [ "$arch" = "amd64" ]; then asset="sing-box-1.14.7-linux-amd64.tar.gz"; \
        elif [ "$arch" = "arm64" ]; then asset="sing-box-1.14.7-linux-arm64.tar.gz"; \
@@ -144,6 +144,24 @@ COPY requirements.txt /app/requirements.txt
 RUN python -m pip install --no-cache-dir --upgrade pip \
     && python -m pip install --no-cache-dir -r /app/requirements.txt
 COPY . /app
+
+# Validate real Hysteria2/TUIC server configuration against the installed sing-box binary.
+RUN mkdir -p /tmp/pompnet-singbox-smoke \
+    && openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/pompnet-singbox-smoke/key.pem -out /tmp/pompnet-singbox-smoke/cert.pem -subj "/CN=ci.example.test" -days 1 \
+    && DATA_DIR=/tmp/pompnet-singbox-smoke SINGBOX_CERT_FILE=/tmp/pompnet-singbox-smoke/cert.pem SINGBOX_KEY_FILE=/tmp/pompnet-singbox-smoke/key.pem PYTHONPATH=/app python - <<'PY'
+import json
+import subprocess
+from singbox_core import build_singbox_config
+
+users = {
+    "11111111-2222-4333-8444-555555555555": {"active": True, "protocol": "hysteria2"},
+    "22222222-2222-4333-8444-555555555555": {"active": True, "protocol": "tuic"},
+}
+path = "/tmp/pompnet-singbox-smoke/config.json"
+with open(path, "w", encoding="utf-8") as handle:
+    json.dump(build_singbox_config(users), handle)
+subprocess.run(["/usr/local/bin/sing-box", "check", "-c", path], check=True)
+PY
 RUN chmod +x /app/docker-entrypoint.sh
 EXPOSE 8080
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
