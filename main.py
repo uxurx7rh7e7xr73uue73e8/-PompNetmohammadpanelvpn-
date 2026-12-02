@@ -2231,6 +2231,11 @@ async def reset_link_usage_helper(uid: str):
             return None
         link["used_bytes"] = 0
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after usage reset failed: %s", exc)
     log_activity("reset", f"مصرف کانفیگ «{link.get('label', uid[:8])}» صفر شد", "info")
     return link
 
@@ -2254,6 +2259,11 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
         if reset_usage:
             link["used_bytes"] = 0
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after renewal failed: %s", exc)
     log_activity("renew", f"کانفیگ «{link.get('label', uid[:8])}» برای {int(days)} روز تمدید شد", "ok")
     return link
 
