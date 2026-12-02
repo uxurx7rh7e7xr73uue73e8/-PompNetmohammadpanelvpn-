@@ -2659,7 +2659,14 @@ function toggleLrow(uuid,el){
   updateLmodalCount();
 }
 function lmodalSelectAll(state){
-  lmodalLinks.forEach(l=>{if(state)lmodalInSub.add(l.uuid);else lmodalInSub.delete(l.uuid)});
+  if(state){
+    const available=lmodalLinks.filter(l=>lmodalInSub.has(l.uuid));
+    const remaining=Math.max(0,500-available.length);
+    lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid)).slice(0,remaining).forEach(l=>lmodalInSub.add(l.uuid));
+    if(lmodalLinks.length>500 && lmodalInSub.size>=500)toast('حداکثر ۵۰۰ کانفیگ در هر گروه مجاز است','err');
+  }else{
+    lmodalLinks.forEach(l=>lmodalInSub.delete(l.uuid));
+  }
   renderLmodalList(lmodalLinks);
 }
 function updateLmodalCount(){
@@ -2677,14 +2684,17 @@ async function saveSubLinks(){
   const link_ids=[...lmodalInSub];
   try{
     const r=await authF('/api/subs/'+currentSubId,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({link_ids})});
-    if(!r.ok)throw new Error();
-    await Promise.all(lmodalLinks.map(l=>
-      authF('/api/links/'+l.uuid,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub_id:lmodalInSub.has(l.uuid)?currentSubId:null})})
-    ));
+    if(!r.ok){
+      const detail=await r.json().catch(()=>({}));
+      throw new Error(detail.detail||'ذخیره گروه ناموفق بود');
+    }
+    // The PATCH /api/subs endpoint updates both SUBS.link_ids and LINKS.sub_id
+    // under SUBS_LOCK -> LINKS_LOCK. Do not issue parallel per-link PATCHes:
+    // they race with each other and can overwrite the atomic group assignment.
     closeModal('modal-links');
     toast('کانفیگ‌های گروه ذخیره شدند ✓','ok');
     loadSubs();loadLinks();
-  }catch(e){toast('خطا در ذخیره','err')}
+  }catch(e){toast(e.message||'خطا در ذخیره','err')}
 }
 async function loadSubsPage(){
   document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all';
