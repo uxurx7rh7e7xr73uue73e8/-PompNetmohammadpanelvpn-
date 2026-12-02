@@ -440,6 +440,17 @@ async def _xray_xhttp_usage_accounting_loop():
             logger.debug("XHTTP traffic accounting will retry: %s", exc)
 
 
+async def _ensure_xray_usage_task():
+    global XRAY_USAGE_TASK
+    if XRAY_USAGE_TASK is not None and not XRAY_USAGE_TASK.done():
+        return
+    try:
+        from xray_core import get_xray_status
+        await _ensure_xray_usage_task()
+    except Exception as exc:
+        logger.debug("Could not start XHTTP traffic accounting: %s", exc)
+
+
 @app.on_event("startup")
 async def startup():
     global http_client
@@ -533,6 +544,7 @@ async def startup():
     try:
         from xray_core import sync_xray, get_xray_status
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
         if get_xray_status().get("running"):
             XRAY_USAGE_TASK = asyncio.create_task(_xray_xhttp_usage_accounting_loop())
     except Exception as exc:
@@ -2951,6 +2963,7 @@ async def api_inbounds_sync(_=Depends(require_auth)):
     async with LINKS_LOCK:
         snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
     status = await asyncio.to_thread(sync_xray, snapshot)
+    await _ensure_xray_usage_task()
     return {
         **build_inbound_inventory(snapshot),
         "xray": status,
