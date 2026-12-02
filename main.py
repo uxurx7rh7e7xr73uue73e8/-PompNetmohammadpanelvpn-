@@ -381,20 +381,20 @@ async def create_rep_session(rep_id: str) -> str:
 
 # ── Startup & Shutdown ────────────────────────────────────────────────────────
 async def _xray_xhttp_usage_accounting_loop():
-    """Account native XHTTP, gRPC and REALITY traffic from Xray StatsService."""
+    """Account native VMess, XHTTP, gRPC and REALITY traffic from Xray StatsService."""
     previous: dict[str, dict[str, int]] = {}
     blocked_applied: set[str] = set()
     while True:
         await asyncio.sleep(5)
         try:
-            from xray_core import get_xray_status, read_xray_user_traffic, sync_xray
+            from xray_core import NATIVE_USAGE_PROTOCOLS, get_xray_status, read_xray_user_traffic, sync_xray
             if not get_xray_status().get("running"):
                 continue
             async with LINKS_LOCK:
                 xhttp_links = {
                     uid: dict(link) for uid, link in LINKS.items()
                     if isinstance(link, dict)
-                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality"}
+                    and link.get("protocol") in NATIVE_USAGE_PROTOCOLS
                 }
             if not xhttp_links:
                 previous.clear()

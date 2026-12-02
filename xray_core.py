@@ -22,6 +22,7 @@ REALITY_SERVER_NAME = os.environ.get("REALITY_SERVER_NAME", "").strip()
 REALITY_SHORT_ID = os.environ.get("REALITY_SHORT_ID", "").strip()
 REALITY_LISTEN_PORT = int(os.environ.get("REALITY_LISTEN_PORT", "8443"))
 GRPC_SERVICE_NAME = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc").strip() or "pompnet-grpc"
+NATIVE_USAGE_PROTOCOLS = frozenset({"vmess-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality"})
 UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 _lock = threading.RLock()
 _process: subprocess.Popen | None = None
