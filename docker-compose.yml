@@ -10,8 +10,12 @@ services:
     environment:
       DATA_DIR: /data
       PORT: "8080"
+      PANEL_DOMAIN: ${PANEL_DOMAIN:?Set PANEL_DOMAIN in .env}
+      SINGBOX_CERT_FILE: /caddy-data/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${PANEL_DOMAIN}/${PANEL_DOMAIN}.crt
+      SINGBOX_KEY_FILE: /caddy-data/caddy/certificates/acme-v02.api.letsencrypt.org-directory/${PANEL_DOMAIN}/${PANEL_DOMAIN}.key
     volumes:
       - pompnet_data:/data
+      - caddy_data:/caddy-data:ro
     expose:
       - "8080"
       - "10002"
