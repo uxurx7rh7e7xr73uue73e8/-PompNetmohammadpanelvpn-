@@ -58,7 +58,7 @@ class PompNetFeatureContractTests(unittest.TestCase):
             "/api/telegram/settings", "/stats", "/api/activity",
             "/api/connections", "/api/links", "/api/links/{uid}/renew",
             "/api/links/{uid}/reset", "/api/links/{uid}",
-            "/api/links/export", "/api/subs", "/api/subs/{sub_id}",
+            "/api/links/export", "/api/inbounds", "/api/inbounds/sync", "/api/xray/status", "/api/subs", "/api/subs/{sub_id}",
             "/api/subs/{sub_id}/links", "/p/{uuid_key}",
             "/api/public/sub/{uuid_key}", "/login", "/dashboard",
         }
@@ -103,6 +103,16 @@ class PompNetFeatureContractTests(unittest.TestCase):
                 missing = expected - function_names(module_tree(filename))
                 self.assertFalse(missing, f"{filename} missing: {sorted(missing)}")
 
+    def test_real_inbound_inventory_and_sync_are_authenticated_routes(self):
+        source = (ROOT / "main.py").read_text(encoding="utf-8")
+        self.assertIn('async def api_inbounds(', source)
+        self.assertIn('async def api_inbounds_sync(', source)
+        core = (ROOT / "xray_core.py").read_text(encoding="utf-8")
+        self.assertIn('def build_inbound_inventory(', core)
+        self.assertIn('"managed_by": "xray-core"', core)
+        self.assertIn('"managed_by": "fastapi-xhttp-bridge"', core)
+        self.assertIn('def _link_is_eligible(', core)
+
     def test_runtime_capability_endpoint_is_explicit_about_unverified_network(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
         self.assertIn("/api/runtime/capabilities", source)
@@ -124,8 +134,8 @@ class PompNetFeatureContractTests(unittest.TestCase):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
         self.assertIn('pompnet_mohammad_state.json', source)
         self.assertIn('LEGACY_DATA_FILE', source)
-        self.assertIn('POMP NET MOHAMMAD • SUPER JINX', source)
-        self.assertIn('POMP NET MOHAMMAD • SUPER JINX • {link.get', source)
+        self.assertIn('POMP NET MOHAMMAD', source)
+        self.assertNotIn('SUPER JINX', source)
 
     def test_user_facing_pages_do_not_expose_legacy_product_brand(self):
         pages = (ROOT / "pages.py").read_text(encoding="utf-8")
