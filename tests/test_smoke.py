@@ -505,8 +505,8 @@ class PanelSmokeTests(unittest.TestCase):
         expected = {
             "vless-ws": ("vless", "ws", f"/xray/vless/{uid}"),
             "trojan-ws": ("trojan", "ws", f"/xray/trojan/{uid}"),
-            "xhttp-packet-up": ("vless", "xhttp", f"/xhttp-siz10/packet-up/{uid}"),
-            "xhttp-stream-up": ("vless", "xhttp", f"/xhttp-siz10/stream-up/{uid}"),
+            "xhttp-packet-up": ("vless", "xhttp", "/xhttp-packet-up"),
+            "xhttp-stream-up": ("vless", "xhttp", "/xhttp-stream-up"),
         }
         for protocol, (scheme, transport, path) in expected.items():
             with self.subTest(protocol=protocol):
@@ -525,6 +525,7 @@ class PanelSmokeTests(unittest.TestCase):
         links = [
             (uid, {"protocol": "vless-ws", "label": "VLESS"}),
             ("22345678-1234-5678-1234-567812345678", {"protocol": "trojan-ws", "label": "Trojan"}),
+            ("32345678-1234-5678-1234-567812345678", {"protocol": "xhttp-packet-up", "label": "XHTTP"}),
         ]
         clash = generate_clash_meta_yaml(links, "panel.example.com")
         singbox = json.dumps(generate_singbox_json(links, "panel.example.com"))
@@ -532,6 +533,9 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("/xray/trojan/" + links[1][0], clash)
         self.assertIn("/xray/vless/" + uid, singbox)
         self.assertIn("/xray/trojan/" + links[1][0], singbox)
+        self.assertIn("network: xhttp", clash)
+        self.assertIn('path: "/xhttp-packet-up"', clash)
+        self.assertNotIn(links[2][0], singbox)
 
     def test_vless_header_requires_the_uuid_bound_to_the_route(self):
         import asyncio
