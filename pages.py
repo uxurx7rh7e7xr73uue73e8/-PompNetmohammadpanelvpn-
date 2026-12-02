@@ -2663,7 +2663,7 @@ function lmodalSelectAll(state){
     const available=lmodalLinks.filter(l=>lmodalInSub.has(l.uuid));
     const remaining=Math.max(0,500-available.length);
     lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid)).slice(0,remaining).forEach(l=>lmodalInSub.add(l.uuid));
-    if(lmodalLinks.length>500 && lmodalInSub.size>=500)toast('حداکثر ۵۰۰ کانفیگ در هر گروه مجاز است','info');
+    if(lmodalLinks.length>500 && lmodalInSub.size>=500)toast('حداکثر ۵۰۰ کانفیگ در هر گروه مجاز است','err');
   }else{
     lmodalLinks.forEach(l=>lmodalInSub.delete(l.uuid));
   }
@@ -2694,7 +2694,7 @@ async function saveSubLinks(){
     closeModal('modal-links');
     toast('کانفیگ‌های گروه ذخیره شدند ✓','ok');
     loadSubs();loadLinks();
-  }catch(e){toast('خطا در ذخیره','err')}
+  }catch(e){toast(e.message||'خطا در ذخیره','err')}
 }
 async function loadSubsPage(){
   document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all';
