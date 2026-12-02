@@ -32,7 +32,41 @@ UPSTREAM_MAIN_CALLABLES = {
 }
 
 
-def module_function_names(path):
+
+UPSTREAM_MAIN_ROUTES = {
+    "/", "/health", "/api/system", "/api/backup", "/api/restore",
+    "/sub/{uuid}", "/sub/{uuid}/clash", "/sub/{uuid}/singbox",
+    "/sub-group/{uuid_key}", "/sub-group/{uuid_key}/clash",
+    "/sub-group/{uuid_key}/singbox", "/sub-all",
+    "/api/captcha", "/api/login", "/api/logout", "/api/me",
+    "/api/change-credentials", "/api/telegram/status",
+    "/api/telegram/settings", "/stats", "/api/activity",
+    "/api/connections", "/api/links", "/api/links/{uid}/renew",
+    "/api/links/{uid}/reset", "/api/links/{uid}", "/api/links/export",
+    "/api/subs", "/api/subs/{sub_id}", "/api/subs/{sub_id}/links",
+    "/p/{uuid_key}", "/api/public/sub/{uuid_key}", "/login", "/dashboard",
+}
+
+
+def module_route_paths(path):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    paths = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        for decorator in node.decorator_list:
+            if not isinstance(decorator, ast.Call) or not isinstance(decorator.func, ast.Attribute):
+                continue
+            if not isinstance(decorator.func.value, ast.Name) or decorator.func.value.id != "app":
+                continue
+            if decorator.func.attr not in {"get", "post", "put", "patch", "delete", "websocket"}:
+                continue
+            if decorator.args and isinstance(decorator.args[0], ast.Constant):
+                if isinstance(decorator.args[0].value, str):
+                    paths.add(decorator.args[0].value)
+    return paths
+
+\ndef module_function_names(path):
     tree = ast.parse(path.read_text(encoding="utf-8"))
     return {
         node.name for node in ast.walk(tree)
@@ -47,6 +81,15 @@ class UpstreamCompatibilityTests(unittest.TestCase):
         self.assertFalse(
             missing,
             "Upstream Technamooz callables were removed: " + ", ".join(sorted(missing)),
+        )
+
+
+    def test_all_upstream_http_and_websocket_routes_are_preserved(self):
+        actual = module_route_paths(ROOT / "main.py")
+        missing = UPSTREAM_MAIN_ROUTES - actual
+        self.assertFalse(
+            missing,
+            "Upstream Technamooz routes were removed: " + ", ".join(sorted(missing)),
         )
 
     def test_upstream_module_files_remain_in_the_application_root(self):
