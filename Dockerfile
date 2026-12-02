@@ -51,6 +51,20 @@ RUN cat > /tmp/pompnet-xray-transport-smoke.json <<'JSON'
         "security": "none",
         "xhttpSettings": {"path": "/xhttp-packet-up", "mode": "packet-up"}
       }
+    },
+    {
+      "listen": "0.0.0.0",
+      "port": 10003,
+      "protocol": "vless",
+      "settings": {
+        "clients": [{"id": "00000000-0000-4000-8000-000000000003"}],
+        "decryption": "none"
+      },
+      "streamSettings": {
+        "network": "xhttp",
+        "security": "none",
+        "xhttpSettings": {"path": "/xhttp-stream-up", "mode": "stream-up"}
+      }
     }
   ],
   "outbounds": [{"tag": "direct", "protocol": "freedom", "settings": {}}]
