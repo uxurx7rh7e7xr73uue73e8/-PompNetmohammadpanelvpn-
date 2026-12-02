@@ -55,37 +55,56 @@ def _valid_uuid(uid: Any) -> bool:
 
 
 def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    vless, trojan = [], []
+    groups = {
+        "vless-ws": [],
+        "trojan-ws": [],
+        "xhttp-packet-up": [],
+        "xhttp-stream-up": [],
+    }
     for uid, link in links.items():
         if not isinstance(link, dict) or not _link_is_eligible(link) or not _valid_uuid(uid):
             continue
         proto = link.get("protocol")
-        if proto == "vless-ws":
-            vless.append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
-        elif proto == "trojan-ws":
-            trojan.append({"password": uid, "email": "pompnet-" + uid[:8], "level": 0})
+        if proto in groups:
+            if proto == "trojan-ws":
+                groups[proto].append({"password": uid, "email": "pompnet-" + uid[:8], "level": 0})
+            else:
+                groups[proto].append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
 
     inbounds = []
-    if vless:
+    if groups["vless-ws"]:
         inbounds.append({
             "tag": "pompnet-vless-ws", "listen": "127.0.0.1", "port": 10000,
             "protocol": "vless",
-            "settings": {"clients": vless, "decryption": "none"},
+            "settings": {"clients": groups["vless-ws"], "decryption": "none"},
             "streamSettings": {
                 "network": "ws", "security": "none",
                 "wsSettings": {"path": "/vless"},
             },
         })
-    if trojan:
+    if groups["trojan-ws"]:
         inbounds.append({
             "tag": "pompnet-trojan-ws", "listen": "127.0.0.1", "port": 10001,
             "protocol": "trojan",
-            "settings": {"clients": trojan},
+            "settings": {"clients": groups["trojan-ws"]},
             "streamSettings": {
                 "network": "ws", "security": "none",
                 "wsSettings": {"path": "/trojan"},
             },
         })
+    for mode, port in (("packet-up", 10002), ("stream-up", 10003)):
+        proto = "xhttp-" + mode
+        clients = groups[proto]
+        if clients:
+            inbounds.append({
+                "tag": "pompnet-xhttp-" + mode, "listen": "0.0.0.0", "port": port,
+                "protocol": "vless",
+                "settings": {"clients": clients, "decryption": "none"},
+                "streamSettings": {
+                    "network": "xhttp", "security": "none",
+                    "xhttpSettings": {"path": "/xhttp-" + mode, "mode": mode},
+                },
+            })
 
     routing_rules = []
     if XRAY_TEST_ALLOW_LOOPBACK:
@@ -107,49 +126,30 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
 
 
 def build_inbound_inventory(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Describe real listeners separately from the app-managed XHTTP handlers."""
+    """Describe each actual Xray listener generated from eligible persisted users."""
     config = build_xray_config(links)
     inventory = []
     for inbound in config["inbounds"]:
         clients = inbound["settings"].get("clients", [])
+        stream = inbound["streamSettings"]
+        network = stream["network"]
+        if network == "ws":
+            path = stream["wsSettings"]["path"]
+        else:
+            path = stream["xhttpSettings"]["path"]
         inventory.append({
             "tag": inbound["tag"],
             "protocol": inbound["protocol"],
-            "transport": inbound["streamSettings"]["network"],
+            "transport": network,
             "listen": inbound["listen"],
             "port": inbound["port"],
-            "path": inbound["streamSettings"]["wsSettings"]["path"],
+            "path": path,
+            "mode": stream.get("xhttpSettings", {}).get("mode"),
             "active_users": len(clients),
             "enabled": bool(clients),
             "managed_by": "xray-core",
         })
-
-    xhttp_counts = {"packet-up": 0, "stream-up": 0}
-    for uid, link in links.items():
-        if _valid_uuid(uid) and isinstance(link, dict) and _link_is_eligible(link):
-            proto = link.get("protocol")
-            if proto == "xhttp-packet-up":
-                xhttp_counts["packet-up"] += 1
-            elif proto == "xhttp-stream-up":
-                xhttp_counts["stream-up"] += 1
-
-    app_transports = [
-        {
-            "tag": "pompnet-xhttp-" + mode,
-            "protocol": "vless",
-            "transport": "xhttp-custom",
-            "listen": "application-http",
-            "port": None,
-            "path": "/xhttp-siz10/" + mode + "/{uuid}/{session_id}",
-            "active_users": count,
-            "enabled": count > 0,
-            "managed_by": "fastapi-xhttp-bridge",
-            "note": "این مسیر توسط bridge برنامه مدیریت می‌شود و inbound مستقل Xray نیست.",
-        }
-        for mode, count in xhttp_counts.items()
-    ]
-    return {"inbounds": inventory, "application_transports": app_transports}
-
+    return {"inbounds": inventory, "application_transports": []}
 
 def _write_config(config: dict[str, Any]) -> None:
     XRAY_CONFIG.parent.mkdir(parents=True, exist_ok=True)
