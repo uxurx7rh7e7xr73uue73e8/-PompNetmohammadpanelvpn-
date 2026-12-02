@@ -3,7 +3,7 @@
 <img src="assets/pompnet-login.svg" width="220" alt="MOHAMMAD POMP NET">
 
 # 👑 POMP NET MOHAMMAD
-### POMP NET MOHAMMAD · ADVANCED VPN MANAGEMENT PANEL
+### SUPER JINX ULTIMATE · پنل مدیریت اختصاصی
 
 **قدرت ساخت، آزادی انتخاب، کنترل در دستان تو**
 
