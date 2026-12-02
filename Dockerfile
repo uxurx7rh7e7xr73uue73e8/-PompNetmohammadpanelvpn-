@@ -131,10 +131,10 @@ PY
 # Install the pinned sing-box release used for native UDP Hysteria2/TUIC listeners.
 RUN apt-get update && apt-get install -y --no-install-recommends curl tar \
     && arch="$(dpkg --print-architecture)" \
-    && if [ "$arch" = "amd64" ]; then asset="sing-box-1.12.0-linux-amd64.tar.gz"; \
-       elif [ "$arch" = "arm64" ]; then asset="sing-box-1.12.0-linux-arm64.tar.gz"; \
+    && if [ "$arch" = "amd64" ]; then asset="sing-box-1.14.7-linux-amd64.tar.gz"; \
+       elif [ "$arch" = "arm64" ]; then asset="sing-box-1.14.7-linux-arm64.tar.gz"; \
        else echo "Unsupported sing-box architecture: $arch" >&2; exit 1; fi \
-    && curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/v1.12.0/$asset" -o /tmp/sing-box.tar.gz \
+    && curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/v1.14.7/$asset" -o /tmp/sing-box.tar.gz \
     && tar -xzf /tmp/sing-box.tar.gz -C /tmp \
     && install -m 0755 "/tmp/${asset%.tar.gz}/sing-box" /usr/local/bin/sing-box \
     && /usr/local/bin/sing-box version \
