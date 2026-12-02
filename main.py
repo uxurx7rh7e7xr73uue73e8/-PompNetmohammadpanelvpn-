@@ -1044,6 +1044,27 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     reality-opts:
       public-key: {pub}
       short-id: {sid}""")
+        elif proto == "hysteria2":
+            proxies_yaml.append(f"""  - name: "{name}"
+    type: hysteria2
+    server: {server}
+    port: {int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "8444"))}
+    password: "{uid}"
+    sni: {host}
+    alpn: [h3]
+    skip-cert-verify: false""")
+        elif proto == "tuic":
+            proxies_yaml.append(f"""  - name: "{name}"
+    type: tuic
+    server: {server}
+    port: {int(os.environ.get("TUIC_PUBLIC_PORT", "8445"))}
+    uuid: "{uid}"
+    password: "{uid}"
+    congestion-controller: bbr
+    udp-relay-mode: native
+    sni: {host}
+    alpn: [h3]
+    skip-cert-verify: false""")
         elif proto == "vless-grpc":
             service = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc").strip() or "pompnet-grpc"
             proxies_yaml.append(f"""  - name: "{name}"
