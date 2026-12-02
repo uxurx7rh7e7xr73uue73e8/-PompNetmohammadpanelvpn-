@@ -47,20 +47,26 @@ async def run():
             + socket.inet_aton(ECHO_HOST)
             + payload
         )
-        async with websockets.connect(
-            BRIDGE_URL.format(uid=uid), max_size=None, open_timeout=5, close_timeout=3
-        ) as ws:
-            await ws.send(header)
-            received = bytearray()
-            async with asyncio.timeout(12):
-                while payload not in received:
-                    part = await ws.recv()
-                    if isinstance(part, str):
-                        part = part.encode()
-                    received.extend(part)
+
+        async def verify_roundtrip(url, label):
+            async with websockets.connect(
+                url, max_size=None, open_timeout=5, close_timeout=3, origin=None
+            ) as ws:
+                await ws.send(header)
+                received = bytearray()
+                async with asyncio.timeout(8):
+                    while payload not in received:
+                        part = await ws.recv()
+                        if isinstance(part, str):
+                            part = part.encode()
+                        received.extend(part)
             if payload not in received:
-                raise AssertionError("VLESS payload did not return from TCP echo")
-        print("VLESS -> FastAPI WebSocket bridge -> Xray Core -> TCP echo: PASS")
+                raise AssertionError(f"{label}: VLESS payload did not return from TCP echo")
+            print(label + ": PASS")
+
+        # First prove the Xray inbound itself, then prove the public FastAPI bridge.
+        await verify_roundtrip("ws://127.0.0.1:10000/vless", "Direct Xray VLESS -> TCP echo")
+        await verify_roundtrip(BRIDGE_URL.format(uid=uid), "VLESS -> FastAPI bridge -> Xray -> TCP echo")
     except Exception:
         for log_name in ("xray-error.log", "xray-access.log"):
             log_file = DATA_DIR / log_name
