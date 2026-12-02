@@ -2147,7 +2147,7 @@ body{font-size:15px}
 </section>
 <section class="pg" id="pg-inbounds">
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-route"></i> وضعیت ورودی‌های VPN</div><div class="tb-sub">نمایش وضعیت واقعی؛ بدون ساخت ورودی نمایشی یا کانفیگ غیرقابل اتصال.</div></div></div>
-  <div class="pn-form-card"><h3>محدودیت‌های هسته در نسخه فعلی</h3><p class="pn-small">این مخزن در حال حاضر Xray Core را نصب یا مدیریت نمی‌کند؛ بنابراین ورودی‌های واقعی Xray، فیلتر چندانتخابی ورودی، VMess، REALITY، Hysteria2، TUIC و UDP خام ۴۴۳ در این نسخه قابل ایجاد یا تأیید نیستند.</p><div id="runtime-inbound-details">در حال بررسی مسیرهای وب...</div><p class="pn-small">مسیرهای WebSocket و XHTTP برنامه با ورودی‌های مستقل Xray یکسان نیستند. تا زمان افزودن هسته واقعی، این صفحه عمداً امکان ساخت ورودی جعلی نمی‌دهد.</p></div>
+  <div class="pn-form-card"><h3>پروتکل‌های پیاده‌سازی‌شده و محدودیت‌ها</h3><p class="pn-small">این نسخه Xray Core را داخل کانتینر نصب و مدیریت می‌کند. VLESS و Trojan از مسیر WebSocket به هسته Xray متصل می‌شوند؛ XHTTP در رله داخلی برنامه با دو حالت packet-up و stream-up اجرا می‌شود. ثبت Handler یا روشن بودن هسته به‌تنهایی به معنی تأیید اتصال عمومی یا تست V2RayNG نیست.</p><div id="runtime-inbound-details">در حال بررسی مسیرهای وب...</div><p class="pn-small">در این نسخه VMess، VLESS REALITY، Hysteria2، TUIC و UDP خام روی پورت ۴۴۳ پیاده‌سازی نشده‌اند. برای جلوگیری از کانفیگ غیرقابل‌اتصال، این پروتکل‌ها در پنل به‌عنوان فعال نمایش داده نمی‌شوند.</p></div>
 </section>
 </main>
 <script>
