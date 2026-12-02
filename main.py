@@ -224,7 +224,7 @@ def _initial_admin_password() -> str:
 
 INITIAL_ADMIN_PASSWORD = _initial_admin_password()
 AUTH = {
-    "username": os.environ.get("ADMIN_USERNAME", "admin"),
+    "username": os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990"),
     "password_hash": hash_password(INITIAL_ADMIN_PASSWORD),
 }
 
