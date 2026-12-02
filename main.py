@@ -970,6 +970,12 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
+        # Upstream sing-box does not implement Xray XHTTP in its standard build.
+        # Never emit a fake HTTP transport as if it were XHTTP.
+        if proto in {"xhttp-packet-up", "xhttp-stream-up"}:
+            continue
+        if proto not in {"vless-ws", "trojan-ws"}:
+            continue
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
         server = (link.get("clean_ip") or "").strip() or host
@@ -1001,14 +1007,6 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
                     "path": f"/xray/vless/{uid}",
                     "headers": {"Host": host},
                 }
-            else:
-                mode = proto.replace("xhttp-", "")
-                transport = {
-                    "type": "http",
-                    "host": [host],
-                    "path": f"/xhttp-siz10/{mode}/{uid}",
-                    "method": "POST",
-                }
             outbounds.append({
                 "type": "vless",
                 "tag": tag,
@@ -1024,7 +1022,10 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
             })
 
     if not tags:
-        tags = ["direct"]
+        raise HTTPException(
+            status_code=409,
+            detail="این اشتراک فقط XHTTP دارد؛ نسخه استاندارد sing-box این transport را پشتیبانی نمی‌کند. از لینک VLESS/XHTTP یا پروفایل Mihomo استفاده کنید.",
+        )
 
     return {
         "version": 1,
