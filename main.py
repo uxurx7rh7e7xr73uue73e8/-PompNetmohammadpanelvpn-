@@ -1082,34 +1082,39 @@ async def health():
 @app.get("/api/runtime/capabilities")
 async def runtime_capabilities(_=Depends(require_auth)):
     registered_paths = {route.path for route in app.routes}
-    from xray_core import get_xray_status
+    from xray_core import build_inbound_inventory, get_xray_status
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+    inventory = build_inbound_inventory(snapshot)
+    inbound_tags = {item["tag"] for item in inventory["inbounds"]}
     core = get_xray_status()
     return {
         "web_app": "running",
         "handlers": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
-            "xhttp": any(path.startswith("/xhttp-siz10/") for path in registered_paths),
-            "xhttp-packet-up": "/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}" in registered_paths,
-            "xhttp-stream-up": "/xhttp-siz10/stream-up/{uuid}/{session_id}" in registered_paths,
+            "xhttp": "pompnet-xhttp-packet-up" in inbound_tags or "pompnet-xhttp-stream-up" in inbound_tags,
+            "xhttp-packet-up": "pompnet-xhttp-packet-up" in inbound_tags,
+            "xhttp-stream-up": "pompnet-xhttp-stream-up" in inbound_tags,
         },
         "protocols": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
-            "xhttp-packet-up": "/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}" in registered_paths,
-            "xhttp-stream-up": "/xhttp-siz10/stream-up/{uuid}/{session_id}" in registered_paths,
+            "xhttp-packet-up": True,
+            "xhttp-stream-up": True,
             "vmess": False,
             "vless-reality": False,
             "hysteria2": False,
             "tuic": False,
         },
+        "inbound_tags": sorted(inbound_tags),
         "xray_core": bool(core["running"]),
         "xray_core_installed": bool(core["installed"]),
         "xray_managed_users": int(core["managed_users"]),
         "extended_protocols": False,
         "udp_443": False,
         "external_connectivity_verified": False,
-        "note": "وضعیت Xray از فرایند محلی خوانده می‌شود؛ اتصال اینترنت بیرونی و تست V2RayNG جداگانه لازم است.",
+        "note": "VLESS/Trojan از bridge وب‌سوکت احراز‌شده به Xray می‌رسند؛ XHTTP دو inbound بومی Xray دارد که Caddy از طریق h2c داخلی به آن‌ها proxy می‌کند. اتصال عمومی و تست V2RayNG هنوز جداگانه لازم است.",
     }
 
 
@@ -2859,7 +2864,7 @@ async def api_inbounds(_=Depends(require_auth)):
         "xray": get_xray_status(),
         "external_https_port": 443,
         "external_listener_verified": False,
-        "note": "این فهرست از کاربران واقعی ذخیره‌شده ساخته می‌شود. listenerهای Xray فقط روی loopback هستند و از طریق Caddy/bridge برنامه منتشر می‌شوند؛ وضعیت دسترسی عمومی باید جداگانه تست شود.",
+        "note": "این فهرست از کاربران واقعی ذخیره‌شده ساخته می‌شود: VLESS/Trojan روی loopback و پشت WebSocket bridge هستند؛ XHTTP روی پورت‌های داخلی 10002/10003 در شبکه Docker قرار دارد و Caddy آن را به TCP/443 منتشر می‌کند. دسترسی عمومی هنوز جداگانه باید آزمایش شود.",
     }
 
 
