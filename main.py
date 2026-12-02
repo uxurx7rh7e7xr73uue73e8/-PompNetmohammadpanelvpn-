@@ -2835,5 +2835,37 @@ async def xray_status(_=Depends(require_auth)):
     from xray_core import get_xray_status
     return get_xray_status()
 
+@app.get("/api/inbounds")
+async def api_inbounds(_=Depends(require_auth)):
+    """Return actual generated Xray listeners plus clearly separated app-level XHTTP transports."""
+    from xray_core import build_inbound_inventory, get_xray_status
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+    inventory = build_inbound_inventory(snapshot)
+    return {
+        **inventory,
+        "xray": get_xray_status(),
+        "external_https_port": 443,
+        "external_listener_verified": False,
+        "note": "این فهرست از کاربران واقعی ذخیره‌شده ساخته می‌شود. listenerهای Xray فقط روی loopback هستند و از طریق Caddy/bridge برنامه منتشر می‌شوند؛ وضعیت دسترسی عمومی باید جداگانه تست شود.",
+    }
+
+
+@app.post("/api/inbounds/sync")
+async def api_inbounds_sync(_=Depends(require_auth)):
+    """Rebuild and validate the managed Xray configuration from persisted active users."""
+    from xray_core import build_inbound_inventory, sync_xray
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+    status = await asyncio.to_thread(sync_xray, snapshot)
+    return {
+        **build_inbound_inventory(snapshot),
+        "xray": status,
+        "ok": bool(status.get("running")) or not any(
+            item["enabled"] for item in build_inbound_inventory(snapshot)["inbounds"]
+        ),
+        "external_listener_verified": False,
+    }
+
 from xhttp_siz10 import router as xhttp_router
 app.include_router(xhttp_router)
