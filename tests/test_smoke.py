@@ -546,7 +546,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertIn("/xray/trojan/" + links[2][0], singbox)
         self.assertIn("network: xhttp", clash)
         self.assertIn('path: "/xhttp-packet-up"', clash)
-        self.assertNotIn(links[2][0], singbox)
+        self.assertNotIn(links[3][0], singbox)
 
     def test_vless_header_requires_the_uuid_bound_to_the_route(self):
         import asyncio
