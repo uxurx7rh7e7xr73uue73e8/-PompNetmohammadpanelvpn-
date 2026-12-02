@@ -17,6 +17,9 @@ services:
       - "10002"
       - "10003"
       - "10004"
+      - "10005"
+    ports:
+      - "${REALITY_PUBLIC_PORT:-8443}:${REALITY_LISTEN_PORT:-8443}/tcp"
     healthcheck:
       test:
         - CMD
