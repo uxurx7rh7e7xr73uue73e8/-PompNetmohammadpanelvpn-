@@ -2092,10 +2092,10 @@ body{font-size:15px}
   </div>
 </section>
 <section class="pg" id="pg-support-project">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">اطلاعات کارت فقط پس از ثبت مدیر نمایش داده می‌شود.</div></div></div>
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">شماره کارت تنظیم‌شده فقط‌خواندنی است و امکان تغییر آن از پنل وجود ندارد.</div></div></div>
   <div class="g2">
     <div class="pn-card"><h3>حمایت مستقیم از POMP NET MOHAMMAD</h3><p class="pn-small">آینده را با کیفیت می‌سازیم؛ با شفافیت و بدون وعده‌های غیرواقعی.</p><div class="pn-card-number" id="support-card-number">در حال بررسی تنظیمات امن...</div><div class="pn-card-owner">به نام: <strong id="support-card-holder">آقای محمدی</strong></div><button class="btn btn-p" id="support-card-copy" onclick="copySupportCard()" disabled><i class="ti ti-copy"></i> کپی شماره کارت</button><div class="pn-small" id="support-card-state">شماره کارت هنوز بررسی نشده است.</div></div>
-    <div class="pn-form-card"><h3><i class="ti ti-lock-cog"></i> تنظیم محرمانه شماره کارت</h3><p class="pn-small">فقط مدیر واردشده می‌تواند شماره کارت را ذخیره کند. مقدار در Volume خصوصی نگهداری می‌شود و در GitHub قرار نمی‌گیرد.</p><label class="pn-wide">شماره کارت ۱۶ رقمی<input id="support-card-input" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="۱۶ رقم شماره کارت"></label><button class="btn btn-p" id="support-card-save" type="button" onclick="saveSupportCard()">ذخیره امن شماره کارت</button><div class="pn-small" id="support-card-save-state">شماره کارت را فقط در همین پنل وارد کنید.</div></div>
+    <div class="pn-form-card"><h3><i class="ti ti-lock"></i> شماره کارت قفل‌شده</h3><p class="pn-small">شماره کارت فقط از تنظیم خصوصی نصب خوانده می‌شود. هیچ حسابی در پنل امکان ثبت، ویرایش یا جایگزینی آن را ندارد؛ بازیابی بکاپ نیز آن را تغییر نمی‌دهد.</p><div class="pn-rep-row"><strong>وضعیت</strong><span>فقط‌خواندنی و قفل‌شده</span></div></div>
   </div>
 </section>
 <section class="pg" id="pg-representatives">
@@ -2113,17 +2113,10 @@ body{font-size:15px}
   </div>
 </section>
 <section class="pg" id="pg-news">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار رسمی</div><div class="tb-sub">مدیریت خبرها از داخل پنل؛ انتشار و پیش‌نویس از API واقعی ذخیره‌سازی.</div></div></div>
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار رسمی</div><div class="tb-sub">آرشیو رسمی فقط‌خواندنی؛ تغییر خبرها برای همه حساب‌ها قفل شده است.</div></div></div>
   <div class="g2">
-    <div class="pn-form-card"><h3>ثبت یا ویرایش خبر</h3><form id="news-form">
-      <input id="news-edit-id" type="hidden">
-      <label class="pn-wide">عنوان خبر<input id="news-title" required maxlength="120" placeholder="عنوان اطلاعیه"></label>
-      <label class="pn-wide">دسته‌بندی<input id="news-category" maxlength="60" value="اطلاعیه رسمی"></label>
-      <label class="pn-wide">متن خبر<textarea id="news-content" required rows="6" maxlength="5000" placeholder="متن کامل خبر"></textarea></label>
-      <label style="display:flex;align-items:center;gap:10px;margin:12px 0"><input id="news-published" type="checkbox" checked style="width:auto"> انتشار عمومی</label>
-      <div class="row"><button class="btn btn-p" type="submit">ذخیره خبر</button><button class="btn btn-o" type="button" onclick="resetNewsForm()">فرم جدید</button></div>
-    </form></div>
-    <div class="pn-form-card"><h3>خبرهای ثبت‌شده</h3><div id="admin-news-list">در حال دریافت خبرها...</div></div>
+    <div class="pn-form-card"><h3><i class="ti ti-lock"></i> آرشیو اخبار قفل‌شده</h3><p class="pn-small">اخبار این نسخه فقط‌خواندنی هستند. هیچ کاربری، حتی مدیر واردشده، از طریق پنل، API یا بازیابی بکاپ نمی‌تواند خبرها را ثبت، ویرایش، منتشر یا حذف کند.</p><div id="admin-news-list">در حال دریافت خبرها...</div></div>
+    <div class="pn-form-card"><h3>وضعیت قفل</h3><div class="pn-rep-row"><strong>ثبت خبر</strong><span>غیرفعال</span></div><div class="pn-rep-row"><strong>ویرایش و حذف</strong><span>غیرفعال</span></div><div class="pn-rep-row"><strong>تغییر وضعیت انتشار</strong><span>غیرفعال</span></div></div>
   </div>
   <div class="pn-form-card" style="margin-top:16px"><h3>پیش‌نمایش خبرهای منتشرشده</h3><div id="public-news-grid" class="g2"></div></div>
 </section>
@@ -2283,27 +2276,15 @@ async function loadSupportCard(){
     const r=await authF('/api/support-info'),d=await r.json();
     document.getElementById('support-card-holder').textContent=d.cardholder||'آقای محمدی';
     window._pompSupportCardRaw=d.configured?d.card_number:'';
-    const input=document.getElementById('support-card-input');if(input)input.value=d.configured?d.card_number:'';
-    if(d.configured){number.textContent=d.card_number_formatted;state.textContent='شماره کارت از فضای ذخیره‌سازی خصوصی سرویس دریافت شد.';copy.disabled=false;}
-    else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='مدیر می‌تواند شماره کارت را از فرم تنظیم محرمانه همین بخش ثبت کند.';}
+    
+    if(d.configured){number.textContent=d.card_number_formatted;state.textContent='شماره کارت از فضای خصوصی سرویس دریافت شد؛ مقدار قفل و فقط‌خواندنی است.';copy.disabled=false;}
+    else{number.textContent='شماره کارت هنوز تنظیم نشده';state.textContent='شماره کارت هنوز در تنظیمات خصوصی این نصب تعریف نشده است.';}
   }catch(e){number.textContent='دریافت اطلاعات ناموفق بود';state.textContent='اتصال به سرویس را بررسی کنید.';}
 }
 async function copySupportCard(){
   const value=window._pompSupportCardRaw||'';
   if(!/^\d{16}$/.test(value)){toast('شماره کارت هنوز تنظیم نشده','err');return}
   try{await navigator.clipboard.writeText(value);toast('شماره کارت کپی شد','ok')}catch(e){toast('کپی خودکار در این مرورگر در دسترس نیست','err')}
-}
-async function saveSupportCard(){
-  const input=document.getElementById('support-card-input'),button=document.getElementById('support-card-save'),state=document.getElementById('support-card-save-state');
-  const card=(input?.value||'').replace(/\D/g,'');
-  if(card.length!==16){toast('شماره کارت باید دقیقاً ۱۶ رقم باشد','err');return}
-  button.disabled=true;state.textContent='در حال ذخیره امن...';
-  try{
-    const r=await authF('/api/admin/support-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({card_number:card})});
-    const d=await r.json();if(!r.ok)throw new Error(d.detail||'ذخیره شماره کارت ناموفق بود');
-    toast('شماره کارت در فضای خصوصی ذخیره شد','ok');state.textContent='ذخیره شد؛ شماره کارت داخل GitHub قرار نگرفت.';await loadSupportCard();
-  }catch(e){state.textContent=e.message||'ذخیره ناموفق بود';toast(state.textContent,'err')}
-  finally{button.disabled=false}
 }
 async function loadRepresentatives(){
   const box=document.getElementById('representative-list');if(!box)return;
@@ -2963,20 +2944,14 @@ async function provisionRepresentative(id){
     toast('دسترسی مستقل نماینده ساخته شد','ok');
   }catch(e){toast(e.message||'ساخت دسترسی ناموفق بود','err')}
 }
-function resetNewsForm(){document.getElementById('news-form')?.reset();document.getElementById('news-edit-id').value='';document.getElementById('news-category').value='اطلاعیه رسمی';document.getElementById('news-published').checked=true}
 async function loadAdminNews(){
   const box=document.getElementById('admin-news-list');if(!box)return;
   try{
     const r=await authF('/api/admin/news'),d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا');
     const items=d.news||[];
-    box.innerHTML=items.length?items.map(x=>'<div class="pn-rep-row"><div><div class="pn-rep-name">'+escapePanelText(x.title)+'</div><div class="pn-rep-meta">'+escapePanelText(x.category||'اطلاعیه')+' · '+(x.published?'منتشرشده':'پیش‌نویس')+'<br>'+escapePanelText(x.content)+'</div></div><div class="pn-rep-actions"><button class="btn btn-g btn-sm" data-news-edit="'+escapePanelText(x.id)+'">ویرایش</button><button class="btn btn-p btn-sm" data-news-toggle="'+escapePanelText(x.id)+'">'+(x.published?'لغو انتشار':'انتشار')+'</button><button class="btn btn-o btn-sm" data-news-delete="'+escapePanelText(x.id)+'">حذف</button></div></div>').join(''):'<div class="pn-empty">هنوز خبری ثبت نشده است.</div>';
-    box.querySelectorAll('[data-news-edit]').forEach(b=>b.onclick=()=>{const x=items.find(v=>v.id===b.dataset.newsEdit);if(!x)return;document.getElementById('news-edit-id').value=x.id;document.getElementById('news-title').value=x.title;document.getElementById('news-category').value=x.category||'';document.getElementById('news-content').value=x.content;document.getElementById('news-published').checked=!!x.published;document.getElementById('news-title').focus()});
-    box.querySelectorAll('[data-news-toggle]').forEach(b=>b.onclick=async()=>{const x=items.find(v=>v.id===b.dataset.newsToggle);if(!x)return;await saveNewsPatch(x.id,{published:!x.published})});
-    box.querySelectorAll('[data-news-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('این خبر حذف شود؟'))return;const r=await authF('/api/admin/news/'+encodeURIComponent(b.dataset.newsDelete),{method:'DELETE'});if(r.ok){toast('خبر حذف شد','ok');loadAdminNews();loadPublicNews()}else toast('حذف خبر ناموفق بود','err')});
-  }catch(e){box.textContent='دریافت یا مدیریت اخبار ناموفق بود: '+(e.message||'')}
+    box.innerHTML=items.length?items.map(x=>'<article class="pn-news-card"><span class="pn-news-tag">'+escapePanelText(x.category||'اطلاعیه')+'</span><h3>'+escapePanelText(x.title)+'</h3><p>'+escapePanelText(x.content)+'</p><small>'+escapePanelText(x.published_at||x.created_at||'')+'</small></article>').join(''):'<div class="pn-empty">خبر ثبت‌شده‌ای وجود ندارد.</div>';
+  }catch(e){box.textContent='دریافت آرشیو اخبار ناموفق بود: '+(e.message||'')}
 }
-async function saveNewsPatch(id,payload){const r=await authF('/api/admin/news/'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(r.ok){toast('خبر به‌روزرسانی شد','ok');loadAdminNews();loadPublicNews()}else toast('ذخیره تغییر خبر ناموفق بود','err')}
-document.getElementById('news-form')?.addEventListener('submit',async e=>{e.preventDefault();const id=document.getElementById('news-edit-id').value;const payload={title:document.getElementById('news-title').value,category:document.getElementById('news-category').value,content:document.getElementById('news-content').value,published:document.getElementById('news-published').checked};try{const r=await authF(id?'/api/admin/news/'+encodeURIComponent(id):'/api/admin/news',{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();if(!r.ok)throw new Error(d.detail||'خطا');toast(id?'خبر ویرایش شد':'خبر ثبت شد','ok');resetNewsForm();loadAdminNews();loadPublicNews()}catch(err){toast(err.message||'ذخیره خبر ناموفق بود','err')}});
 async function loadPublicNews(){
   const box=document.getElementById('public-news-grid');if(!box)return;
   try{const r=await fetch('/api/news'),d=await r.json();box.innerHTML=(d.news||[]).map(x=>'<article class="pn-news-card"><span class="pn-news-tag">'+escapePanelText(x.category||'اطلاعیه')+'</span><h3>'+escapePanelText(x.title)+'</h3><p>'+escapePanelText(x.content)+'</p><small>'+escapePanelText(x.published_at||'')+'</small></article>').join('')||'<div class="pn-empty">خبر منتشرشده‌ای وجود ندارد.</div>'}catch(e){box.textContent='دریافت اخبار ناموفق بود'}
