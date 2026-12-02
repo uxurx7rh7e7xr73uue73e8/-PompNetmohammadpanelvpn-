@@ -1225,7 +1225,7 @@ async def runtime_capabilities(_=Depends(require_auth)):
         "xray_core": bool(core["running"]),
         "xray_core_installed": bool(core["installed"]),
         "xray_managed_users": int(core["managed_users"]),
-        "extended_protocols": True,
+        "extended_protocols": False,
         "udp_443": False,
         "external_connectivity_verified": False,
         "note": "VLESS/Trojan از bridge وب‌سوکت احراز‌شده به Xray می‌رسند؛ XHTTP دو inbound بومی Xray دارد که Caddy از طریق h2c داخلی به آن‌ها proxy می‌کند. اتصال عمومی و تست V2RayNG هنوز جداگانه لازم است.",
