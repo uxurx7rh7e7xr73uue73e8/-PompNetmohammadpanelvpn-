@@ -59,7 +59,7 @@ async def run():
 
         async def verify_roundtrip(url, label):
             async with websockets.connect(
-                url, max_size=None, open_timeout=5, close_timeout=3, origin=None
+                url, max_size=None, open_timeout=5, close_timeout=3, origin=None, compression=None
             ) as ws:
                 await ws.send(header)
                 await ws.send(payload)
