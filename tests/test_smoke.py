@@ -488,7 +488,7 @@ class PanelSmokeTests(unittest.TestCase):
         paths = {route.path for route in app.routes}
         self.assertEqual(
             set(PROTOCOLS),
-            {"vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality"},
+            {"vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality", "hysteria2", "tuic"},
         )
         self.assertIn("/ws/{uuid}", paths)
         self.assertIn("/trojan/{uuid}", paths)

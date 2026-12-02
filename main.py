@@ -201,6 +201,7 @@ activity_logs: deque = deque(maxlen=250)
 hourly_traffic: dict = defaultdict(int)
 http_client: httpx.AsyncClient | None = None
 XRAY_USAGE_TASK: asyncio.Task | None = None
+SINGBOX_SYNC_TASK: asyncio.Task | None = None
 
 LINKS: dict = {}
 LINKS_LOCK = asyncio.Lock()
@@ -215,7 +216,7 @@ REP_SESSIONS_LOCK = asyncio.Lock()
 REP_SESSION_COOKIE = "pompnet_rep_session"
 REP_PERMISSION_KEYS = ("profile", "configs", "subscriptions", "reports", "news", "support")
 
-PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality")
+PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality", "hysteria2", "tuic")
 DEFAULT_PROTOCOL = "vless-ws"
 FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
 DEFAULT_FINGERPRINT = "chrome"
@@ -458,7 +459,7 @@ async def _ensure_xray_usage_task():
 
 @app.on_event("startup")
 async def startup():
-    global http_client
+    global http_client, SINGBOX_SYNC_TASK
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
     # Never overwrite an existing data file that cannot supply its saved admin hash.
@@ -553,6 +554,21 @@ async def startup():
     except Exception as exc:
         logger.exception("Xray Core startup sync failed: %s", exc)
 
+    async def _singbox_sync_loop():
+        while True:
+            try:
+                from singbox_core import sync_singbox
+                async with LINKS_LOCK:
+                    snapshot = {uid: dict(item) for uid, item in LINKS.items() if isinstance(item, dict)}
+                await asyncio.to_thread(sync_singbox, snapshot)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.exception("sing-box sync failed: %s", exc)
+            await asyncio.sleep(5)
+
+    SINGBOX_SYNC_TASK = asyncio.create_task(_singbox_sync_loop())
+
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
 
@@ -566,7 +582,7 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    global http_client, XRAY_USAGE_TASK
+    global http_client, XRAY_USAGE_TASK, SINGBOX_SYNC_TASK
     if XRAY_USAGE_TASK:
         XRAY_USAGE_TASK.cancel()
         try:
@@ -574,11 +590,23 @@ async def shutdown():
         except asyncio.CancelledError:
             pass
         XRAY_USAGE_TASK = None
+    if SINGBOX_SYNC_TASK:
+        SINGBOX_SYNC_TASK.cancel()
+        try:
+            await SINGBOX_SYNC_TASK
+        except asyncio.CancelledError:
+            pass
+        SINGBOX_SYNC_TASK = None
     if http_client:
         await http_client.aclose()
     try:
         from xray_core import stop_xray
         await asyncio.to_thread(stop_xray)
+    except Exception:
+        pass
+    try:
+        from singbox_core import stop_singbox
+        await asyncio.to_thread(stop_singbox)
     except Exception:
         pass
     try:
@@ -683,6 +711,12 @@ def generate_config_link(
         port_val = DEFAULT_PORT
 
     server_host = (clean_ip or "").strip() or host
+
+    if protocol in {"hysteria2", "tuic"}:
+        server_port = int(os.environ.get("HYSTERIA2_PUBLIC_PORT" if protocol == "hysteria2" else "TUIC_PUBLIC_PORT", str(port_val)))
+        if protocol == "hysteria2":
+            return f"hysteria2://{uuid}@{server_host}:{server_port}/?sni={quote(host)}&alpn=h3#{quote(remark)}"
+        return f"tuic://{uuid}:{uuid}@{server_host}:{server_port}?congestion_control=bbr&udp_relay_mode=native&alpn=h3&sni={quote(host)}#{quote(remark)}"
 
     if protocol == "vless-reality":
         public_key = os.environ.get("REALITY_PUBLIC_KEY", "").strip()
@@ -1143,7 +1177,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         # Never emit a fake HTTP transport as if it were XHTTP.
         if proto in {"xhttp-packet-up", "xhttp-stream-up"}:
             continue
-        if proto not in {"vless-ws", "vmess-ws", "trojan-ws", "vless-grpc", "vless-reality"}:
+        if proto not in {"vless-ws", "vmess-ws", "trojan-ws", "vless-grpc", "vless-reality", "hysteria2", "tuic"}:
             continue
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
@@ -1151,7 +1185,20 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         port = link.get("port") or 443
         fp = link.get("fingerprint") or "chrome"
 
-        if proto == "vless-reality":
+        if proto == "hysteria2":
+            outbounds.append({
+                "type": "hysteria2", "tag": tag, "server": server,
+                "server_port": int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "8444")),
+                "password": uid, "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]},
+            })
+        elif proto == "tuic":
+            outbounds.append({
+                "type": "tuic", "tag": tag, "server": server,
+                "server_port": int(os.environ.get("TUIC_PUBLIC_PORT", "8445")),
+                "uuid": uid, "password": uid, "congestion_control": "bbr",
+                "udp_relay_mode": "native", "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]},
+            })
+        elif proto == "vless-reality":
             public_key = os.environ.get("REALITY_PUBLIC_KEY", "").strip()
             short_id = os.environ.get("REALITY_SHORT_ID", "").strip()
             server_name = os.environ.get("REALITY_SERVER_NAME", "").strip()
@@ -1222,7 +1269,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
     if not tags:
         raise HTTPException(
             status_code=409,
-            detail="این اشتراک فقط XHTTP دارد؛ نسخه استاندارد sing-box این transport را پشتیبانی نمی‌کند. از لینک VLESS/XHTTP یا پروفایل Mihomo استفاده کنید.",
+            detail="این اشتراک فقط transportهای پشتیبانی‌نشده دارد؛ برای XHTTP از لینک اختصاصی Xray استفاده کنید.",
         )
 
     return {
@@ -1306,19 +1353,21 @@ async def runtime_capabilities(_=Depends(require_auth)):
             "vmess": True,
             "vless-grpc": "pompnet-vless-grpc" in inbound_tags,
             "vless-reality": "pompnet-vless-reality" in inbound_tags,
-            "hysteria2": False,
-            "tuic": False,
+            "hysteria2": bool(__import__("singbox_core").get_singbox_status()["running"] and "pompnet-hysteria2" in __import__("singbox_core").get_singbox_status()["inbound_tags"]),
+            "tuic": bool(__import__("singbox_core").get_singbox_status()["running"] and "pompnet-tuic" in __import__("singbox_core").get_singbox_status()["inbound_tags"]),
         },
         "inbound_tags": sorted(inbound_tags),
         "xray_core": bool(core["running"]),
         "xray_core_installed": bool(core["installed"]),
         "xray_managed_users": int(core["managed_users"]),
-        "extended_protocols": False,
+        "singbox": __import__("singbox_core").get_singbox_status(),
+        "extended_protocols": bool(__import__("singbox_core").get_singbox_status()["running"]),
         "udp_443": False,
+        "udp_hysteria2_tuic": True,
         "reality_public_port": int(os.environ.get("REALITY_PUBLIC_PORT", "8443")),
         "grpc_service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc"),
         "external_connectivity_verified": False,
-        "note": "VLESS/Trojan از bridge وب‌سوکت احراز‌شده به Xray می‌رسند؛ XHTTP دو inbound بومی Xray دارد که Caddy از طریق h2c داخلی به آن‌ها proxy می‌کند. اتصال عمومی و تست V2RayNG هنوز جداگانه لازم است.",
+        "note": "Hysteria2 و TUIC توسط sing-box با UDP و TLS واقعی مدیریت می‌شوند؛ برای فعال‌شدن به فایل گواهی معتبر روی Volume و بازبودن UDP پورت‌های 8444/8445 در فایروال و میزبان نیاز است. مصرف کاربر در sing-box هنوز به حسابداری سهمیه پنل متصل نشده است؛ اتصال عمومی باید جداگانه آزمایش شود.",
     }
 
 
@@ -2376,6 +2425,13 @@ async def make_link(
     proto = str(protocol or DEFAULT_PROTOCOL).strip().lower()
     if proto not in PROTOCOLS:
         raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
+    if proto in {"hysteria2", "tuic"}:
+        if final_limit_bytes > 0:
+            raise HTTPException(status_code=400, detail="محدودیت حجمی برای Hysteria2/TUIC تا اتصال آمار sing-box به سهمیه پنل پشتیبانی نمی‌شود؛ فعلاً پلن نامحدود انتخاب کنید.")
+        cert = Path(os.environ.get("SINGBOX_CERT_FILE", str(DATA_DIR / "tls" / "fullchain.pem")))
+        key = Path(os.environ.get("SINGBOX_KEY_FILE", str(DATA_DIR / "tls" / "privkey.pem")))
+        if not (cert.is_file() and key.is_file()):
+            raise HTTPException(status_code=503, detail=f"{proto} نیازمند گواهی TLS واقعی است؛ فایل‌های SINGBOX_CERT_FILE و SINGBOX_KEY_FILE را روی Volume سرور نصب کنید.")
     if proto == "vless-reality" and not all(os.environ.get(k, "").strip() for k in ("REALITY_PRIVATE_KEY", "REALITY_PUBLIC_KEY", "REALITY_SERVER_NAME", "REALITY_SHORT_ID")):
         raise HTTPException(status_code=503, detail="VLESS REALITY هنوز آماده نیست؛ کلید خصوصی/عمومی، Server Name و Short ID باید در Environment تنظیم شوند.")
     final_port = int(port or DEFAULT_PORT)
