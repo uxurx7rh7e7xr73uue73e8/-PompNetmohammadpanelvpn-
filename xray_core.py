@@ -1,6 +1,14 @@
-"""Managed Xray Core lifecycle; LINKS in the panel remains the source of truth."""
+"""Managed Xray Core lifecycle and truthful inbound inventory for POMP NET MOHAMMAD."""
 from __future__ import annotations
-import json, os, shutil, subprocess, tempfile, threading
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import threading
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -9,95 +17,227 @@ XRAY_BINARY = os.environ.get("XRAY_BINARY", "xray")
 XRAY_CONFIG = Path(os.environ.get("XRAY_CONFIG", str(DATA_DIR / "xray-config.json")))
 XRAY_ENABLED = os.environ.get("XRAY_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
 XRAY_TEST_ALLOW_LOOPBACK = os.environ.get("XRAY_TEST_ALLOW_LOOPBACK", "false").strip().lower() in {"1", "true", "yes"}
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
 _lock = threading.RLock()
 _process: subprocess.Popen | None = None
 _last_error = ""
 _last_user_count = 0
 
+
+def _link_is_eligible(link: dict[str, Any]) -> bool:
+    """Only active, unexpired, non-exhausted users are written into Xray."""
+    if not link or not link.get("active", True):
+        return False
+    try:
+        limit = int(link.get("limit_bytes") or 0)
+        used = int(link.get("used_bytes") or 0)
+        if limit > 0 and used >= limit:
+            return False
+    except (TypeError, ValueError):
+        return False
+    expires_at = link.get("expires_at")
+    if expires_at:
+        try:
+            expiry = datetime.fromisoformat(str(expires_at).replace("Z", "+00:00"))
+            now = datetime.now(timezone.utc)
+            if expiry.tzinfo is None:
+                now = now.replace(tzinfo=None)
+            if expiry <= now:
+                return False
+        except (TypeError, ValueError):
+            # Invalid expiry must fail closed rather than create a permanent user.
+            return False
+    return True
+
+
+def _valid_uuid(uid: Any) -> bool:
+    return isinstance(uid, str) and bool(UUID_RE.fullmatch(uid))
+
+
 def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
     vless, trojan = [], []
     for uid, link in links.items():
-        if not link or not link.get("active", True) or link.get("protocol") not in {"vless-ws", "trojan-ws"}:
+        if not isinstance(link, dict) or not _link_is_eligible(link) or not _valid_uuid(uid):
             continue
-        if not isinstance(uid, str) or len(uid) < 16 or any(c not in "0123456789abcdefABCDEF-" for c in uid):
-            continue
-        if link["protocol"] == "vless-ws":
+        proto = link.get("protocol")
+        if proto == "vless-ws":
             vless.append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
-        else:
+        elif proto == "trojan-ws":
             trojan.append({"password": uid, "email": "pompnet-" + uid[:8], "level": 0})
+
     inbounds = []
     if vless:
-        inbounds.append({"tag":"pompnet-vless-ws","listen":"127.0.0.1","port":10000,"protocol":"vless",
-            "settings":{"clients":vless,"decryption":"none"},
-            "streamSettings":{"network":"ws","security":"none","wsSettings":{"path":"/vless"}}})
+        inbounds.append({
+            "tag": "pompnet-vless-ws", "listen": "127.0.0.1", "port": 10000,
+            "protocol": "vless",
+            "settings": {"clients": vless, "decryption": "none"},
+            "streamSettings": {
+                "network": "ws", "security": "none",
+                "wsSettings": {"path": "/vless"},
+            },
+        })
     if trojan:
-        inbounds.append({"tag":"pompnet-trojan-ws","listen":"127.0.0.1","port":10001,"protocol":"trojan",
-            "settings":{"clients":trojan},
-            "streamSettings":{"network":"ws","security":"none","wsSettings":{"path":"/trojan"}}})
+        inbounds.append({
+            "tag": "pompnet-trojan-ws", "listen": "127.0.0.1", "port": 10001,
+            "protocol": "trojan",
+            "settings": {"clients": trojan},
+            "streamSettings": {
+                "network": "ws", "security": "none",
+                "wsSettings": {"path": "/trojan"},
+            },
+        })
+
     routing_rules = []
     if XRAY_TEST_ALLOW_LOOPBACK:
         # CI-only exception for the local TCP echo test; disabled in production by default.
-        routing_rules.append({"type":"field","ip":["127.0.0.1/32"],"port":"19090","outboundTag":"direct"})
-    return {"log":{"loglevel":"info","access":str(DATA_DIR / "xray-access.log"),"error":str(DATA_DIR / "xray-error.log")},"inbounds":inbounds,
-            "outbounds":[{"tag":"direct","protocol":"freedom","settings":{}}],
-            "routing":{"domainStrategy":"AsIs","rules":routing_rules}}
+        routing_rules.append({
+            "type": "field", "ip": ["127.0.0.1/32"],
+            "port": "19090", "outboundTag": "direct",
+        })
+    return {
+        "log": {
+            "loglevel": "info",
+            "access": str(DATA_DIR / "xray-access.log"),
+            "error": str(DATA_DIR / "xray-error.log"),
+        },
+        "inbounds": inbounds,
+        "outbounds": [{"tag": "direct", "protocol": "freedom", "settings": {}}],
+        "routing": {"domainStrategy": "AsIs", "rules": routing_rules},
+    }
 
-def _write_config(config):
+
+def build_inbound_inventory(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Describe real listeners separately from the app-managed XHTTP handlers."""
+    config = build_xray_config(links)
+    inventory = []
+    for inbound in config["inbounds"]:
+        clients = inbound["settings"].get("clients", [])
+        inventory.append({
+            "tag": inbound["tag"],
+            "protocol": inbound["protocol"],
+            "transport": inbound["streamSettings"]["network"],
+            "listen": inbound["listen"],
+            "port": inbound["port"],
+            "path": inbound["streamSettings"]["wsSettings"]["path"],
+            "active_users": len(clients),
+            "enabled": bool(clients),
+            "managed_by": "xray-core",
+        })
+
+    xhttp_counts = {"packet-up": 0, "stream-up": 0}
+    for uid, link in links.items():
+        if _valid_uuid(uid) and isinstance(link, dict) and _link_is_eligible(link):
+            proto = link.get("protocol")
+            if proto == "xhttp-packet-up":
+                xhttp_counts["packet-up"] += 1
+            elif proto == "xhttp-stream-up":
+                xhttp_counts["stream-up"] += 1
+
+    app_transports = [
+        {
+            "tag": "pompnet-xhttp-" + mode,
+            "protocol": "vless",
+            "transport": "xhttp-custom",
+            "listen": "application-http",
+            "port": None,
+            "path": "/xhttp-siz10/" + mode + "/{uuid}/{session_id}",
+            "active_users": count,
+            "enabled": count > 0,
+            "managed_by": "fastapi-xhttp-bridge",
+            "note": "این مسیر توسط bridge برنامه مدیریت می‌شود و inbound مستقل Xray نیست.",
+        }
+        for mode, count in xhttp_counts.items()
+    ]
+    return {"inbounds": inventory, "application_transports": app_transports}
+
+
+def _write_config(config: dict[str, Any]) -> None:
     XRAY_CONFIG.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(prefix="xray-", suffix=".json", dir=str(XRAY_CONFIG.parent))
     try:
-        with os.fdopen(fd,"w",encoding="utf-8") as f:
-            json.dump(config,f,separators=(",",":")); f.flush(); os.fsync(f.fileno())
-        os.chmod(name,0o600); os.replace(name,XRAY_CONFIG)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(config, f, separators=(",", ":"))
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(name, 0o600)
+        os.replace(name, XRAY_CONFIG)
     finally:
-        try: os.unlink(name)
-        except FileNotFoundError: pass
+        try:
+            os.unlink(name)
+        except FileNotFoundError:
+            pass
 
-def _stop_process():
+
+def _stop_process() -> None:
     global _process
     if _process is not None and _process.poll() is None:
         _process.terminate()
-        try: _process.wait(timeout=8)
+        try:
+            _process.wait(timeout=8)
         except subprocess.TimeoutExpired:
-            _process.kill(); _process.wait(timeout=3)
+            _process.kill()
+            _process.wait(timeout=3)
     _process = None
+
 
 def sync_xray(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
     global _process, _last_error, _last_user_count
     with _lock:
         config = build_xray_config(links)
-        _last_user_count = sum(len(x.get("settings",{}).get("clients",[])) for x in config["inbounds"])
+        _last_user_count = sum(len(x.get("settings", {}).get("clients", [])) for x in config["inbounds"])
         if not XRAY_ENABLED:
-            _stop_process(); _last_error = "disabled by XRAY_ENABLED"; return get_xray_status()
+            _stop_process()
+            _last_error = "disabled by XRAY_ENABLED"
+            return get_xray_status()
         binary = shutil.which(XRAY_BINARY) if os.path.sep not in XRAY_BINARY else XRAY_BINARY
         if not binary or not Path(binary).exists():
-            _last_error = "Xray binary not found: " + XRAY_BINARY; return get_xray_status()
+            _last_error = "Xray binary not found: " + XRAY_BINARY
+            return get_xray_status()
         _write_config(config)
         if not config["inbounds"]:
-            _stop_process(); _last_error = ""; return get_xray_status()
-        check = subprocess.run([binary,"run","-test","-config",str(XRAY_CONFIG)],capture_output=True,text=True,timeout=15)
+            _stop_process()
+            _last_error = ""
+            return get_xray_status()
+        check = subprocess.run(
+            [binary, "run", "-test", "-config", str(XRAY_CONFIG)],
+            capture_output=True, text=True, timeout=15,
+        )
         if check.returncode:
             _last_error = (check.stderr or check.stdout or "Xray config validation failed")[-1500:]
-            _stop_process(); return get_xray_status()
+            _stop_process()
+            return get_xray_status()
         _stop_process()
-        _process = subprocess.Popen([binary,"run","-config",str(XRAY_CONFIG)],stdin=subprocess.DEVNULL,
-                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,close_fds=True)
+        _process = subprocess.Popen(
+            [binary, "run", "-config", str(XRAY_CONFIG)],
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, close_fds=True,
+        )
         try:
             _process.wait(timeout=0.15)
             if _process.returncode is not None:
                 _last_error = "Xray exited immediately with code " + str(_process.returncode)
-                _process = None; return get_xray_status()
-        except subprocess.TimeoutExpired: pass
+                _process = None
+                return get_xray_status()
+        except subprocess.TimeoutExpired:
+            pass
         _last_error = ""
         return get_xray_status()
 
-def get_xray_status():
+
+def get_xray_status() -> dict[str, Any]:
     with _lock:
         binary = shutil.which(XRAY_BINARY) if os.path.sep not in XRAY_BINARY else XRAY_BINARY
-        return {"enabled":XRAY_ENABLED,"installed":bool(binary and Path(binary).exists()),
-                "running":_process is not None and _process.poll() is None,
-                "managed_users":_last_user_count,"config_path":str(XRAY_CONFIG),"error":_last_error,
-                "note":"VLESS/Trojan WebSocket sessions pass through the panel bridge; payload bytes are accounted against link quota."}
+        return {
+            "enabled": XRAY_ENABLED,
+            "installed": bool(binary and Path(binary).exists()),
+            "running": _process is not None and _process.poll() is None,
+            "managed_users": _last_user_count,
+            "config_path": str(XRAY_CONFIG),
+            "error": _last_error,
+            "note": "VLESS/Trojan WebSocket listeners are local Xray inbounds reached through the authenticated panel bridge; XHTTP is served by the FastAPI transport bridge.",
+        }
 
-def stop_xray():
-    with _lock: _stop_process()
+
+def stop_xray() -> None:
+    with _lock:
+        _stop_process()
