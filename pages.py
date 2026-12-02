@@ -491,12 +491,12 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">POMP NET MOHAMMAD • SUPER JINX</div>
+        <div class="version-tag">POMP NET MOHAMMAD</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
       <section class="pomp-welcome" id="welcome-screen">
-        <div class="welcome-mark">✦ SUPER JINX ✦</div>
+        <div class="welcome-mark">✦ POMP NET MOHAMMAD ✦</div>
         <h2>دروازه اختصاصی POMP NET MOHAMMAD</h2>
         <p>قدرت ساخت، آزادی انتخاب، کنترل در دستان تو. اینجا نقطه ورود به فضای مدیریتی اختصاصی توست؛ در نصب تازه، رمز دائمی خودت را یک‌بار بساز و بعد از آن همیشه با همان نام کاربری و رمز وارد شو.</p>
         <button type="button" id="enter-panel-btn" onclick="enterPanelAccess()"><i class="ti ti-door-enter"></i> ورود به پنل</button>
@@ -508,7 +508,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       </div>
 
       <div class="hint-box" id="login-hint" hidden>
-        <span class="hint-title" id="i18n-hint">SUPER JINX ACCESS</span>
+        <span class="hint-title" id="i18n-hint">POMP NET MOHAMMAD</span>
         <span class="hint-creds">دسترسی اختصاصی مدیر · اطلاعات ورود را خودتان وارد کنید</span>
       </div>
 
@@ -1434,7 +1434,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 .tsc-item:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 14px var(--accent-d); }
 .tsc-item i { font-size: 16px; }
 
-/* SUPER JINX motion layer — decorative only; all metrics remain API-driven */
+/* POMP NET visual layer — decorative only; all metrics remain API-driven */
 body{background-image:radial-gradient(ellipse at 70% -15%,rgba(139,53,255,.16),transparent 48%),radial-gradient(ellipse at 5% 95%,rgba(139,53,255,.07),transparent 38%);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 0%,rgba(139,53,255,.025) 45%,transparent 70%);background-size:220% 100%;animation:panelAurora 22s linear infinite}
 .sidebar,.main,.mob-top{position:relative;z-index:1}
@@ -1458,7 +1458,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 .pomp-owner-banner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;margin:0 0 16px;padding:9px 16px;overflow:hidden;border:1px solid rgba(139,53,255,.25);border-radius:13px;background:linear-gradient(100deg,rgba(139,53,255,.12),rgba(12,9,20,.72));color:#cdb5f4;font-size:11px;line-height:1.8;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.18)}.pomp-owner-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,rgba(189,140,255,.10) 50%,transparent 75%);transform:translateX(-110%);animation:ownerSweep 9s ease-in-out infinite}.pomp-owner-banner strong{color:#fff;font-weight:800}.pomp-owner-spark{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#a56bff;box-shadow:0 0 12px rgba(165,107,255,.75);animation:ownerSpark 3.5s ease-in-out infinite}@keyframes ownerSweep{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes ownerSpark{0%,100%{opacity:.55;box-shadow:0 0 5px rgba(165,107,255,.35)}50%{opacity:1;box-shadow:0 0 13px rgba(165,107,255,.9)}}@media(max-width:520px){.pomp-owner-banner{font-size:10px;padding:8px 10px;gap:7px}}@media(prefers-reduced-motion:reduce){.pomp-owner-banner:before,.pomp-owner-spark{animation:none!important}}
 
-/* SUPER JINX support, news and representative workspace */
+/* POMP NET support, news and representative workspace */
 .pn-hero,.pn-news-hero{position:relative;overflow:hidden;padding:26px;border:1px solid rgba(139,53,255,.25);border-radius:20px;background:radial-gradient(ellipse at 90% 0,rgba(139,53,255,.22),transparent 55%),linear-gradient(135deg,#130d20,#09070e);box-shadow:0 18px 48px rgba(0,0,0,.25);margin-bottom:18px}
 .pn-kicker{font-size:10px;letter-spacing:.16em;color:#bd91ff;font-weight:800;margin-bottom:10px}
 .pn-hero h2,.pn-news-hero h2{font-size:clamp(20px,3vw,28px);line-height:1.6;color:#fff;margin-bottom:8px}
@@ -1656,7 +1656,7 @@ body{font-size:15px}
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
     <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="Panel POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">SUPER JINX <span class="badge-stable">stable</span></div></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">POMP NET MOHAMMAD <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -3576,10 +3576,10 @@ init();
 </script>
 </body></html>"""
 
-# ── SUPER JINX visual enhancement layer (non-functional UI only) ──────────────
+# ── POMP NET visual enhancement layer (non-functional UI only) ──────────────
 # Applies a consistent black / electric-purple glass treatment to all three
 # user-facing surfaces without changing routes, forms, API calls or auth logic.
-_SUPER_JINX_GLASS_CSS = r"""
+_POMPNET_GLASS_CSS = r"""
 :root {
   --sj-bg: #050509;
   --sj-panel: rgba(18, 12, 29, .72);
@@ -3656,7 +3656,7 @@ h1, h2, h3, .brand, .logo, .accent {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
-/* SUPER JINX — reliable phone/tablet layout.
+/* POMP NET MOHAMMAD — reliable phone/tablet layout.
    Also handles Android browsers requesting a desktop-sized viewport. */
 @media (max-width: 1100px), (pointer: coarse) {
   html, body { width:100% !important; max-width:100% !important; min-width:0 !important; overflow-x:hidden !important; }
@@ -3690,10 +3690,10 @@ h1, h2, h3, .brand, .logo, .accent {
   .cp-body, .pw-body { padding-left:14px !important; padding-right:14px !important; }
 }
 """
-def _super_jinx_inject_visual_layer(document):
-    if not isinstance(document, str) or "SUPER_JINX_GLASS_LAYER" in document:
+def _pompnet_inject_visual_layer(document):
+    if not isinstance(document, str) or "POMPNET_GLASS_LAYER" in document:
         return document
-    style = '<style id="SUPER_JINX_GLASS_LAYER">' + _SUPER_JINX_GLASS_CSS + '</style>'
+    style = '<style id="POMPNET_GLASS_LAYER">' + _POMPNET_GLASS_CSS + '</style>'
     orbit = '<div class="sj-orbit" aria-hidden="true"></div>'
     if "</head>" in document:
         document = document.replace("</head>", style + "</head>", 1)
@@ -3704,13 +3704,13 @@ def _super_jinx_inject_visual_layer(document):
             return document[:body_end + 1] + orbit + document[body_end + 1:]
     return style + document
 
-LOGIN_HTML = _super_jinx_inject_visual_layer(LOGIN_HTML)
-DASHBOARD_HTML = _super_jinx_inject_visual_layer(DASHBOARD_HTML)
+LOGIN_HTML = _pompnet_inject_visual_layer(LOGIN_HTML)
+DASHBOARD_HTML = _pompnet_inject_visual_layer(DASHBOARD_HTML)
 
 # Wrap the existing live-data subscription page; preserve its original endpoint
 # behavior and markup while adding only the shared visual layer.
-_super_jinx_original_public_page = get_public_page_html
-_SUPER_JINX_SUBSCRIPTION_CSS = r"""
+_pompnet_original_public_page = get_public_page_html
+_POMPNET_SUBSCRIPTION_CSS = r"""
 :root {
   --bg:#050309 !important; --bg2:#0b0712 !important; --bg3:#120b1d !important;
   --card:#100b19 !important; --card-b:rgba(177,123,255,.22) !important;
@@ -3742,10 +3742,10 @@ body {background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),tr
 .footer a {color:#bd8cff!important}
 """
 def get_public_page_html(uuid_key):
-    document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
-    style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
+    document = _pompnet_inject_visual_layer(_pompnet_original_public_page(uuid_key))
+    style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _POMPNET_SUBSCRIPTION_CSS + '</style>'
     document = document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
     # Keep the product identity consistent on real subscription pages.
-    document = document.replace("SUPER_JINX", "POMP_NET_SUPER_JINX")
-    document = document.replace("SUPER JINX", "POMP NET MOHAMMAD • SUPER JINX")
+    document = document.replace("POMP_NET_MOHAMMAD", "POMP_NET_MOHAMMAD")
+    document = document.replace("POMP NET MOHAMMAD", "POMP NET MOHAMMAD")
     return document
