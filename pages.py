@@ -2881,55 +2881,57 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 @keyframes spin{{to{{transform:rotate(360deg)}}}}
 /* POMP NET MOHAMMAD · VIOLET PHANTOM — premium violet / black visual system */
 :root{{
-  --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
-  --accent:#8b35ff;--accent-2:#bd8cff;--accent-dark:#4c1d95;
-  --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
-  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(139,53,255,.18)
+ --bg:#07060b;--bg2:#0c0912;--panel:#111019;--panel2:#171321;--panel3:#211a2d;
+ --border:rgba(255,255,255,.085);--border-red:rgba(159,92,255,.42);
+ --accent:#963dff;--accent-2:#c39aff;--accent-dark:#4b168c;
+ --text:#fbf9ff;--muted:#aaa2b7;--dim:#777084;--green:#32d583;
+ --shadow:0 24px 70px rgba(0,0,0,.52);--glow:0 0 36px rgba(139,53,255,.2)
 }}
 html,body{{background:var(--bg)!important;color:var(--text)!important}}
-body{{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(139,53,255,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(76,29,149,.14),transparent 30%)!important}}
-body:before{{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 75%);opacity:.3}}
-.card,.srv-panel,.modal,.panel,.stat-card,.box{{background:linear-gradient(145deg,rgba(25,25,32,.96),rgba(13,13,17,.96))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:18px!important}}
-.card:hover,.srv-tile:hover,.stat-card:hover{{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.2s ease}}
-.sidebar{{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(139,53,255,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}}
+body{{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),transparent 38%),radial-gradient(ellipse at 92% 18%,rgba(87,37,151,.15),transparent 34%),linear-gradient(160deg,#07060b,#0d0915 56%,#08070d)!important;background-attachment:fixed}}
+body:before{{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(to bottom,black,transparent 78%);opacity:.28}}
+.card,.srv-panel,.modal,.panel,.stat-card,.box{{background:linear-gradient(145deg,rgba(25,21,34,.97),rgba(12,10,17,.97))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:20px!important}}
+.card:hover,.srv-tile:hover,.stat-card:hover{{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.22s ease}}
+.sidebar{{background:rgba(9,8,14,.96)!important;border-left:1px solid rgba(139,53,255,.2)!important;box-shadow:-18px 0 60px rgba(0,0,0,.38)}}
 .logo-name,.brand-name,.mob-title{{color:#fff!important;letter-spacing:-.03em}}
-.logo-sub,.brand-sub{{color:var(--accent-2)!important;font-weight:700!important}}
-.logo-img,.brand-img{{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(139,53,255,.25)!important}}
-.nav-it{{color:#a1a1aa!important;border-radius:12px!important;margin:3px 10px!important}}
-.nav-it:hover,.nav-it.active{{background:linear-gradient(90deg,rgba(139,53,255,.22),rgba(139,53,255,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}}
+.logo-sub,.brand-sub{{color:var(--accent-2)!important;font-weight:800!important;letter-spacing:.06em}}
+.logo-img,.brand-img{{border-color:var(--accent)!important;box-shadow:0 0 0 5px rgba(139,53,255,.08),0 0 28px rgba(139,53,255,.34)!important}}
+.nav-it{{color:#aaa2b7!important;border-radius:13px!important;margin:3px 10px!important;transition:.2s ease}}
+.nav-it:hover,.nav-it.active{{background:linear-gradient(90deg,rgba(139,53,255,.24),rgba(139,53,255,.055))!important;color:#fff!important;border-right:3px solid var(--accent)!important}}
 .nav-it i,.card-title i,.tb-title i{{color:var(--accent-2)!important}}
-.topbar{{border-bottom:1px solid var(--border)!important;margin-bottom:18px!important}}
+.topbar{{border-bottom:1px solid var(--border)!important;margin-bottom:20px!important}}
 .tb-title{{font-weight:900!important;color:#fff!important}}.tb-sub{{color:var(--muted)!important}}
-.btn-p,.btn-primary,.btn-main{{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(139,53,255,.22)!important}}
-.btn-p:hover,.btn-primary:hover,.btn-main:hover{{background:linear-gradient(135deg,var(--accent-2),var(--accent))!important;transform:translateY(-1px)}}
-.btn-s,.btn-secondary{{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}}
-input,select,textarea,.form-control{{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}}
-input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(139,53,255,.13)!important}}
-.badge,.status,.tag{{border-radius:999px!important}}.bg-red{{background:rgba(139,53,255,.16)!important;color:#d8b4fe!important}}
-.srv-hero{{background:linear-gradient(135deg,rgba(139,53,255,.2),rgba(20,20,25,.4))!important;border:1px solid var(--border-red)!important;border-radius:16px!important}}
-.srv-tile{{background:#15151b!important;border:1px solid var(--border)!important;border-radius:14px!important}}
-.srv-tile-icon{{color:var(--accent-2)!important;background:rgba(139,53,255,.11)!important}}
+.btn-p,.btn-primary,.btn-main{{background:linear-gradient(120deg,#6721c8,#963dff 55%,#6b2ac3)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 28px rgba(139,53,255,.25)!important;border-radius:12px!important}}
+.btn-p:hover,.btn-primary:hover,.btn-main:hover{{background:linear-gradient(120deg,#a66aff,#7b2bd8)!important;transform:translateY(-1px)}}
+.btn-s,.btn-secondary{{background:#211b2b!important;border-color:var(--border)!important;color:#f4efff!important}}
+input,select,textarea,.form-control{{background:#0d0b13!important;color:#fff!important;border:1px solid #342a43!important;border-radius:12px!important}}
+input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;box-shadow:0 0 0 3px rgba(139,53,255,.16)!important}}
+.badge,.status,.tag{{border-radius:999px!important}}.bg-red{{background:rgba(139,53,255,.16)!important;color:#d8baff!important}}
+.srv-hero{{background:linear-gradient(135deg,rgba(139,53,255,.22),rgba(20,16,28,.52))!important;border:1px solid var(--border-red)!important;border-radius:19px!important}}
+.srv-tile{{background:linear-gradient(145deg,#191522,#100e17)!important;border:1px solid var(--border)!important;border-radius:16px!important}}
+.srv-tile-icon{{color:var(--accent-2)!important;background:rgba(139,53,255,.13)!important}}
 .footer{{color:var(--dim)!important}}.footer a,.df-link{{color:var(--accent-2)!important}}
-.login-wrap,.wrap{{filter:drop-shadow(0 30px 80px rgba(0,0,0,.35))}}
-.login-card,.wrap .card{{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(139,53,255,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(139,53,255,.09)!important}}
-.hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(139,53,255,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#d8b4fe!important}}
+.login-wrap,.wrap{{filter:drop-shadow(0 30px 80px rgba(0,0,0,.38))}}
+.login-card,.wrap .card{{background:linear-gradient(145deg,rgba(25,21,34,.99),rgba(9,8,14,.99))!important;border:1px solid rgba(139,53,255,.3)!important;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 42px rgba(139,53,255,.11)!important}}
+.hint{{background:rgba(139,53,255,.09)!important;border-color:rgba(139,53,255,.25)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#d8baff!important}}
 .login-card h1,.wrap h1{{color:#fff!important}}.login-card .sub,.wrap .sub{{color:var(--muted)!important}}
-@media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
-
-
-
-/* POMP NET MOHAMMAD — signature violet subscription experience */
-body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.14),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}}
-.brand{{position:relative;padding:18px 20px;border:1px solid rgba(169,105,255,.25);border-radius:24px;background:linear-gradient(135deg,rgba(30,18,48,.92),rgba(12,10,19,.88));box-shadow:0 18px 55px rgba(0,0,0,.35),0 0 34px rgba(139,53,255,.12);backdrop-filter:blur(22px)}}
-.brand:after{{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 35%,rgba(139,53,255,.07))}}
-.brand-img{{border:1px solid rgba(190,145,255,.55)!important;box-shadow:0 0 0 5px rgba(139,53,255,.08),0 0 34px rgba(139,53,255,.42)!important}}
-.brand-name{{letter-spacing:.04em;text-shadow:0 0 22px rgba(176,125,255,.35)}}
-.card,.sub-card,.usage-card,.cfg-card{{border-color:rgba(169,105,255,.2)!important;box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)!important;backdrop-filter:blur(18px)}}
-.btn-primary,.btn-p,.copy-all-btn{{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.3)!important}}
+@media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.2)!important}}.content{{padding:16px!important}}.card{{border-radius:16px!important}}}}
+/* POMP NET MOHAMMAD · VIOLET PHANTOM — signature subscription surface */
+body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.24),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.16),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}}
+.brand{{position:relative;padding:19px 21px;border:1px solid rgba(169,105,255,.3);border-radius:25px;background:linear-gradient(135deg,rgba(30,18,48,.94),rgba(12,10,19,.9));box-shadow:0 18px 55px rgba(0,0,0,.4),0 0 38px rgba(139,53,255,.15);backdrop-filter:blur(22px);overflow:hidden}}
+.brand:after{{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.08),transparent 35%,rgba(139,53,255,.09))}}
+.brand-img{{border:1px solid rgba(190,145,255,.6)!important;box-shadow:0 0 0 5px rgba(139,53,255,.09),0 0 34px rgba(139,53,255,.46)!important}}
+.brand-name{{letter-spacing:.045em;text-shadow:0 0 22px rgba(176,125,255,.38);font-weight:950}}
+.brand-sub{{color:#c39aff!important;letter-spacing:.12em;font-size:10px;font-weight:900}}
+.card,.sub-card,.usage-card,.cfg-card{{border-color:rgba(169,105,255,.22)!important;box-shadow:0 16px 42px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04)!important;backdrop-filter:blur(18px)}}
+.btn-primary,.btn-p,.copy-all-btn{{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.32)!important}}
 .progress,.usage-bar,.ubar-f{{background:linear-gradient(90deg,#6f2bd6,#bd8cff)!important}}
-@keyframes pompGlow{{0%,100%{{box-shadow:0 0 22px rgba(139,53,255,.12)}}50%{{box-shadow:0 0 36px rgba(139,53,255,.25)}}}}
+.cfg-card{{border-radius:19px!important;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}}
+.cfg-card:hover{{transform:translateY(-3px);border-color:rgba(190,145,255,.48)!important;box-shadow:0 20px 48px rgba(0,0,0,.38),0 0 25px rgba(139,53,255,.12)!important}}
+.sub-sub-box{{border:1px solid rgba(169,105,255,.2)!important;background:rgba(12,9,19,.72)!important;border-radius:15px!important}}
+@keyframes pompGlow{{0%,100%{{box-shadow:0 0 22px rgba(139,53,255,.12)}}50%{{box-shadow:0 0 38px rgba(139,53,255,.26)}}}}
 .brand,.sub-card{{animation:pompGlow 6s ease-in-out infinite}}
+@media(max-width:520px){{.brand{{padding:15px 14px;border-radius:20px}}.cfg-card{{border-radius:16px!important}}}}
 </style>
 </head>
 <body>
@@ -2967,7 +2969,7 @@ function applyTheme(dark){{
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   document.getElementById('theme-icon').className='ti '+(dark?'ti-sun':'ti-moon');
 }}
-function toggleTheme(){{isDark=!isDark;localStorage.setItem('technamooz-pub-theme',isDark?'dark':'light');applyTheme(isDark)}}
+function toggleTheme(){{isDark=!isDark;localStorage.setItem('pompnet-pub-theme',isDark?'dark':'light');applyTheme(isDark)}}
 applyTheme(isDark);
 
 function toast(msg,type=''){{
