@@ -17,6 +17,7 @@ ECHO_PORT = 19090
 async def echo_client(reader, writer):
     try:
         while data := await reader.read(65536):
+            print("TCP echo received:", data[:80])
             writer.write(data)
             await writer.drain()
     finally:
@@ -45,7 +46,6 @@ async def run():
             + ECHO_PORT.to_bytes(2, "big")
             + b"\x01"
             + socket.inet_aton(ECHO_HOST)
-            + payload
         )
 
         async def verify_roundtrip(url, label):
@@ -53,6 +53,7 @@ async def run():
                 url, max_size=None, open_timeout=5, close_timeout=3, origin=None
             ) as ws:
                 await ws.send(header)
+                await ws.send(payload)
                 received = bytearray()
                 async with asyncio.timeout(8):
                     while payload not in received:
