@@ -1085,7 +1085,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         # Never emit a fake HTTP transport as if it were XHTTP.
         if proto in {"xhttp-packet-up", "xhttp-stream-up"}:
             continue
-        if proto not in {"vless-ws", "trojan-ws"}:
+        if proto not in {"vless-ws", "vmess-ws", "trojan-ws"}:
             continue
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
