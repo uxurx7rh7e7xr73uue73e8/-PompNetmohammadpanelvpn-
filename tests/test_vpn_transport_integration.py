@@ -62,18 +62,18 @@ class VPNTransportIntegrationTests(unittest.TestCase):
                 main.LINKS[uid] = link
                 host, port = echo.server_address
                 header = (
-                    b"\\x00"
+                    b"\x00"
                     + bytes.fromhex(uid.replace("-", ""))
-                    + b"\\x00\\x01"
+                    + b"\x00\x01"
                     + int(port).to_bytes(2, "big")
-                    + b"\\x01"
+                    + b"\x01"
                     + socket.inet_aton(host)
                     + b"pompnet-e2e"
                 )
                 with client.websocket_connect(f"/ws/{uid}") as ws:
                     ws.send_bytes(header)
                     reply = ws.receive_bytes()
-                self.assertEqual(reply, b"\\x00\\x00pompnet-e2e")
+                self.assertEqual(reply, b"\x00\x00pompnet-e2e")
                 self.assertGreater(link["used_bytes"], 0)
         finally:
             main.LINKS.pop(uid, None)
