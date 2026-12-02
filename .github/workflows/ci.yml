@@ -81,7 +81,7 @@ jobs:
           echo "A production container failed health check on internal port 8080." >&2
           exit 1
       - name: Generate release checksums
-        run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py requirements.txt railway.json Procfile Dockerfile docker-entrypoint.sh .dockerignore > SHA256SUMS
+        run: sha256sum main.py pages.py telegram_bot.py relay_vless.py speed_limit.py xhttp_siz10.py xray_core.py tests/test_xray_core.py requirements.txt railway.json Procfile Dockerfile docker-entrypoint.sh .dockerignore > SHA256SUMS
       - name: Upload checksum manifest
         uses: actions/upload-artifact@v4
         with:
