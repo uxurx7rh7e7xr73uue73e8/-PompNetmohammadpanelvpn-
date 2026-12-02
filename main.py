@@ -79,11 +79,17 @@ def _load_or_create_secret() -> str:
 
 
 def _read_runtime_port() -> int:
-    """The panel listens internally on 8080; public HTTPS 443 is the host edge."""
+    """Honor the hosting platform's injected port; 8080 is the local/Compose default."""
     raw_port = os.environ.get("PORT", "8080").strip()
-    if raw_port != "8080":
-        logger.warning("Ignoring PORT=%r; POMP NET web listener is fixed at 8080", raw_port)
-    return 8080
+    try:
+        port = int(raw_port, 10)
+    except (TypeError, ValueError):
+        logger.warning("Invalid PORT=%r; falling back to 8080", raw_port)
+        return 8080
+    if not 1 <= port <= 65535:
+        logger.warning("PORT=%r is outside the valid TCP range; falling back to 8080", raw_port)
+        return 8080
+    return port
 
 
 CONFIG = {
