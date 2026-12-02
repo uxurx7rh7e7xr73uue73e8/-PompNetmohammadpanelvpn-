@@ -125,9 +125,11 @@ class PompNetFeatureContractTests(unittest.TestCase):
             self.assertIn('"'+protocol+'"', source)
         pages = (ROOT / "pages.py").read_text(encoding="utf-8")
         for label in ("XHTTP · packet-up", "XHTTP · stream-up", "VLESS · WebSocket",
-                      "Trojan · WebSocket"):
+                      "VMess / WS", "Trojan · WebSocket"):
             self.assertIn(label, pages)
         self.assertIn("Xray Core را داخل کانتینر نصب و مدیریت می‌کند", pages)
+        self.assertIn('"vmess": True', source)
+        self.assertIn('"pompnet-vmess-ws"', (ROOT / "xray_core.py").read_text(encoding="utf-8"))
 
     def test_pompnet_brand_is_used_in_generated_configs_and_storage(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
