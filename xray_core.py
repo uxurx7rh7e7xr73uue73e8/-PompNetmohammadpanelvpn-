@@ -33,7 +33,7 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
         inbounds.append({"tag":"pompnet-trojan-ws","listen":"127.0.0.1","port":10001,"protocol":"trojan",
             "settings":{"clients":trojan},
             "streamSettings":{"network":"ws","security":"none","wsSettings":{"path":"/trojan"}}})
-    return {"log":{"loglevel":"warning","error":str(DATA_DIR / "xray-error.log")},"inbounds":inbounds,
+    return {"log":{"loglevel":"info","access":str(DATA_DIR / "xray-access.log"),"error":str(DATA_DIR / "xray-error.log")},"inbounds":inbounds,
             "outbounds":[{"tag":"direct","protocol":"freedom","settings":{}}],
             "routing":{"domainStrategy":"AsIs","rules":[]}}
 
