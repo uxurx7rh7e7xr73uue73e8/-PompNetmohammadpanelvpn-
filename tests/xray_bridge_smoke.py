@@ -14,7 +14,13 @@ from pathlib import Path
 import websockets
 
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
-STATE_FILE = DATA_DIR / "technamooz_state.json"
+STATE_FILE = next(
+    (path for path in (
+        DATA_DIR / "pompnet_mohammad_state.json",
+        DATA_DIR / "technamooz_state.json",
+    ) if path.exists()),
+    DATA_DIR / "pompnet_mohammad_state.json",
+)
 BRIDGE_URL = "ws://127.0.0.1:8080/xray/vless/{uid}"
 DIRECT_URL = "ws://127.0.0.1:10000/vless"
 TARGET_PORT = 19090

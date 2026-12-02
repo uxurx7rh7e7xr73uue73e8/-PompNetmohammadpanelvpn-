@@ -1,4 +1,4 @@
-"""Static compatibility guard for the Technamooz-derived feature surface.
+"""Static compatibility guard for the POMP NET feature surface.
 
 This intentionally checks source contracts only. It does not claim that public
 TLS, an Xray process, or a VPN client connection has been verified.
@@ -42,12 +42,12 @@ def route_paths(tree):
     return paths
 
 
-class UpstreamFeatureParityTests(unittest.TestCase):
+class PompNetFeatureContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.main = module_tree("main.py")
 
-    def test_upstream_http_and_subscription_routes_remain_registered(self):
+    def test_panel_http_and_subscription_routes_remain_registered(self):
         expected = {
             "/", "/health", "/api/system", "/api/backup", "/api/restore",
             "/sub/{uuid}", "/sub/{uuid}/clash", "/sub/{uuid}/singbox",
@@ -63,9 +63,9 @@ class UpstreamFeatureParityTests(unittest.TestCase):
             "/api/public/sub/{uuid_key}", "/login", "/dashboard",
         }
         missing = expected - route_paths(self.main)
-        self.assertFalse(missing, f"Missing upstream routes: {sorted(missing)}")
+        self.assertFalse(missing, f"Missing required routes: {sorted(missing)}")
 
-    def test_upstream_core_helpers_and_export_generators_remain(self):
+    def test_core_helpers_and_export_generators_remain(self):
         expected = {
             "load_state", "save_state", "hash_password", "verify_password",
             "require_auth", "get_host", "generate_config_link",
@@ -77,9 +77,9 @@ class UpstreamFeatureParityTests(unittest.TestCase):
             "create_sub", "assign_link_to_sub", "public_sub_data",
         }
         missing = expected - function_names(self.main)
-        self.assertFalse(missing, f"Missing upstream core functions: {sorted(missing)}")
+        self.assertFalse(missing, f"Missing required core functions: {sorted(missing)}")
 
-    def test_protocol_and_support_modules_keep_upstream_handlers(self):
+    def test_protocol_and_support_modules_keep_required_handlers(self):
         contracts = {
             "relay_vless.py": {
                 "parse_vless_header", "parse_trojan_header",
@@ -108,6 +108,19 @@ class UpstreamFeatureParityTests(unittest.TestCase):
         self.assertIn("/api/runtime/capabilities", source)
         self.assertIn('"external_connectivity_verified": False', source)
         self.assertIn('"udp_443": False', source)
+
+    def test_pompnet_brand_is_used_in_generated_configs_and_storage(self):
+        source = (ROOT / "main.py").read_text(encoding="utf-8")
+        self.assertIn('pompnet_mohammad_state.json', source)
+        self.assertIn('LEGACY_DATA_FILE', source)
+        self.assertIn('POMP NET MOHAMMAD • SUPER JINX', source)
+        self.assertIn('POMP NET MOHAMMAD • SUPER JINX • {link.get', source)
+
+    def test_user_facing_pages_do_not_expose_legacy_product_brand(self):
+        pages = (ROOT / "pages.py").read_text(encoding="utf-8")
+        self.assertIn('POMP NET MOHAMMAD', pages)
+        self.assertNotIn('محمد پمپ نت', pages)
+        self.assertNotIn('Technamooz', pages)
 
 
 if __name__ == "__main__":
