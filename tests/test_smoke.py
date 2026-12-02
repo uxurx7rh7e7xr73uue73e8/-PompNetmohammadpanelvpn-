@@ -261,7 +261,7 @@ class PanelSmokeTests(unittest.TestCase):
             app.dependency_overrides.pop(require_auth, None)
 
     def test_news_management_routes_are_registered_and_protected(self):
-        from main import app, require_auth
+        from main import app, require_auth, NEWS
         paths = {route.path for route in app.routes}
         self.assertIn('/api/admin/news', paths)
         self.assertIn('/api/admin/news/{news_id}', paths)
