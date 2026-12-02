@@ -547,6 +547,7 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertEqual(reality_query.get("sid", [None])[0], "a1b2c3d4")
 
     def test_hysteria2_and_tuic_clash_meta_profiles_use_native_protocols(self):
+        from urllib.parse import urlsplit
         uid_hy2 = "11111111-2222-4333-8444-555555555555"
         uid_tuic = "22222222-2222-4333-8444-555555555555"
         yaml = generate_clash_meta_yaml([
