@@ -864,6 +864,7 @@ async def remove_link(uid: str) -> str | None:
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after delete failed: %s", exc)
     log_activity("delete", f"کانفیگ «{label}» حذف شد", "warn")
@@ -938,6 +939,7 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after status change failed: %s", exc)
     log_activity("link", f"وضعیت کانفیگ «{uid[:8]}» به {'فعال' if active else 'غیرفعال'} تغییر یافت", "ok")
@@ -2312,6 +2314,7 @@ async def make_link(
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after create failed: %s", exc)
     log_activity("create", f"کانفیگ «{link_data['label']}» ({proto}) ساخته شد", "ok")
@@ -2328,6 +2331,7 @@ async def reset_link_usage_helper(uid: str):
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after usage reset failed: %s", exc)
     log_activity("reset", f"مصرف کانفیگ «{link.get('label', uid[:8])}» صفر شد", "info")
@@ -2356,6 +2360,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after renewal failed: %s", exc)
     log_activity("renew", f"کانفیگ «{link.get('label', uid[:8])}» برای {int(days)} روز تمدید شد", "ok")
@@ -2464,6 +2469,7 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
     try:
         from xray_core import sync_xray
         await asyncio.to_thread(sync_xray, LINKS)
+        await _ensure_xray_usage_task()
     except Exception as exc:
         logger.exception("Xray Core sync after update failed: %s", exc)
     log_activity("update", f"کانفیگ «{link.get('label', uid[:8])}» ویرایش شد", "info")
