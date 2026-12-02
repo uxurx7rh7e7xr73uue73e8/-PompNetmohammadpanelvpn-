@@ -10,7 +10,7 @@ os.environ.setdefault("SECRET_KEY", "ci-only-secret-key-never-use-in-production"
 os.environ.setdefault("DATA_DIR", "/tmp/pompnet-ci-data")
 
 from fastapi.testclient import TestClient
-from main import app, PROTOCOLS, generate_config_link, generate_config_label, LINKS
+from main import app, PROTOCOLS, generate_config_link, generate_config_label, generate_clash_meta_yaml, generate_singbox_json, LINKS
 
 
 class PanelSmokeTests(unittest.TestCase):
@@ -510,6 +510,19 @@ class PanelSmokeTests(unittest.TestCase):
                 self.assertEqual(query.get("path", [None])[0], path)
                 self.assertIn("POMP", parsed.fragment.upper())
 
+
+    def test_clash_and_singbox_subscriptions_use_xray_bridge_paths(self):
+        uid = "12345678-1234-5678-1234-567812345678"
+        links = [
+            (uid, {"protocol": "vless-ws", "label": "VLESS"}),
+            ("22345678-1234-5678-1234-567812345678", {"protocol": "trojan-ws", "label": "Trojan"}),
+        ]
+        clash = generate_clash_meta_yaml(links, "panel.example.com")
+        singbox = json.dumps(generate_singbox_json(links, "panel.example.com"))
+        self.assertIn("/xray/vless/" + uid, clash)
+        self.assertIn("/xray/trojan/" + links[1][0], clash)
+        self.assertIn("/xray/vless/" + uid, singbox)
+        self.assertIn("/xray/trojan/" + links[1][0], singbox)
 
     def test_vless_header_requires_the_uuid_bound_to_the_route(self):
         import asyncio
