@@ -402,8 +402,8 @@ chmod +x deploy-vps.sh
 - رلهٔ VLESS WebSocket و Trojan WebSocket در `relay_vless.py` پیاده‌سازی شده و از مسیرهای WebSocket برنامه عبور می‌کند.
 - دو مسیر XHTTP در `xhttp_siz10.py` پیاده‌سازی شده‌اند. یک خطای واقعی در این مسیر پیدا شد: UUID به parser هدر VLESS پاس داده نمی‌شد و باعث خطای زمان اجرا می‌شد. این فراخوانی اصلاح شده است.
 - در استقرار Docker Compose، Caddy مسئول TLS و ورودی عمومی TCP/443 است و درخواست‌ها را به برنامه روی پورت داخلی 8080 می‌فرستد. بنابراین پورت 443 عمومی فقط با DNS صحیح، باز بودن پورت‌های فایروال و اجرای موفق Caddy فعال می‌شود.
-- این پروژه در حال حاضر Xray یا sing-box core مستقل را همراه خود اجرا نمی‌کند؛ مسیرهای VLESS/Trojan/XHTTP با handlerهای Python همین برنامه پیاده‌سازی شده‌اند. مقدار `xray_core` در API قابلیت‌ها عمداً `false` باقی مانده است.
-- تست یکپارچهٔ VLESS WebSocket به یک TCP echo server محلی و تست regression برای ارسال UUID به parser XHTTP به CI اضافه شده‌اند. سبز شدن CI هنوز معادل آزمایش اتصال عمومی روی VPS یا اتصال با اپلیکیشن v2rayNG نیست.
+- Dockerfile نسخهٔ رسمی Xray Core را نصب می‌کند. `xray_core.py` پیکربندی VLESS/Trojan را از کاربران فعال پنل می‌سازد و هسته را در همان کانتینر اجرا می‌کند؛ ایجاد، ویرایش، حذف و تغییر وضعیت لینک‌ها به همگام‌سازی هسته متصل شده‌اند. مسیرهای عمومی WebSocket در FastAPI به inboundهای loopback هسته پل می‌زنند. XHTTP همچنان handler مستقل قبلی خود را دارد.
+- تست یکپارچهٔ VLESS WebSocket به یک TCP echo server محلی، تست تنظیمات Xray و تست regression برای ارسال UUID به parser XHTTP در CI اجرا می‌شوند. CI همچنین Docker image را می‌سازد، کانتینر production را بالا می‌آورد و وجود فرایند Xray و پیکربندی VLESS را بررسی می‌کند. سبز شدن CI هنوز معادل آزمایش اتصال عمومی با اپلیکیشن v2rayNG نیست.
 
 برای تأیید نهایی اتصال اینترنتی، باید همین نسخه روی VPS دارای دامنه و TLS اجرا شود و سپس با یک کلاینت واقعی مانند v2rayNG آزمایش شود. تا قبل از آن، وضعیت اتصال عمومی «تأییدنشده» است.
 
@@ -414,4 +414,4 @@ chmod +x deploy-vps.sh
 
 اجزای اصلی پروژهٔ [Panel Technamooz VPN](https://github.com/technamooz/Panel_Technamooz_VPN) در همین مخزن نگهداری و با برند POMP NET MOHAMMAD سفارشی‌سازی شده‌اند. برای فهرست فایل‌های یکپارچه‌شده، تغییرات و محدودیت‌های فنی، [سند همگام‌سازی](UPSTREAM_SYNC.md) را ببینید.
 
-**شفافیت فنی:** handlerهای Python موجود به معنی Xray Core مستقل نیستند. HTTPS وب روی پورت ۴۴۳ نیز به‌تنهایی listener اختصاصی VPN یا اتصال تأییدشدهٔ v2rayNG محسوب نمی‌شود. وضعیت Deploy و اتصال واقعی باید جداگانه روی میزبان عمومی آزمایش شود.
+**شفافیت فنی:** Xray Core اکنون در Docker نصب و در همان کانتینر اجرا می‌شود؛ ترافیک VLESS/Trojan WebSocket از bridge برنامه به Core محلی می‌رسد. HTTPS عمومی TCP/443 از edge میزبان یا Caddy ارائه می‌شود و UDP/443، REALITY، gRPC، Hysteria2 و TUIC در این نسخه فعال نیستند. وضعیت Deploy عمومی و اتصال واقعی v2rayNG باید جداگانه روی میزبان عمومی آزمایش شود.
