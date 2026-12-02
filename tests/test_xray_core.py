@@ -19,7 +19,7 @@ class XrayCoreConfigTests(unittest.TestCase):
             self.xhttp_uid: {"active": True, "protocol": "xhttp-stream-up"},
         }
         config = build_xray_config(links)
-        self.assertEqual(len(config["inbounds"]), 3)
+        self.assertEqual(len(config["inbounds"]), 4)
         vless = next(x for x in config["inbounds"] if x["protocol"] == "vless")
         trojan = next(x for x in config["inbounds"] if x["protocol"] == "trojan")
         self.assertEqual(vless["settings"]["clients"][0]["id"], self.vless_uid)
@@ -31,6 +31,12 @@ class XrayCoreConfigTests(unittest.TestCase):
         self.assertEqual(xhttp["port"], 10003)
         self.assertEqual(xhttp["streamSettings"]["network"], "xhttp")
         self.assertEqual(xhttp["streamSettings"]["xhttpSettings"]["mode"], "stream-up")
+        api = next(x for x in config["inbounds"] if x["tag"] == "api")
+        self.assertEqual(api["port"], 10085)
+        self.assertEqual(api["listen"], "127.0.0.1")
+        self.assertEqual(config["api"]["services"], ["StatsService"])
+        self.assertTrue(config["policy"]["levels"]["0"]["statsUserUplink"])
+        self.assertTrue(config["policy"]["levels"]["0"]["statsUserDownlink"])
 
     def test_disabled_users_are_not_in_core(self):
         self.assertEqual(
@@ -56,6 +62,25 @@ class XrayCoreConfigTests(unittest.TestCase):
     def test_invalid_uuid_is_never_added_to_core(self):
         config = build_xray_config({"not-a-uuid": {"active": True, "protocol": "vless-ws"}})
         self.assertEqual(config["inbounds"], [])
+
+    def test_stats_parser_returns_per_user_upload_and_download_counters(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import json
+        from xray_core import read_xray_user_traffic
+
+        payload = {"stat": [
+            {"name": "user>>>pompnet-" + self.xhttp_uid + ">>>traffic>>>uplink", "value": "123"},
+            {"name": "user>>>pompnet-" + self.xhttp_uid + ">>>traffic>>>downlink", "value": "456"},
+            {"name": "inbound>>>pompnet-xhttp-packet-up>>>traffic>>>uplink", "value": "999"},
+        ]}
+        with patch("xray_core.shutil.which", return_value="/usr/local/bin/xray"), \
+             patch("xray_core.Path.exists", return_value=True), \
+             patch("xray_core.subprocess.run", return_value=SimpleNamespace(
+                 returncode=0, stdout=json.dumps(payload), stderr=""
+             )):
+            totals = read_xray_user_traffic()
+        self.assertEqual(totals[self.xhttp_uid], {"uplink": 123, "downlink": 456})
 
     def test_inventory_lists_real_xray_listeners_for_all_supported_transports(self):
         links = {
