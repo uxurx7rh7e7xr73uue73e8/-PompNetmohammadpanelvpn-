@@ -778,7 +778,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>POMP NET MOHAMMAD · SUPER JINX ULTIMATE</title>
+<title>POMP NET MOHAMMAD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -3416,7 +3416,7 @@ body:after{{content:"";position:fixed;z-index:0;pointer-events:none;inset:-20%;b
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">SUPER JINX ULTIMATE</div></div>
+      <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">SECURE SUBSCRIPTION</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>
