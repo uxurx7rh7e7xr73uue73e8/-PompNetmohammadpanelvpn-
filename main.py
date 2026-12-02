@@ -1048,7 +1048,7 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
             proxies_yaml.append(f"""  - name: "{name}"
     type: hysteria2
     server: {server}
-    port: {int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "8444"))}
+    port: {int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "443"))}
     password: "{uid}"
     sni: {host}
     alpn: [h3]
