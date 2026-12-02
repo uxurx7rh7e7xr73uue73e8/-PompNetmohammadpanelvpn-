@@ -187,8 +187,10 @@ class PanelSmokeTests(unittest.TestCase):
             self.assertIn('id="pg-' + section + '"', DASHBOARD_HTML)
         self.assertIn('id="tg-token"', DASHBOARD_HTML)
         self.assertIn('id="representative-form"', DASHBOARD_HTML)
-        self.assertIn('id="news-form"', DASHBOARD_HTML)
+        self.assertNotIn('id="news-form"', DASHBOARD_HTML)
         self.assertIn('id="support-card-number"', DASHBOARD_HTML)
+        self.assertIn('آرشیو رسمی فقط‌خواندنی', DASHBOARD_HTML)
+        self.assertIn('شماره کارت قفل‌شده', DASHBOARD_HTML)
 
     def test_representative_and_support_api_routes_are_registered(self):
         from main import app
@@ -244,7 +246,7 @@ class PanelSmokeTests(unittest.TestCase):
         finally:
             app.dependency_overrides.pop(require_rep_auth, None)
 
-    def test_support_card_info_is_public_read_only_but_writes_require_admin(self):
+    def test_support_card_info_is_public_but_card_writes_are_locked_for_everyone(self):
         from main import app, require_auth
         public = self.client.get('/api/support-info')
         self.assertEqual(public.status_code, 200)
@@ -253,14 +255,10 @@ class PanelSmokeTests(unittest.TestCase):
         app.dependency_overrides[require_auth] = lambda: 'ci-admin'
         try:
             saved = self.client.post('/api/admin/support-card', json={'card_number':'1234567812345678'})
-            self.assertEqual(saved.status_code, 200)
-            visible = self.client.get('/api/support-info')
-            self.assertEqual(visible.status_code, 200)
-            self.assertEqual(visible.json()['card_number'], '1234567812345678')
+            self.assertEqual(saved.status_code, 403)
+            self.assertIn('قفل است', saved.json()['detail'])
         finally:
             app.dependency_overrides.pop(require_auth, None)
-            from main import SUPPORT_CARD_FILE
-            SUPPORT_CARD_FILE.unlink(missing_ok=True)
 
     def test_news_management_routes_are_registered_and_protected(self):
         from main import app, require_auth
@@ -275,21 +273,15 @@ class PanelSmokeTests(unittest.TestCase):
         try:
             archive = self.client.get('/api/admin/news')
             self.assertEqual(archive.status_code, 200)
-            self.assertFalse(archive.json().get('read_only'))
-            created = self.client.post('/api/admin/news', json={'title':'CI News Test','category':'تست','content':'This is a test announcement.'})
-            self.assertEqual(created.status_code, 200, created.text)
-            news_id = created.json()['news']['id']
-            edited = self.client.patch('/api/admin/news/' + news_id, json={'title':'CI News Updated','published':False})
-            self.assertEqual(edited.status_code, 200, edited.text)
-            self.assertFalse(edited.json()['news']['published'])
-            public = self.client.get('/api/news').json()['news']
-            self.assertFalse(any(x['id'] == news_id for x in public))
-            published = self.client.patch('/api/admin/news/' + news_id, json={'published':True})
-            self.assertEqual(published.status_code, 200)
-            self.assertTrue(any(x['id'] == news_id for x in self.client.get('/api/news').json()['news']))
-            deleted = self.client.delete('/api/admin/news/' + news_id)
-            self.assertEqual(deleted.status_code, 200)
-            self.assertEqual(self.client.delete('/api/admin/news/' + news_id).status_code, 404)
+            self.assertTrue(archive.json().get('read_only'))
+            before = dict(NEWS)
+            created = self.client.post('/api/admin/news', json={'title':'CI News Test','category':'تست','content':'This must be blocked.'})
+            self.assertEqual(created.status_code, 403)
+            edited = self.client.patch('/api/admin/news/pompnet-news-free-not-for-sale', json={'title':'Injected title'})
+            self.assertEqual(edited.status_code, 403)
+            deleted = self.client.delete('/api/admin/news/pompnet-news-free-not-for-sale')
+            self.assertEqual(deleted.status_code, 403)
+            self.assertEqual(NEWS, before)
             from pathlib import Path
             source = (Path(__file__).resolve().parents[1] / 'main.py').read_text(encoding='utf-8')
             self.assertIn('POMP NET MOHAMMAD رایگان است؛ نه برای فروش', source)
@@ -671,21 +663,26 @@ class PanelSmokeTests(unittest.TestCase):
                 backup = self.client.get("/api/backup")
                 self.assertEqual(backup.status_code, 200)
                 payload = backup.json()
-                for key in ("links", "subs", "representatives", "news", "support_card_number"):
+                for key in ("links", "subs", "representatives", "news"):
                     self.assertIn(key, payload)
+                self.assertNotIn("support_card_number", payload)
                 self.assertNotIn("token", payload["telegram"])
                 self.assertNotIn("never-export-this-token", backup.text)
 
-                # A legacy backup must not erase representative or news data it does not contain.
+                # Restore must never overwrite locked news, even if an old backup contains it.
                 legacy = self.client.post("/api/restore", json={
                     "links": {"legacy-link": {"label": "legacy"}},
                     "subs": {},
+                    "news": {"malicious-news": {"id": "malicious-news", "title": "Injected"}},
+                    "support_card_number": "9999999999999999",
                 })
                 self.assertEqual(legacy.status_code, 200, legacy.text)
                 self.assertIn("backup-rep", REPRESENTATIVES)
                 self.assertIn("backup-news", NEWS)
+                self.assertNotIn("malicious-news", NEWS)
+                self.assertFalse(legacy.json()["news_restored"])
+                self.assertFalse(legacy.json()["support_card_restored"])
 
-                # A full backup restores all included collections.
                 full = self.client.post("/api/restore", json=payload)
                 self.assertEqual(full.status_code, 200, full.text)
                 self.assertIn("backup-rep", REPRESENTATIVES)
