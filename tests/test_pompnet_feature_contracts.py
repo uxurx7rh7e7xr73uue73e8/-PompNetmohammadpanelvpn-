@@ -120,7 +120,7 @@ class PompNetFeatureContractTests(unittest.TestCase):
 
     def test_runtime_capabilities_distinguish_all_upstream_protocol_modes(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
-        for protocol in ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up",
+        for protocol in ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up",
                          "vmess", "vless-reality", "hysteria2", "tuic"):
             self.assertIn('"'+protocol+'"', source)
         pages = (ROOT / "pages.py").read_text(encoding="utf-8")
@@ -130,6 +130,11 @@ class PompNetFeatureContractTests(unittest.TestCase):
         self.assertIn("Xray Core را داخل کانتینر نصب و مدیریت می‌کند", pages)
         self.assertIn('"vmess": True', source)
         self.assertIn('"pompnet-vmess-ws"', (ROOT / "xray_core.py").read_text(encoding="utf-8"))
+        vmess_link = __import__("main").generate_config_link("11111111-2222-4333-8444-555555555555", "vpn.example", protocol="vmess-ws")
+        import base64, json
+        vmess_payload = json.loads(base64.b64decode(vmess_link.removeprefix("vmess://")))
+        self.assertEqual(vmess_payload["path"], "/xray/vmess")
+        self.assertEqual(vmess_payload["tls"], "tls")
 
     def test_pompnet_brand_is_used_in_generated_configs_and_storage(self):
         source = (ROOT / "main.py").read_text(encoding="utf-8")
