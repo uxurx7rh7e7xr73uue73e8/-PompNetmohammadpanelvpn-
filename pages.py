@@ -462,14 +462,14 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">admin / رمز اولیه در لاگ سرور</span>
+        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">ADMIN_tanel9990 / رمز تعریف‌شده در Secrets</span>
       </div>
 
       <form id="login-form">
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" value="admin" required autocomplete="username" autofocus>
+            <input type="text" id="username" value="ADMIN_tanel9990" required autocomplete="username" autofocus>
             <i class="ti ti-user input-icon"></i>
           </div>
         </div>
@@ -521,8 +521,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
   </div>
 
   <script>
-    let currentLang = localStorage.getItem('technamooz_lang') || 'en';
-    let currentTheme = localStorage.getItem('technamooz_theme') || 'dark';
+    let currentLang = localStorage.getItem('pompnet_lang') || 'en';
+    let currentTheme = localStorage.getItem('pompnet_theme') || 'dark';
 
     const translations = {
       en: {
@@ -1544,7 +1544,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
       <div class="cp-row">
         <div class="cp-block">
           <div class="cp-block-label"><i class="ti ti-id-badge-2"></i> شناسه کانفیگ</div>
-          <input class="cp-input-full" id="nl-label" placeholder="مثلاً: کاربر علی">
+          <input class="cp-input-full" id="nl-label" placeholder="مثلاً: POMP NET ✦ VIOLET PHANTOM">
           <div class="cp-mini-row">
             <input class="cp-input-full" id="nl-note" placeholder="یادداشت (اختیاری)">
           </div>
@@ -1961,7 +1961,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </section>
 </main>
 <script>
-let isDark=localStorage.getItem('technamooz-theme')!=='light';
+let isDark=localStorage.getItem('pompnet-theme')!=='light';
 function applyTheme(dark){
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   const icon=dark?'ti-sun':'ti-moon',label=dark?'تم روشن':'تم تاریک';
@@ -2041,7 +2041,7 @@ async function downloadBackup(){
     const r=await authF('/api/backup');
     if(!r.ok)throw new Error('backup failed');
     const blob=await r.blob(), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='technamooz-backup.json';a.click();URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(blob);a.download='pompnet-backup.json';a.click();URL.revokeObjectURL(a.href);
     toast('فایل پشتیبان دانلود شد','ok');
   }catch(e){toast('دانلود پشتیبان ناموفق بود','err')}
 }
@@ -2049,7 +2049,7 @@ async function exportActiveLinks(){
   try{
     const r=await authF('/api/links/export'), d=await r.json();
     const blob=new Blob([(d.links||[]).join('\\n')+'\\n'],{type:'text/plain;charset=utf-8'}), a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='technamooz-active-links.txt';a.click();URL.revokeObjectURL(a.href);
+    a.href=URL.createObjectURL(blob);a.download='pompnet-active-links.txt';a.click();URL.revokeObjectURL(a.href);
     toast(`${d.count||0} لینک export شد`,'ok');
   }catch(e){toast('Export لینک‌ها ناموفق بود','err')}
 }
@@ -2224,7 +2224,7 @@ async function loadLinks(){
   }catch(e){console.error(e)}
 }
 async function createLink(){
-  const label=document.getElementById('nl-label').value.trim()||'کانفیگ جدید';
+  const label=document.getElementById('nl-label').value.trim()||'POMP NET ✦ VIOLET PHANTOM';
   const val=document.getElementById('nl-val').value;
   const unit=document.getElementById('nl-unit').value;
   const exp=document.getElementById('nl-exp').value;
@@ -2963,7 +2963,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),tra
 const UUID_KEY='{uuid_key}';
 let savedPw='';
 
-let isDark=localStorage.getItem('technamooz-pub-theme')!=='light';
+let isDark=localStorage.getItem('pompnet-pub-theme')!=='light';
 function applyTheme(dark){{
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   document.getElementById('theme-icon').className='ti '+(dark?'ti-sun':'ti-moon');
