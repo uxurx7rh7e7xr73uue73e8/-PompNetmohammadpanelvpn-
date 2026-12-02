@@ -380,7 +380,7 @@ async def create_rep_session(rep_id: str) -> str:
 
 # ── Startup & Shutdown ────────────────────────────────────────────────────────
 async def _xray_xhttp_usage_accounting_loop():
-    """Account native XHTTP traffic from Xray StatsService and enforce quota/expiry."""
+    """Account native XHTTP, gRPC and REALITY traffic from Xray StatsService."""
     previous: dict[str, dict[str, int]] = {}
     blocked_applied: set[str] = set()
     while True:
@@ -393,7 +393,7 @@ async def _xray_xhttp_usage_accounting_loop():
                 xhttp_links = {
                     uid: dict(link) for uid, link in LINKS.items()
                     if isinstance(link, dict)
-                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up"}
+                    and link.get("protocol") in {"xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality"}
                 }
             if not xhttp_links:
                 previous.clear()
