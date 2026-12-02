@@ -67,7 +67,7 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
         proto = link.get("protocol")
         if proto in groups:
             if proto == "trojan-ws":
-                groups[proto].append({"password": uid, "email": "pompnet-" + uid[:8], "level": 0})
+                groups[proto].append({"password": uid, "email": "pompnet-" + uid, "level": 0})
             else:
                 groups[proto].append({"id": uid, "email": "pompnet-" + uid[:8], "level": 0})
 
@@ -106,7 +106,19 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
                 },
             })
 
+    if inbounds:
+        # Private StatsService endpoint; never published outside the container.
+        inbounds.append({
+            "tag": "api", "listen": "127.0.0.1", "port": 10085,
+            "protocol": "dokodemo-door",
+            "settings": {"address": "127.0.0.1"},
+        })
+
     routing_rules = []
+    if inbounds:
+        routing_rules.append({
+            "type": "field", "inboundTag": ["api"], "outboundTag": "api",
+        })
     if XRAY_TEST_ALLOW_LOOPBACK:
         # CI-only exception for the local TCP echo test; disabled in production by default.
         routing_rules.append({
@@ -119,6 +131,9 @@ def build_xray_config(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "access": str(DATA_DIR / "xray-access.log"),
             "error": str(DATA_DIR / "xray-error.log"),
         },
+        "api": {"tag": "api", "services": ["StatsService"]},
+        "stats": {},
+        "policy": {"levels": {"0": {"statsUserUplink": True, "statsUserDownlink": True}}},
         "inbounds": inbounds,
         "outbounds": [{"tag": "direct", "protocol": "freedom", "settings": {}}],
         "routing": {"domainStrategy": "AsIs", "rules": routing_rules},
@@ -130,6 +145,8 @@ def build_inbound_inventory(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
     config = build_xray_config(links)
     inventory = []
     for inbound in config["inbounds"]:
+        if inbound.get("tag") == "api":
+            continue
         clients = inbound["settings"].get("clients", [])
         stream = inbound["streamSettings"]
         network = stream["network"]
@@ -150,6 +167,39 @@ def build_inbound_inventory(links: dict[str, dict[str, Any]]) -> dict[str, Any]:
             "managed_by": "xray-core",
         })
     return {"inbounds": inventory, "application_transports": []}
+
+
+def read_xray_user_traffic() -> dict[str, dict[str, int]]:
+    """Read cumulative per-user counters from the private Xray StatsService API."""
+    binary = shutil.which(XRAY_BINARY) if os.path.sep not in XRAY_BINARY else XRAY_BINARY
+    if not binary or not Path(binary).exists():
+        return {}
+    result = subprocess.run(
+        [
+            binary, "api", "statsquery", "--server=127.0.0.1:10085",
+            "-pattern", "user>>>pompnet-", "-timeout", "3",
+        ],
+        capture_output=True, text=True, timeout=6,
+    )
+    if result.returncode:
+        raise RuntimeError((result.stderr or result.stdout or "Xray StatsService query failed")[-800:])
+    payload = json.loads(result.stdout or "{}")
+    totals: dict[str, dict[str, int]] = {}
+    for item in payload.get("stat", []):
+        name = str(item.get("name", ""))
+        parts = name.split(">>>")
+        if len(parts) != 4 or parts[0] != "user" or not parts[1].startswith("pompnet-"):
+            continue
+        uid = parts[1][len("pompnet-"):]
+        if not _valid_uuid(uid) or parts[2] != "traffic" or parts[3] not in {"uplink", "downlink"}:
+            continue
+        try:
+            value = max(0, int(item.get("value", 0)))
+        except (TypeError, ValueError):
+            continue
+        row = totals.setdefault(uid, {"uplink": 0, "downlink": 0})
+        row[parts[3]] = value
+    return totals
 
 def _write_config(config: dict[str, Any]) -> None:
     XRAY_CONFIG.parent.mkdir(parents=True, exist_ok=True)
