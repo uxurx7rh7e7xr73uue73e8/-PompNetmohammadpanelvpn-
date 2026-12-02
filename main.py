@@ -2782,6 +2782,7 @@ async def _xray_websocket_bridge(websocket: WebSocket, uid: str, inbound: str):
     transferred = 0
     try:
         upstream = await websockets.connect(target, max_size=None, ping_interval=20, close_timeout=3)
+        logger.info("Xray bridge connected uid=%s inbound=%s", uid[:8], inbound)
         async def account_and_check(data):
             nonlocal transferred
             size = len(data.encode() if isinstance(data, str) else data)
@@ -2805,9 +2806,11 @@ async def _xray_websocket_bridge(websocket: WebSocket, uid: str, inbound: str):
                     data = event.get("text") or ""
                 if data:
                     await account_and_check(data)
+                    logger.debug("Xray bridge client->core uid=%s bytes=%d", uid[:8], len(data))
                     await upstream.send(data)
         async def core_to_client():
             async for data in upstream:
+                logger.debug("Xray bridge core->client uid=%s bytes=%d", uid[:8], len(data))
                 await account_and_check(data)
                 if isinstance(data, str):
                     await websocket.send_text(data)
