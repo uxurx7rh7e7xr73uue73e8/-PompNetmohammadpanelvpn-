@@ -409,8 +409,8 @@ async def startup():
     # Add the three official launch posts once. Existing news and admin-created posts are preserved.
     official_posts = [
         {
-            "id": "pompnet-news-super-jinx-identity",
-            "title": "SUPER JINX؛ امضای تازه POMP NET",
+            "id": "pompnet-news-identity",
+            "title": "POMP NET MOHAMMAD؛ به‌روزرسانی پنل",
             "category": "هویت و تجربه کاربری",
             "content": "هویت بصری مشکی و بنفش نئونی، حرکت‌های ظریف و طراحی واکنش‌گرا برای تجربه‌ای یکپارچه در ورود، داشبورد و صفحات اشتراک توسعه داده شده‌اند.",
         },
@@ -558,11 +558,11 @@ def generate_config_label() -> str:
     sequence = max(1, len(LINKS) + 1)
     while sequence < 1_000_000:
         stem = CONFIG_NAME_STEMS[(sequence - 1) % len(CONFIG_NAME_STEMS)]
-        candidate = f"👑 POMP NET MOHAMMAD • SUPER JINX • {stem}-{sequence:03d}"
+        candidate = f"👑 POMP NET MOHAMMAD • {stem}-{sequence:03d}"
         if candidate.casefold() not in used:
             return candidate
         sequence += 1
-    return f"👑 POMP NET MOHAMMAD • SUPER JINX • NODE-{secrets.token_hex(4).upper()}"
+    return f"👑 POMP NET MOHAMMAD • NODE-{secrets.token_hex(4).upper()}"
 
 def generate_uuid() -> str:
     h = secrets.token_hex(16)
@@ -576,7 +576,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "POMP NET MOHAMMAD | SUPER JINX",
+    remark: str = "POMP NET MOHAMMAD",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
@@ -646,7 +646,7 @@ def vless_link_for_link(link: dict, uid: str, host: str) -> str:
     return generate_config_link(
         uid,
         host,
-        remark=f"POMP NET MOHAMMAD • SUPER JINX • {link.get('label', '')}",
+        remark=f"POMP NET MOHAMMAD • {link.get('label', '')}",
         protocol=proto,
         fingerprint=link.get("fingerprint"),
         alpn=link.get("alpn"),
@@ -858,13 +858,13 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
 
 
 # ── Subscription Formats Generators (Clash & Sing-box) ─────────────────────────
-def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD • SUPER JINX") -> str:
+def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD") -> str:
     proxies_yaml = []
     proxy_names = []
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        name = f"POMP NET MOHAMMAD • SUPER JINX - {link.get('label', 'Node')} ({proto})"
+        name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
@@ -969,7 +969,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        tag = f"POMP NET MOHAMMAD • SUPER JINX - {link.get('label', 'Node')} ({proto})"
+        tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
@@ -1622,7 +1622,7 @@ async def download_backup(_=Depends(require_auth)):
             "representatives": dict(REPRESENTATIVES),
             "news": dict(NEWS),
             "telegram": {k: v for k, v in BOT_SETTINGS.items() if k != "token"},
-            "author": "POMP NET MOHAMMAD · SUPER JINX",
+            "author": "POMP NET MOHAMMAD",
         }
     content = json.dumps(data, ensure_ascii=False, indent=2)
     filename = f"pompnetmohammad_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -1688,7 +1688,7 @@ async def subscription_portal(uuid: str, request: Request):
     async with LINKS_LOCK:
         if uuid not in LINKS:
             raise HTTPException(status_code=404, detail="اشتراک یافت نشد")
-    # Reuse the same live SUPER JINX page for an individual config.
+    # Reuse the same live POMP NET page for an individual config.
     from pages import get_public_page_html
     return HTMLResponse(content=get_public_page_html(uuid))
 
@@ -1765,7 +1765,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
     if not sub:
         raise HTTPException(status_code=404, detail="Group not found")
 
-    # Browser visitors should reach the branded subscription portal first.
+    # Browser visitors should reach the POMP NET subscription portal first.
     # The portal's JSON endpoint enforces the subscription password and reveals
     # no configurations until the correct password is supplied.
     if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
@@ -2615,7 +2615,7 @@ async def representative_login_page(request: Request):
     async with REP_SESSIONS_LOCK:
         session = REP_SESSIONS.get(token or "")
         if session and session[1] >= time.time(): return RedirectResponse("/representative")
-    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود نمایندگان POMP NET</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:20px}.card{width:min(440px,100%);padding:30px;border:1px solid #7134bd;border-radius:24px;background:linear-gradient(145deg,#171021,#09070d);box-shadow:0 20px 70px #000}h1{color:#bd8cff}p{color:#c6b7d8;line-height:2}input,button{width:100%;padding:15px;margin-top:12px;border-radius:12px;border:1px solid #55406d;background:#100b19;color:white}button{background:#7628d8;font-weight:bold;cursor:pointer}#err{color:#ff7777}</style><main class="card"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>ورود اختصاصی نمایندگان</h1><p>دسترسی امن همکاران تأییدشده شبکه POMP NET.</p><form id="f"><input id="u" autocomplete="username" placeholder="نام کاربری" required><input id="p" type="password" autocomplete="current-password" placeholder="رمز عبور" required><button>ورود به پنل نمایندگی</button></form><div id="err"></div></main><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const r=await fetch("/api/representative/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});const d=await r.json();if(r.ok)location.href="/representative";else document.getElementById("err").textContent=d.detail||"ورود ناموفق بود"};</script></html>"""
+    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود نمایندگان POMP NET</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:20px}.card{width:min(440px,100%);padding:30px;border:1px solid #7134bd;border-radius:24px;background:linear-gradient(145deg,#171021,#09070d);box-shadow:0 20px 70px #000}h1{color:#bd8cff}p{color:#c6b7d8;line-height:2}input,button{width:100%;padding:15px;margin-top:12px;border-radius:12px;border:1px solid #55406d;background:#100b19;color:white}button{background:#7628d8;font-weight:bold;cursor:pointer}#err{color:#ff7777}</style><main class="card"><small>POMP NET MOHAMMAD</small><h1>ورود اختصاصی نمایندگان</h1><p>دسترسی امن همکاران تأییدشده شبکه POMP NET.</p><form id="f"><input id="u" autocomplete="username" placeholder="نام کاربری" required><input id="p" type="password" autocomplete="current-password" placeholder="رمز عبور" required><button>ورود به پنل نمایندگی</button></form><div id="err"></div></main><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const r=await fetch("/api/representative/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});const d=await r.json();if(r.ok)location.href="/representative";else document.getElementById("err").textContent=d.detail||"ورود ناموفق بود"};</script></html>"""
     return HTMLResponse(page)
 
 @app.get("/representative", response_class=HTMLResponse)
@@ -2637,7 +2637,7 @@ button{background:#7628d8;font-weight:700;cursor:pointer}button:disabled{opacity
 @media(max-width:600px){body{padding:10px}.card{padding:14px;border-radius:16px}.row button{flex:1}}
 </style>
 <main class="wrap">
-<header class="brand"><div><b>POMP NET MOHAMMAD · SUPER JINX</b><h1>پنل اختصاصی نمایندگی</h1><div class="muted">هر نماینده فقط به داده‌ها و کانفیگ‌های متعلق به حساب خودش دسترسی دارد.</div></div><button id="logout" style="max-width:130px">خروج امن</button></header>
+<header class="brand"><div><b>POMP NET MOHAMMAD</b><h1>پنل اختصاصی نمایندگی</h1><div class="muted">هر نماینده فقط به داده‌ها و کانفیگ‌های متعلق به حساب خودش دسترسی دارد.</div></div><button id="logout" style="max-width:130px">خروج امن</button></header>
 <section class="card" id="profile">در حال دریافت اطلاعات حساب...</section>
 <section class="card"><h2>امنیت حساب نمایندگی</h2><p class="muted">رمز اختصاصی خود را تغییر دهید؛ حداقل ۱۲ نویسه لازم است.</p><form id="rep-password-form" class="grid"><label>رمز فعلی<input id="rep-current-password" type="password" autocomplete="current-password" required></label><label>رمز جدید<input id="rep-new-password" type="password" autocomplete="new-password" minlength="12" required></label><label>تکرار رمز جدید<input id="rep-confirm-password" type="password" autocomplete="new-password" minlength="12" required></label><button type="submit">تغییر رمز عبور</button></form></section>
 <section class="card" id="rep-configs" hidden><h2>مدیریت کانفیگ‌های اختصاصی</h2><form id="rep-config-form" class="grid">
