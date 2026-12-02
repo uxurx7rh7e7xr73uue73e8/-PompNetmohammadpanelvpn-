@@ -19,7 +19,7 @@ class XrayCoreConfigTests(unittest.TestCase):
             self.xhttp_uid: {"active": True, "protocol": "xhttp-stream-up"},
         }
         config = build_xray_config(links)
-        self.assertEqual(len(config["inbounds"]), 2)
+        self.assertEqual(len(config["inbounds"]), 3)
         vless = next(x for x in config["inbounds"] if x["protocol"] == "vless")
         trojan = next(x for x in config["inbounds"] if x["protocol"] == "trojan")
         self.assertEqual(vless["settings"]["clients"][0]["id"], self.vless_uid)
@@ -27,6 +27,10 @@ class XrayCoreConfigTests(unittest.TestCase):
         self.assertEqual(vless["listen"], "127.0.0.1")
         self.assertEqual(vless["port"], 10000)
         self.assertEqual(trojan["port"], 10001)
+        xhttp = next(x for x in config["inbounds"] if x["tag"] == "pompnet-xhttp-stream-up")
+        self.assertEqual(xhttp["port"], 10003)
+        self.assertEqual(xhttp["streamSettings"]["network"], "xhttp")
+        self.assertEqual(xhttp["streamSettings"]["xhttpSettings"]["mode"], "stream-up")
 
     def test_disabled_users_are_not_in_core(self):
         self.assertEqual(
@@ -46,7 +50,7 @@ class XrayCoreConfigTests(unittest.TestCase):
         config = build_xray_config({"not-a-uuid": {"active": True, "protocol": "vless-ws"}})
         self.assertEqual(config["inbounds"], [])
 
-    def test_inventory_lists_real_xray_listeners_and_separates_xhttp_bridge(self):
+    def test_inventory_lists_real_xray_listeners_for_all_supported_transports(self):
         links = {
             self.vless_uid: {"active": True, "protocol": "vless-ws"},
             self.trojan_uid: {"active": True, "protocol": "trojan-ws"},
@@ -55,16 +59,16 @@ class XrayCoreConfigTests(unittest.TestCase):
         }
         inventory = build_inbound_inventory(links)
         self.assertEqual({x["tag"] for x in inventory["inbounds"]}, {
-            "pompnet-vless-ws", "pompnet-trojan-ws"
+            "pompnet-vless-ws", "pompnet-trojan-ws", "pompnet-xhttp-packet-up"
         })
-        self.assertEqual(
-            {x["tag"] for x in inventory["application_transports"]},
-            {"pompnet-xhttp-packet-up", "pompnet-xhttp-stream-up"},
-        )
-        packet = next(x for x in inventory["application_transports"] if x["tag"] == "pompnet-xhttp-packet-up")
+        packet = next(x for x in inventory["inbounds"] if x["tag"] == "pompnet-xhttp-packet-up")
         self.assertEqual(packet["active_users"], 1)
-        self.assertEqual(packet["managed_by"], "fastapi-xhttp-bridge")
-        self.assertIn("bridge برنامه", packet["note"])
+        self.assertEqual(packet["port"], 10002)
+        self.assertEqual(packet["transport"], "xhttp")
+        self.assertEqual(packet["mode"], "packet-up")
+        self.assertEqual(packet["managed_by"], "xray-core")
+        self.assertEqual(inventory["application_transports"], [])
+
 
 
 if __name__ == "__main__":
