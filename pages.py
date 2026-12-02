@@ -2921,16 +2921,16 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 
 
 /* POMP NET MOHAMMAD — signature violet subscription experience */
-body{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.14),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}
-.brand{position:relative;padding:18px 20px;border:1px solid rgba(169,105,255,.25);border-radius:24px;background:linear-gradient(135deg,rgba(30,18,48,.92),rgba(12,10,19,.88));box-shadow:0 18px 55px rgba(0,0,0,.35),0 0 34px rgba(139,53,255,.12);backdrop-filter:blur(22px)}
-.brand:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 35%,rgba(139,53,255,.07))}
-.brand-img{border:1px solid rgba(190,145,255,.55)!important;box-shadow:0 0 0 5px rgba(139,53,255,.08),0 0 34px rgba(139,53,255,.42)!important}
-.brand-name{letter-spacing:.04em;text-shadow:0 0 22px rgba(176,125,255,.35)}
-.card,.sub-card,.usage-card,.cfg-card{border-color:rgba(169,105,255,.2)!important;box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)!important;backdrop-filter:blur(18px)}
-.btn-primary,.btn-p,.copy-all-btn{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.3)!important}
-.progress,.usage-bar,.ubar-f{background:linear-gradient(90deg,#6f2bd6,#bd8cff)!important}
-@keyframes pompGlow{0%,100%{box-shadow:0 0 22px rgba(139,53,255,.12)}50%{box-shadow:0 0 36px rgba(139,53,255,.25)}}
-.brand,.sub-card{animation:pompGlow 6s ease-in-out infinite}
+body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.14),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}}
+.brand{{position:relative;padding:18px 20px;border:1px solid rgba(169,105,255,.25);border-radius:24px;background:linear-gradient(135deg,rgba(30,18,48,.92),rgba(12,10,19,.88));box-shadow:0 18px 55px rgba(0,0,0,.35),0 0 34px rgba(139,53,255,.12);backdrop-filter:blur(22px)}}
+.brand:after{{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.07),transparent 35%,rgba(139,53,255,.07))}}
+.brand-img{{border:1px solid rgba(190,145,255,.55)!important;box-shadow:0 0 0 5px rgba(139,53,255,.08),0 0 34px rgba(139,53,255,.42)!important}}
+.brand-name{{letter-spacing:.04em;text-shadow:0 0 22px rgba(176,125,255,.35)}}
+.card,.sub-card,.usage-card,.cfg-card{{border-color:rgba(169,105,255,.2)!important;box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035)!important;backdrop-filter:blur(18px)}}
+.btn-primary,.btn-p,.copy-all-btn{{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.3)!important}}
+.progress,.usage-bar,.ubar-f{{background:linear-gradient(90deg,#6f2bd6,#bd8cff)!important}}
+@keyframes pompGlow{{0%,100%{{box-shadow:0 0 22px rgba(139,53,255,.12)}}50%{{box-shadow:0 0 36px rgba(139,53,255,.25)}}}}
+.brand,.sub-card{{animation:pompGlow 6s ease-in-out infinite}}
 </style>
 </head>
 <body>
