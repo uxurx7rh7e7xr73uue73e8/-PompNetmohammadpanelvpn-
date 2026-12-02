@@ -64,7 +64,7 @@ class XrayCoreConfigTests(unittest.TestCase):
         packet = next(x for x in inventory["application_transports"] if x["tag"] == "pompnet-xhttp-packet-up")
         self.assertEqual(packet["active_users"], 1)
         self.assertEqual(packet["managed_by"], "fastapi-xhttp-bridge")
-        self.assertIn("not an inbound", packet["note"].lower())
+        self.assertIn("bridge برنامه", packet["note"])
 
 
 if __name__ == "__main__":
