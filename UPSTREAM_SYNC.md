@@ -14,6 +14,7 @@
 | انتقال XHTTP | `xhttp_siz10.py` | مسیرهای packet-up و stream-up |
 | محدودیت سرعت و IP | `speed_limit.py` | Token Bucket و ردیابی IP فعال |
 | ربات تلگرام | `telegram_bot.py` | عملیات مدیریتی مجاز از طریق Telegram |
+| مدیریت Xray Core | `xray_core.py` | ساخت تنظیمات VLESS/Trojan از لینک‌های پنل، اعتبارسنجی config و اجرای/توقف فرایند Xray |
 | وابستگی‌ها | `requirements.txt` | کتابخانه‌های لازم برنامه |
 
 این فایل‌ها با حفظ ساختار و ارتباط داخلی برنامه نگهداری شده‌اند؛ جایگزین‌کردن کورکورانهٔ آن‌ها با نسخهٔ خام upstream می‌تواند سفارشی‌سازی‌ها، اصلاحات امنیتی و سازگاری‌های افزوده‌شده را حذف کند.
@@ -26,12 +27,16 @@
 - تنظیمات Docker و Caddy برای HTTPS وب در استقرار VPS.
 - پیکربندی Railway و health check.
 - تست‌های regression و تست انتقال VLESS WebSocket به TCP echo محلی در CI.
+- نصب Xray Core رسمی در Docker برای معماری‌های amd64/arm64؛ همگام‌سازی کاربران فعال VLESS/Trojan با lifecycle لینک‌های پنل؛ WebSocket bridge از FastAPI به inboundهای محلی Xray؛ API وضعیت هسته و تست اجرای واقعی فرایند Xray داخل کانتینر production.
 
 ## مرزهای فنی مهم
 
-وجود handler انتقال در Python به‌معنی وجود Xray Core یا sing-box Core مستقل نیست. این مخزن در وضعیت فعلی نباید به‌عنوان پنل دارای هستهٔ مستقل Xray معرفی شود، مگر آنکه نصب/اجرای core، تولید پیکربندی، مدیریت lifecycle، همگام‌سازی کاربران و reload واقعی آن پیاده‌سازی و آزمایش شود.
-
-همچنین پورت HTTPS وب (مانند TCP/443 در Caddy یا پورت عمومی Railway) با listener اختصاصی VPN یکی نیست. موفقیت build یا تست محلی، اتصال عمومی VPN یا موفقیت import در v2rayNG را ثابت نمی‌کند.
+- Xray Core در Docker نصب و اجرا می‌شود. کاربران VLESS و Trojan از داده‌های پایدار پنل به config هسته تبدیل می‌شوند و عملیات ایجاد، ویرایش، فعال‌سازی و حذف لینک‌ها باعث sync مجدد config می‌شود.
+- inboundهای Xray فقط روی loopback کانتینر گوش می‌دهند. WebSocket bridge در FastAPI ورودی عمومی را به inbound محلی متصل می‌کند؛ بنابراین TLS/HTTPS عمومی باید توسط Railway edge یا Caddy ارائه شود.
+- سقف حجم از payloadهای WebSocket در bridge اعمال می‌شود؛ این شمارش معادل شمارندهٔ دقیق لایهٔ شبکه نیست. محدودیت IP و سرعت relay قدیمی به‌صورت خودکار به Xray منتقل نشده‌اند.
+- XHTTP همچنان توسط handlerهای Python همین پروژه ارائه می‌شود. REALITY، gRPC، Hysteria2، TUIC و UDP/443 در این نسخه ادعا یا فعال نشده‌اند.
+- CI نصب و اجرای فرایند Xray داخل کانتینر، اعتبار config، smoke tests و Docker build را بررسی می‌کند. این آزمایش‌ها اثبات اتصال اینترنتی عمومی یا import موفق در v2rayNG نیستند؛ آن تست به دامنه و استقرار زنده نیاز دارد.
+- HTTPS وب روی TCP/443 با listener مستقل UDP/443 یکی نیست. برای اتصال نهایی باید دامنه، TLS، WebSocket و مسیر subscription روی میزبان عمومی بررسی شوند.
 
 ## لایسنس و انتساب
 
