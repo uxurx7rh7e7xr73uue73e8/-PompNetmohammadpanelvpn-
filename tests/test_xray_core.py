@@ -1,22 +1,71 @@
 import unittest
-from xray_core import build_xray_config
+from datetime import datetime, timedelta, timezone
+
+from xray_core import build_inbound_inventory, build_xray_config
+
 
 class XrayCoreConfigTests(unittest.TestCase):
+    def setUp(self):
+        self.vless_uid = "11111111-2222-4333-8444-555555555555"
+        self.trojan_uid = "22222222-2222-4333-8444-555555555555"
+        self.disabled_uid = "33333333-2222-4333-8444-555555555555"
+        self.xhttp_uid = "44444444-2222-4333-8444-555555555555"
+
     def test_active_vless_and_trojan_users_are_rendered(self):
         links = {
-            "11111111-2222-4333-8444-555555555555":{"active":True,"protocol":"vless-ws"},
-            "22222222-2222-4333-8444-555555555555":{"active":True,"protocol":"trojan-ws"},
-            "33333333-2222-4333-8444-555555555555":{"active":False,"protocol":"vless-ws"},
-            "44444444-2222-4333-8444-555555555555":{"active":True,"protocol":"xhttp-stream-up"},
+            self.vless_uid: {"active": True, "protocol": "vless-ws"},
+            self.trojan_uid: {"active": True, "protocol": "trojan-ws"},
+            self.disabled_uid: {"active": False, "protocol": "vless-ws"},
+            self.xhttp_uid: {"active": True, "protocol": "xhttp-stream-up"},
         }
         config = build_xray_config(links)
-        self.assertEqual(len(config["inbounds"]),2)
-        vless = next(x for x in config["inbounds"] if x["protocol"]=="vless")
-        trojan = next(x for x in config["inbounds"] if x["protocol"]=="trojan")
-        self.assertEqual(vless["settings"]["clients"][0]["id"],"11111111-2222-4333-8444-555555555555")
-        self.assertEqual(trojan["settings"]["clients"][0]["password"],"22222222-2222-4333-8444-555555555555")
-        self.assertEqual(vless["listen"],"127.0.0.1")
-    def test_disabled_users_are_not_in_core(self):
-        self.assertEqual(build_xray_config({"11111111-2222-4333-8444-555555555555":{"active":False,"protocol":"vless-ws"}})["inbounds"],[])
+        self.assertEqual(len(config["inbounds"]), 2)
+        vless = next(x for x in config["inbounds"] if x["protocol"] == "vless")
+        trojan = next(x for x in config["inbounds"] if x["protocol"] == "trojan")
+        self.assertEqual(vless["settings"]["clients"][0]["id"], self.vless_uid)
+        self.assertEqual(trojan["settings"]["clients"][0]["password"], self.trojan_uid)
+        self.assertEqual(vless["listen"], "127.0.0.1")
+        self.assertEqual(vless["port"], 10000)
+        self.assertEqual(trojan["port"], 10001)
 
-if __name__ == "__main__": unittest.main()
+    def test_disabled_users_are_not_in_core(self):
+        self.assertEqual(
+            build_xray_config({self.disabled_uid: {"active": False, "protocol": "vless-ws"}})["inbounds"],
+            [],
+        )
+
+    def test_expired_and_exhausted_users_are_not_written_to_xray(self):
+        expired = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
+        links = {
+            self.vless_uid: {"active": True, "protocol": "vless-ws", "expires_at": expired},
+            self.trojan_uid: {"active": True, "protocol": "trojan-ws", "limit_bytes": 100, "used_bytes": 100},
+        }
+        self.assertEqual(build_xray_config(links)["inbounds"], [])
+
+    def test_invalid_uuid_is_never_added_to_core(self):
+        config = build_xray_config({"not-a-uuid": {"active": True, "protocol": "vless-ws"}})
+        self.assertEqual(config["inbounds"], [])
+
+    def test_inventory_lists_real_xray_listeners_and_separates_xhttp_bridge(self):
+        links = {
+            self.vless_uid: {"active": True, "protocol": "vless-ws"},
+            self.trojan_uid: {"active": True, "protocol": "trojan-ws"},
+            self.xhttp_uid: {"active": True, "protocol": "xhttp-packet-up"},
+            self.disabled_uid: {"active": False, "protocol": "xhttp-stream-up"},
+        }
+        inventory = build_inbound_inventory(links)
+        self.assertEqual({x["tag"] for x in inventory["inbounds"]}, {
+            "pompnet-vless-ws", "pompnet-trojan-ws"
+        })
+        self.assertEqual(
+            {x["tag"] for x in inventory["application_transports"]},
+            {"pompnet-xhttp-packet-up", "pompnet-xhttp-stream-up"},
+        )
+        packet = next(x for x in inventory["application_transports"] if x["tag"] == "pompnet-xhttp-packet-up")
+        self.assertEqual(packet["active_users"], 1)
+        self.assertEqual(packet["managed_by"], "fastapi-xhttp-bridge")
+        self.assertIn("not an inbound", packet["note"].lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
