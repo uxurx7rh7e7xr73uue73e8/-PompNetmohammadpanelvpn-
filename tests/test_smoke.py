@@ -398,7 +398,7 @@ class PanelSmokeTests(unittest.TestCase):
             portal = self.client.get(f"/portal/{uid}")
             self.assertEqual(portal.status_code, 200)
             self.assertIn("POMP NET MOHAMMAD", portal.text)
-            self.assertNotIn("SUPER JINX", portal.text)
+            self.assertIn("SUPER JINX ULTIMATE", portal.text)
             self.assertIn("کپی لینک ساب", portal.text)
             data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
             self.assertEqual(data.status_code, 200)
