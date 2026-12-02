@@ -190,7 +190,7 @@ def read_xray_user_traffic() -> dict[str, dict[str, int]]:
         parts = name.split(">>>")
         if len(parts) != 4 or parts[0] != "user" or not parts[1].startswith("pompnet-"):
             continue
-        uid = parts[1][7:]
+        uid = parts[1][len("pompnet-"):]
         if not _valid_uuid(uid) or parts[2] != "traffic" or parts[3] not in {"uplink", "downlink"}:
             continue
         try:
