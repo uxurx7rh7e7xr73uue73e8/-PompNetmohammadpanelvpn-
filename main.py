@@ -537,11 +537,11 @@ def generate_config_label() -> str:
     sequence = max(1, len(LINKS) + 1)
     while sequence < 1_000_000:
         stem = CONFIG_NAME_STEMS[(sequence - 1) % len(CONFIG_NAME_STEMS)]
-        candidate = f"👑 POMP NET • {stem}-{sequence:03d}"
+        candidate = f"👑 POMP NET MOHAMMAD • {stem}-{sequence:03d}"
         if candidate.casefold() not in used:
             return candidate
         sequence += 1
-    return f"👑 POMP NET • NODE-{secrets.token_hex(4).upper()}"
+    return f"👑 POMP NET MOHAMMAD • NODE-{secrets.token_hex(4).upper()}"
 
 def generate_uuid() -> str:
     h = secrets.token_hex(16)
@@ -555,7 +555,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "MOHAMMAD | POMP NET",
+    remark: str = "POMP NET MOHAMMAD",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
@@ -2217,7 +2217,7 @@ async def make_link(
         fp = DEFAULT_FINGERPRINT
 
     link_data = {
-        "label": (label or generate_config_label()).strip(),
+        "label": (lambda value: value if value.casefold().startswith("pomp net mohammad") else f"👑 POMP NET MOHAMMAD • {value}")((label or generate_config_label()).strip()),
         "active": True,
         "created_at": datetime.now().isoformat(),
         "used_bytes": 0,
@@ -2306,7 +2306,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
 async def create_link(request: Request, _=Depends(require_auth)):
     body = await request.json()
     uid, link_data = await make_link(
-        label=str(body.get("label", "کانفیگ جدید")).strip(),
+        label=str(body.get("label", "")).strip() or generate_config_label(),
         limit_value=float(body.get("limit_value", 0) or 0),
         limit_unit=str(body.get("limit_unit", "GB")),
         expires_days=float(body.get("expires_days", 0) or 0),
