@@ -1,56 +1,54 @@
-# POMP NET MOHAMMAD — گزارش فنی و ممیزی همگام‌سازی Technamooz
+# POMP NET MOHAMMAD — گزارش همگام‌سازی با پنل مرجع Technamooz
 
-آخرین ممیزی مستقیم فایل‌ها: 2026-12-02  
-شاخه هر دو مخزن: `main`
+آخرین بررسی مستقیم: 2026-12-02  
+شاخه مرجع: `main`  
+Commit مرجع ثبت‌شده برای این بررسی: `ea66728bc6192579188a1d49993b990f444be2c9`
 
-## مخزن مرجع
+## اصل ادغام
 
-- upstream: https://github.com/technamooz/Panel_Technamooz_VPN
-- نسخه POMP NET: https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/tree/main
-- چارچوب پایه: Python / FastAPI
+پایه برنامه همان پروژه [technamooz/Panel_Technamooz_VPN](https://github.com/technamooz/Panel_Technamooz_VPN) است؛ پنل جایگزین از صفر ساخته نشده است. ماژول‌های اصلی FastAPI، صفحات، relay، محدودکننده سرعت، ربات تلگرام و XHTTP در ریشه مخزن حفظ شده‌اند. تغییرات اختصاصی POMP NET به‌صورت لایه توسعه روی آن‌ها قرار گرفته‌اند.
 
-## مقایسه مستقیم فایل‌های اصلی
+مخزن سفارشی: https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-
 
-محتوای هر فایل از هر دو شاخه `main` مستقیماً دریافت شد. ستون طول، تعداد نویسه‌های محتوای UTF-8 پس از دریافت است؛ این عدد اندازه بایتی نیست. SHAها شناسه blob همان نسخه فایل در زمان ممیزی هستند.
+## بررسی سازگاری مسیرهای اصلی
 
-| فایل | upstream نویسه | POMP NET نویسه | SHA blob نسخه POMP NET |
-|---|---:|---:|---|
-| `main.py` | 54,817 | 131,983 | `6b56fb1d6e3f1b69a9e87aee5eef8058df6bd789` |
-| `pages.py` | 432,983 | 487,315 | `c75bb787ffd5ae2ef8e95e46928632259430fbe0` |
-| `relay_vless.py` | 10,840 | 11,263 | `9976a1e4ce89fc01129b62f6d7410af6b709089e` |
-| `speed_limit.py` | 3,156 | 3,178 | `ec2baa5ef33f84d43fad642b1e647d8d67d800b5` |
-| `telegram_bot.py` | 48,887 | 48,923 | `6fa2927dabe8782d106d700ef99ab0301dd8eae6` |
-| `xhttp_siz10.py` | 17,226 | 17,249 | `9880616dcc18b1344d32d2f66359f7d695ba7e68` |
+در بررسی مستقیم سورس `main.py` مرجع، ۳۴ مسیر HTTP/WebSocket ثبت‌شده استخراج شد. تمام ۳۴ مسیر در نسخه POMP NET نیز موجودند. نسخه سفارشی علاوه بر آن‌ها مسیرهای مدیریتی و runtime بیشتری دارد.
 
-SHA فایل‌های upstream در همان ترتیب:
-- `main.py`: `42e9d2cffb2c96ffb70ff60c40d17f7b1d84a348`
-- `pages.py`: `5cf93860ddeb45057515d2e7ec634019d1162d36`
-- `relay_vless.py`: `a55ea185718bc6e9ad7cd2a7e6dba8af1c2527c5`
-- `speed_limit.py`: `726860647b5587e0999efc2dbe5a1e7a146b00df`
-- `telegram_bot.py`: `b64e91ddcf04297a8330d4613389f7a13038713d`
-- `xhttp_siz10.py`: `c0fc4635e647e34e1e0ebcb530d4a8add39dcff7`
+این بررسی اکنون به تست خودکار `tests/test_upstream_compatibility.py` تبدیل شده است تا حذف ناخواسته مسیرهای اصلی در تغییرات بعدی CI را قرمز کند. تست مسیرها و تست callableها بررسی سورس هستند؛ جایگزین تست end-to-end شبکه نیستند.
 
-## نتیجه ممیزی
+## اجزای اصلی حفظ‌شده
 
-- هر شش ماژول اصلی بالا در شاخه `main` نسخه POMP NET وجود دارند.
-- فایل‌های POMP NET با upstream یکسانِ بایت‌به‌بایت نیستند؛ آن‌ها نسخه‌های سفارشی‌شده/گسترش‌یافته‌اند. بزرگ‌تر بودن فایل به‌تنهایی اثبات حفظ همه رفتارهای upstream نیست.
-- `requirements.txt` در دو مخزن در زمان بررسی محتوای یکسان داشت.
-- `Procfile` نسخه POMP NET اجرای `docker-entrypoint.sh` را انتخاب می‌کند؛ upstream مستقیماً Uvicorn را اجرا می‌کند. این تفاوت عمدی و مرتبط با راه‌اندازی Docker/Xray است.
-- `railway.json` نسخه POMP NET از Dockerfile استفاده می‌کند و دستور شروع اختصاصی دارد؛ نسخه upstream این تنظیمات Docker را ندارد.
+- `main.py`: برنامه FastAPI، احراز هویت مدیر، کاربران، کانفیگ‌ها، گروه‌های اشتراک، بکاپ/بازیابی و APIهای اصلی
+- `pages.py`: ورود، داشبورد و صفحات عمومی اشتراک
+- `relay_vless.py`: تونل WebSocket و relay
+- `speed_limit.py`: محدودیت سرعت و IP
+- `telegram_bot.py`: ربات تلگرام
+- `xhttp_siz10.py`: مسیرهای XHTTP
+- `requirements.txt`, `Procfile`, `railway.json` و `LICENSE`
 
-## توسعه‌های اختصاصی نسخه POMP NET
+## توسعه‌های POMP NET
 
-- برند رابط: **POMP NET MOHAMMAD**؛ پوسته فارسی/RTL با تم مشکی و بنفش.
-- فایل‌های Docker، Caddy و Xray Core برای مسیرهای حمل‌ونقل پشتیبانی‌شده.
-- APIها و همگام‌سازی state پنل با پیکربندی Xray.
-- تست‌های CI و تست‌های قراردادی/یکپارچگی در مخزن.
+- برند و پوسته فارسی RTL با تم مشکی و بنفش نئونی
+- تصویر لوگوی اختصاصی و صفحه ورود/داشبورد سفارشی
+- Xray Core مستقل برای listenerهای native و مدیریت کاربران
+- sing-box مستقل برای Hysteria2 و TUIC
+- Docker، Caddy و پیکربندی استقرار VPS با TLS
+- مدیریت نمایندگان و دسترسی‌های محدودشده در API
+- تست‌های رگرسیون برای مسیرهای upstream و قابلیت‌های افزوده
 
-## مرزهای تأیید — مهم
+## وضعیت واقعی پروتکل‌ها و محدودیت‌ها
 
-وجود کد، تنظیم Docker یا سبز شدن CI به معنی Deploy عمومی موفق نیست. تا زمانی که روی میزبان عمومی دامنه و TLS و پورت 443 بررسی نشده و کلاینت واقعی آزمایش نشده باشد، اتصال عمومی v2rayNG تأییدشده نیست. این گزارش ادعای تست end-to-end یا دسترسی عمومی نمی‌کند.
+- VLESS WebSocket و Trojan WebSocket: مسیر relay در برنامه موجود است؛ اتصال عمومی باید روی سرور و کلاینت آزمایش شود.
+- VMess WebSocket: listener در Xray تعریف شده و حسابداری مصرف آن به StatsService متصل شده است.
+- XHTTP packet-up و stream-up: listenerهای Xray و routeهای Caddy در کد وجود دارند؛ اتصال عمومی نیازمند تست واقعی است.
+- VLESS gRPC و REALITY: تنظیمات native Xray موجودند، اما به تنظیمات/کلیدهای معتبر سرور نیاز دارند.
+- Hysteria2 و TUIC: listenerهای native sing-box فقط با گواهی و کلید TLS قابل اجرا هستند. برای جلوگیری از عبور مصرف از سقف، کاربرانی که محدودیت حجم دارند فعلاً وارد listener نمی‌شوند؛ حسابداری مصرف sing-box هنوز به سهمیه پنل متصل نشده است.
+- TCP/443 و UDP/443 دو مسیر جدا هستند. فعال‌بودن HTTPS روی TCP/443 به‌تنهایی UDP/443 یا دسترسی عمومی همه پروتکل‌ها را اثبات نمی‌کند.
 
-طبق قرارداد مستندشده فعلی، قابلیت‌های حمل‌ونقل هدف شامل VLESS WebSocket، Trojan WebSocket و XHTTP packet-up/stream-up است. VMess، Reality، gRPC، Hysteria2، TUIC و UDP/443 را نباید فعال یا تأییدشده معرفی کرد مگر پس از پیاده‌سازی و آزمون مستقل.
+## امنیت داده و مجوز
 
-## مجوز و انتساب
+فایل‌های state، رمزها، توکن تلگرام، کلید خصوصی و گواهی TLS نباید وارد مخزن عمومی شوند. داده‌های نصب قبلی باید با volume پایدار نگهداری شوند. اعلان مجوز و حقوق نشر upstream حفظ می‌شود؛ نسخه POMP NET یک توزیع سفارشی است و ادعای ارتباط رسمی با نگه‌دارندگان upstream ندارد.
 
-اعلان‌های حقوق نشر و مجوز upstream باید حفظ شوند. POMP NET MOHAMMAD نام نسخه سفارشی است و ادعای مالکیت بر پروژه upstream یا ارتباط رسمی با نگه‌دارندگان آن نیست.
+## مرز تأیید
+
+وجود کد، تست source-level، build موفق Docker یا پاسخ `/health` به‌تنهایی اثبات‌کننده اتصال VPN نیست. تأیید نهایی نیازمند دامنه و DNS صحیح، TLS معتبر، پورت‌های TCP/UDP باز، فرایندهای core در حال اجرا، تبادل داده واقعی در کلاینت و افزایش صحیح مصرف کاربر است.
