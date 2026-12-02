@@ -124,6 +124,14 @@ class XrayCoreConfigTests(unittest.TestCase):
             totals = read_xray_user_traffic()
         self.assertEqual(totals[self.xhttp_uid], {"uplink": 123, "downlink": 456})
 
+    def test_native_xray_usage_accounting_includes_vmess_and_all_native_transports(self):
+        from xray_core import NATIVE_USAGE_PROTOCOLS
+
+        self.assertEqual(NATIVE_USAGE_PROTOCOLS, {
+            "vmess-ws", "xhttp-packet-up", "xhttp-stream-up",
+            "vless-grpc", "vless-reality",
+        })
+
     def test_inventory_lists_real_xray_listeners_for_all_supported_transports(self):
         links = {
             self.vless_uid: {"active": True, "protocol": "vless-ws"},
