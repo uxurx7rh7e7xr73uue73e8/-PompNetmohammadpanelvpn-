@@ -530,7 +530,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <label class="field-label" id="i18n-pass-label">Password</label>
           <div class="input-wrapper">
             <input type="password" id="password" value="" required autocomplete="current-password">
-            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()">
+            <button type="button" class="toggle-pw-btn" title="نمایش رمز" aria-label="نمایش رمز" onclick="togglePasswordVisibility()">
               <i class="ti ti-eye" id="pw-eye-icon"></i>
             </button>
           </div>
@@ -2781,6 +2781,35 @@ async function changePw(){
     ['cp-cur','cp-new','cp-cf'].forEach(id=>document.getElementById(id).value='');
   }catch(e){toast('✗ '+e.message,'err')}
 }
+
+function installPasswordVisibilityControls(){
+  document.querySelectorAll('input[type="password"]').forEach((input)=>{
+    if(input.dataset.pnRevealReady==='1')return;
+    if(input.closest('.input-wrapper')?.querySelector('.toggle-pw-btn'))return;
+    if(input.closest('.lock-field')?.querySelector('.lock-eye'))return;
+    const wrapper=document.createElement('span');
+    wrapper.className='pn-password-field';
+    input.parentNode.insertBefore(wrapper,input);
+    wrapper.appendChild(input);
+    input.dataset.pnRevealReady='1';
+    input.style.paddingInlineEnd='48px';
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='pn-password-reveal';
+    button.title='نمایش رمز';
+    button.setAttribute('aria-label','نمایش رمز');
+    button.innerHTML='<i class="ti ti-eye" aria-hidden="true"></i>';
+    button.addEventListener('click',()=>{
+      const reveal=input.type==='password';
+      input.type=reveal?'text':'password';
+      button.innerHTML='<i class="ti '+(reveal?'ti-eye-off':'ti-eye')+'" aria-hidden="true"></i>';
+      button.title=reveal?'پنهان کردن رمز':'نمایش رمز';
+      button.setAttribute('aria-label',button.title);
+    });
+    wrapper.appendChild(button);
+  });
+}
+
 function togglePwField(id,btn){
   const inp=document.getElementById(id);
   const icon=btn.querySelector('i');
@@ -2958,6 +2987,9 @@ async function loadPublicNews(){
 }
 document.querySelector('.nav-it[data-pg="news"]')?.addEventListener('click',()=>{loadAdminNews();loadPublicNews()});
 
+  installPasswordVisibilityControls();
+  document.addEventListener('focusin',(event)=>{if(event.target.matches('input[type="password"]')&&event.target.dataset.pnRevealReady!=='1')installPasswordVisibilityControls();});
+  const pnPasswordStyle=document.createElement('style');pnPasswordStyle.textContent="\n  .pn-password-field{position:relative;display:block;width:100%;min-width:0}\n  .pn-password-field>input{box-sizing:border-box;width:100%;padding-inline-end:48px!important}\n  .pn-password-reveal{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);z-index:3;display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(139,53,255,.28);border-radius:10px;background:rgba(139,53,255,.10);color:var(--accent,#8B35FF);font-size:18px;cursor:pointer}\n  .pn-password-reveal:focus-visible{outline:2px solid var(--accent,#8B35FF);outline-offset:2px}\n";document.head.appendChild(pnPasswordStyle);
 </script>
 
 <div id="cred-modal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:999;align-items:center;justify-content:center;">
