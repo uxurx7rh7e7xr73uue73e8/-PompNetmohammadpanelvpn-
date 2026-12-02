@@ -482,6 +482,9 @@ class PanelSmokeTests(unittest.TestCase):
         )
         self.assertIn("/ws/{uuid}", paths)
         self.assertIn("/trojan/{uuid}", paths)
+        self.assertIn("/xray/vless/{uid}", paths)
+        self.assertIn("/xray/trojan/{uid}", paths)
+        self.assertIn("/api/xray/status", paths)
         self.assertIn("/xhttp-siz10/{mode}/{uuid}/{session_id}", paths)
         self.assertIn("/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}", paths)
         self.assertIn("/xhttp-siz10/stream-up/{uuid}/{session_id}", paths)
@@ -491,8 +494,8 @@ class PanelSmokeTests(unittest.TestCase):
 
         uid = "12345678-1234-5678-1234-567812345678"
         expected = {
-            "vless-ws": ("vless", "ws", f"/ws/{uid}"),
-            "trojan-ws": ("trojan", "ws", f"/ws/{uid}"),
+            "vless-ws": ("vless", "ws", f"/xray/vless/{uid}"),
+            "trojan-ws": ("trojan", "ws", f"/xray/trojan/{uid}"),
             "xhttp-packet-up": ("vless", "xhttp", f"/xhttp-siz10/packet-up/{uid}"),
             "xhttp-stream-up": ("vless", "xhttp", f"/xhttp-siz10/stream-up/{uid}"),
         }
