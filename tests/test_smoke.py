@@ -554,7 +554,7 @@ class PanelSmokeTests(unittest.TestCase):
             (uid_tuic, {"protocol": "tuic", "label": "TUIC"}),
         ], "panel.example.com")
         self.assertIn("type: hysteria2", yaml)
-        self.assertIn("port: 8444", yaml)
+        self.assertIn("port: 443", yaml)
         self.assertIn('password: "' + uid_hy2 + '"', yaml)
         self.assertIn("type: tuic", yaml)
         self.assertIn("port: 8445", yaml)
