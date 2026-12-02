@@ -23,6 +23,8 @@ services:
       - "10004"
       - "10005"
     ports:
+      # Direct panel HTTP endpoint requested by the owner; TLS access remains on Caddy TCP/443.
+      - "${PANEL_HTTP_PORT:-8080}:8080/tcp"
       - "${REALITY_PUBLIC_PORT:-8443}:${REALITY_LISTEN_PORT:-8443}/tcp"
       - "${HYSTERIA2_PUBLIC_PORT:-443}:${HYSTERIA2_LISTEN_PORT:-8444}/udp"
       - "${TUIC_PUBLIC_PORT:-8445}:${TUIC_LISTEN_PORT:-8445}/udp"
