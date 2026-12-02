@@ -162,7 +162,23 @@ with open(path, "w", encoding="utf-8") as handle:
     json.dump(build_singbox_config(users), handle)
 subprocess.run(["/usr/local/bin/sing-box", "check", "-c", path], check=True)
 PY
-RUN chmod +x /app/docker-entrypoint.sh
+RUN cat > /app/docker-entrypoint.sh <<'SH'
+#!/bin/sh
+set -eu
+
+# Honor a valid platform-injected PORT; use 8080 for empty/literal/invalid values.
+case "${PORT:-}" in
+  ''|*[!0-9]*) PORT=8080 ;;
+esac
+if [ "$PORT" -lt 1 ] || [ "$PORT" -gt 65535 ]; then
+  PORT=8080
+fi
+export PORT
+
+echo "Starting POMP NET MOHAMMAD on 0.0.0.0:$PORT"
+exec python -m uvicorn main:app --host 0.0.0.0 --port "$PORT"
+SH
+RUN chmod 0755 /app/docker-entrypoint.sh
 EXPOSE 8080
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
 CMD []
