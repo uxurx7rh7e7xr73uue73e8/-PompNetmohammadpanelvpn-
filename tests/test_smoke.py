@@ -154,7 +154,7 @@ class PanelSmokeTests(unittest.TestCase):
     def test_login_branding_and_manual_username_entry(self):
         from pages import LOGIN_HTML
 
-        self.assertIn("محمد پمپ نت", LOGIN_HTML)
+        self.assertIn("POMP NET MOHAMMAD", LOGIN_HTML)
         self.assertIn('id="welcome-screen"', LOGIN_HTML)
         self.assertIn('id="enter-panel-btn"', LOGIN_HTML)
         self.assertIn('id="setup-form"', LOGIN_HTML)
@@ -328,8 +328,8 @@ class PanelSmokeTests(unittest.TestCase):
             first = generate_config_label()
             LINKS["existing-test-id"] = {"label": first}
             second = generate_config_label()
-            self.assertTrue(first.startswith("👑 POMP NET • "))
-            self.assertTrue(second.startswith("👑 POMP NET • "))
+            self.assertTrue(first.startswith("👑 POMP NET MOHAMMAD • "))
+            self.assertTrue(second.startswith("👑 POMP NET MOHAMMAD • "))
             self.assertNotEqual(first, second)
         finally:
             LINKS.clear()
