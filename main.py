@@ -1363,7 +1363,7 @@ async def runtime_capabilities(_=Depends(require_auth)):
         "singbox": __import__("singbox_core").get_singbox_status(),
         "extended_protocols": bool(__import__("singbox_core").get_singbox_status()["running"]),
         "udp_443": False,
-        "udp_hysteria2_tuic": True,
+        "udp_hysteria2_tuic": bool(__import__("singbox_core").get_singbox_status()["installed"]),
         "reality_public_port": int(os.environ.get("REALITY_PUBLIC_PORT", "8443")),
         "grpc_service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc"),
         "external_connectivity_verified": False,
