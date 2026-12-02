@@ -546,6 +546,22 @@ class PanelSmokeTests(unittest.TestCase):
         self.assertEqual(reality_query.get("pbk", [None])[0], "public-test-key")
         self.assertEqual(reality_query.get("sid", [None])[0], "a1b2c3d4")
 
+    def test_hysteria2_and_tuic_clash_meta_profiles_use_native_protocols(self):
+        uid_hy2 = "11111111-2222-4333-8444-555555555555"
+        uid_tuic = "22222222-2222-4333-8444-555555555555"
+        yaml = generate_clash_meta_yaml([
+            (uid_hy2, {"protocol": "hysteria2", "label": "HY2"}),
+            (uid_tuic, {"protocol": "tuic", "label": "TUIC"}),
+        ], "panel.example.com")
+        self.assertIn("type: hysteria2", yaml)
+        self.assertIn("port: 8444", yaml)
+        self.assertIn('password: "' + uid_hy2 + '"', yaml)
+        self.assertIn("type: tuic", yaml)
+        self.assertIn("port: 8445", yaml)
+        self.assertIn('uuid: "' + uid_tuic + '"', yaml)
+        self.assertIn("congestion-controller: bbr", yaml)
+        self.assertNotIn("network: xhttp", yaml)
+
     def test_clash_and_singbox_subscriptions_use_xray_bridge_paths(self):
         uid = "12345678-1234-5678-1234-567812345678"
         links = [
