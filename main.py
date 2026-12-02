@@ -201,6 +201,7 @@ activity_logs: deque = deque(maxlen=250)
 hourly_traffic: dict = defaultdict(int)
 http_client: httpx.AsyncClient | None = None
 XRAY_USAGE_TASK: asyncio.Task | None = None
+SINGBOX_SYNC_TASK: asyncio.Task | None = None
 
 LINKS: dict = {}
 LINKS_LOCK = asyncio.Lock()
@@ -215,7 +216,7 @@ REP_SESSIONS_LOCK = asyncio.Lock()
 REP_SESSION_COOKIE = "pompnet_rep_session"
 REP_PERMISSION_KEYS = ("profile", "configs", "subscriptions", "reports", "news", "support")
 
-PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality")
+PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality", "hysteria2", "tuic")
 DEFAULT_PROTOCOL = "vless-ws"
 FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
 DEFAULT_FINGERPRINT = "chrome"
@@ -1318,7 +1319,7 @@ async def runtime_capabilities(_=Depends(require_auth)):
         "reality_public_port": int(os.environ.get("REALITY_PUBLIC_PORT", "8443")),
         "grpc_service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc"),
         "external_connectivity_verified": False,
-        "note": "VLESS/Trojan از bridge وب‌سوکت احراز‌شده به Xray می‌رسند؛ XHTTP دو inbound بومی Xray دارد که Caddy از طریق h2c داخلی به آن‌ها proxy می‌کند. اتصال عمومی و تست V2RayNG هنوز جداگانه لازم است.",
+        "note": "Hysteria2 و TUIC توسط sing-box با UDP و TLS واقعی مدیریت می‌شوند؛ برای فعال‌شدن به فایل گواهی معتبر روی Volume و بازبودن UDP پورت‌های 8444/8445 در فایروال و میزبان نیاز است. مصرف کاربر در sing-box هنوز به حسابداری سهمیه پنل متصل نشده است؛ اتصال عمومی باید جداگانه آزمایش شود.",
     }
 
 
@@ -2376,6 +2377,11 @@ async def make_link(
     proto = str(protocol or DEFAULT_PROTOCOL).strip().lower()
     if proto not in PROTOCOLS:
         raise HTTPException(status_code=400, detail="پروتکل انتخاب‌شده در این نسخه پیاده‌سازی نشده است")
+    if proto in {"hysteria2", "tuic"}:
+        cert = Path(os.environ.get("SINGBOX_CERT_FILE", str(DATA_DIR / "tls" / "fullchain.pem")))
+        key = Path(os.environ.get("SINGBOX_KEY_FILE", str(DATA_DIR / "tls" / "privkey.pem")))
+        if not (cert.is_file() and key.is_file()):
+            raise HTTPException(status_code=503, detail=f"{proto} نیازمند گواهی TLS واقعی است؛ فایل‌های SINGBOX_CERT_FILE و SINGBOX_KEY_FILE را روی Volume سرور نصب کنید.")
     if proto == "vless-reality" and not all(os.environ.get(k, "").strip() for k in ("REALITY_PRIVATE_KEY", "REALITY_PUBLIC_KEY", "REALITY_SERVER_NAME", "REALITY_SHORT_ID")):
         raise HTTPException(status_code=503, detail="VLESS REALITY هنوز آماده نیست؛ کلید خصوصی/عمومی، Server Name و Short ID باید در Environment تنظیم شوند.")
     final_port = int(port or DEFAULT_PORT)
