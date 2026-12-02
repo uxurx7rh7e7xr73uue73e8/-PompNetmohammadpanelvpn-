@@ -234,7 +234,7 @@ def get_xray_status() -> dict[str, Any]:
             "managed_users": _last_user_count,
             "config_path": str(XRAY_CONFIG),
             "error": _last_error,
-            "note": "VLESS/Trojan WebSocket listeners are local Xray inbounds reached through the authenticated panel bridge; XHTTP is served by the FastAPI transport bridge.",
+            "note": "VLESS/Trojan WebSocket listeners are local Xray inbounds reached through the authenticated panel bridge; XHTTP packet-up/stream-up use native Xray inbounds behind internal Caddy h2c routes.",
         }
 
 
