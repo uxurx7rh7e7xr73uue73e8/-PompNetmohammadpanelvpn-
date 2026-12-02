@@ -409,8 +409,8 @@ async def startup():
     # Add the three official launch posts once. Existing news and admin-created posts are preserved.
     official_posts = [
         {
-            "id": "pompnet-news-super-jinx-identity",
-            "title": "SUPER JINX؛ امضای تازه POMP NET",
+            "id": "pompnet-news-identity",
+            "title": "POMP NET MOHAMMAD؛ به‌روزرسانی پنل",
             "category": "هویت و تجربه کاربری",
             "content": "هویت بصری مشکی و بنفش نئونی، حرکت‌های ظریف و طراحی واکنش‌گرا برای تجربه‌ای یکپارچه در ورود، داشبورد و صفحات اشتراک توسعه داده شده‌اند.",
         },
@@ -558,11 +558,11 @@ def generate_config_label() -> str:
     sequence = max(1, len(LINKS) + 1)
     while sequence < 1_000_000:
         stem = CONFIG_NAME_STEMS[(sequence - 1) % len(CONFIG_NAME_STEMS)]
-        candidate = f"👑 POMP NET MOHAMMAD • SUPER JINX • {stem}-{sequence:03d}"
+        candidate = f"👑 POMP NET MOHAMMAD • {stem}-{sequence:03d}"
         if candidate.casefold() not in used:
             return candidate
         sequence += 1
-    return f"👑 POMP NET MOHAMMAD • SUPER JINX • NODE-{secrets.token_hex(4).upper()}"
+    return f"👑 POMP NET MOHAMMAD • NODE-{secrets.token_hex(4).upper()}"
 
 def generate_uuid() -> str:
     h = secrets.token_hex(16)
@@ -576,7 +576,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "POMP NET MOHAMMAD | SUPER JINX",
+    remark: str = "POMP NET MOHAMMAD",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
@@ -625,7 +625,7 @@ def generate_config_link(
     else:
         # XHTTP
         mode = protocol.replace("xhttp-", "")
-        path = f"/xhttp-siz10/{mode}/{uuid}"
+        path = f"/xhttp-{mode}"
         params = {
             "encryption": "none",
             "security": "tls",
@@ -646,7 +646,7 @@ def vless_link_for_link(link: dict, uid: str, host: str) -> str:
     return generate_config_link(
         uid,
         host,
-        remark=f"POMP NET MOHAMMAD • SUPER JINX • {link.get('label', '')}",
+        remark=f"POMP NET MOHAMMAD • {link.get('label', '')}",
         protocol=proto,
         fingerprint=link.get("fingerprint"),
         alpn=link.get("alpn"),
@@ -858,13 +858,13 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
 
 
 # ── Subscription Formats Generators (Clash & Sing-box) ─────────────────────────
-def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD • SUPER JINX") -> str:
+def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD") -> str:
     proxies_yaml = []
     proxy_names = []
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        name = f"POMP NET MOHAMMAD • SUPER JINX - {link.get('label', 'Node')} ({proto})"
+        name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
@@ -910,12 +910,13 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     udp: true
     tls: true
     sni: {host}
+    alpn: [h2]
     client-fingerprint: {fp}
-    network: h2
-    h2-opts:
-      host:
-        - {host}
-      path: "/xhttp-siz10/{mode}/{uid}"
+    network: xhttp
+    xhttp-opts:
+      host: {host}
+      path: "/xhttp-{mode}"
+      mode: {mode}
 """)
 
     proxies_str = "\n".join(proxies_yaml) if proxies_yaml else "  []"
@@ -969,7 +970,13 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
 
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        tag = f"POMP NET MOHAMMAD • SUPER JINX - {link.get('label', 'Node')} ({proto})"
+        # Upstream sing-box does not implement Xray XHTTP in its standard build.
+        # Never emit a fake HTTP transport as if it were XHTTP.
+        if proto in {"xhttp-packet-up", "xhttp-stream-up"}:
+            continue
+        if proto not in {"vless-ws", "trojan-ws"}:
+            continue
+        tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         tags.append(tag)
         server = (link.get("clean_ip") or "").strip() or host
         port = link.get("port") or 443
@@ -1000,14 +1007,6 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
                     "path": f"/xray/vless/{uid}",
                     "headers": {"Host": host},
                 }
-            else:
-                mode = proto.replace("xhttp-", "")
-                transport = {
-                    "type": "http",
-                    "host": [host],
-                    "path": f"/xhttp-siz10/{mode}/{uid}",
-                    "method": "POST",
-                }
             outbounds.append({
                 "type": "vless",
                 "tag": tag,
@@ -1023,7 +1022,10 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
             })
 
     if not tags:
-        tags = ["direct"]
+        raise HTTPException(
+            status_code=409,
+            detail="این اشتراک فقط XHTTP دارد؛ نسخه استاندارد sing-box این transport را پشتیبانی نمی‌کند. از لینک VLESS/XHTTP یا پروفایل Mihomo استفاده کنید.",
+        )
 
     return {
         "version": 1,
@@ -1080,34 +1082,39 @@ async def health():
 @app.get("/api/runtime/capabilities")
 async def runtime_capabilities(_=Depends(require_auth)):
     registered_paths = {route.path for route in app.routes}
-    from xray_core import get_xray_status
+    from xray_core import build_inbound_inventory, get_xray_status
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+    inventory = build_inbound_inventory(snapshot)
+    inbound_tags = {item["tag"] for item in inventory["inbounds"]}
     core = get_xray_status()
     return {
         "web_app": "running",
         "handlers": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
-            "xhttp": any(path.startswith("/xhttp-siz10/") for path in registered_paths),
-            "xhttp-packet-up": "/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}" in registered_paths,
-            "xhttp-stream-up": "/xhttp-siz10/stream-up/{uuid}/{session_id}" in registered_paths,
+            "xhttp": True,
+            "xhttp-packet-up": True,
+            "xhttp-stream-up": True,
         },
         "protocols": {
             "vless-ws": "/xray/vless/{uid}" in registered_paths,
             "trojan-ws": "/xray/trojan/{uid}" in registered_paths,
-            "xhttp-packet-up": "/xhttp-siz10/packet-up/{uuid}/{session_id}/{seq}" in registered_paths,
-            "xhttp-stream-up": "/xhttp-siz10/stream-up/{uuid}/{session_id}" in registered_paths,
+            "xhttp-packet-up": True,
+            "xhttp-stream-up": True,
             "vmess": False,
             "vless-reality": False,
             "hysteria2": False,
             "tuic": False,
         },
+        "inbound_tags": sorted(inbound_tags),
         "xray_core": bool(core["running"]),
         "xray_core_installed": bool(core["installed"]),
         "xray_managed_users": int(core["managed_users"]),
         "extended_protocols": False,
         "udp_443": False,
         "external_connectivity_verified": False,
-        "note": "وضعیت Xray از فرایند محلی خوانده می‌شود؛ اتصال اینترنت بیرونی و تست V2RayNG جداگانه لازم است.",
+        "note": "VLESS/Trojan از bridge وب‌سوکت احراز‌شده به Xray می‌رسند؛ XHTTP دو inbound بومی Xray دارد که Caddy از طریق h2c داخلی به آن‌ها proxy می‌کند. اتصال عمومی و تست V2RayNG هنوز جداگانه لازم است.",
     }
 
 
@@ -1622,7 +1629,7 @@ async def download_backup(_=Depends(require_auth)):
             "representatives": dict(REPRESENTATIVES),
             "news": dict(NEWS),
             "telegram": {k: v for k, v in BOT_SETTINGS.items() if k != "token"},
-            "author": "POMP NET MOHAMMAD · SUPER JINX",
+            "author": "POMP NET MOHAMMAD",
         }
     content = json.dumps(data, ensure_ascii=False, indent=2)
     filename = f"pompnetmohammad_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
@@ -1688,7 +1695,7 @@ async def subscription_portal(uuid: str, request: Request):
     async with LINKS_LOCK:
         if uuid not in LINKS:
             raise HTTPException(status_code=404, detail="اشتراک یافت نشد")
-    # Reuse the same live SUPER JINX page for an individual config.
+    # Reuse the same live POMP NET page for an individual config.
     from pages import get_public_page_html
     return HTMLResponse(content=get_public_page_html(uuid))
 
@@ -1765,7 +1772,7 @@ async def sub_group_subscription(uuid_key: str, request: Request):
     if not sub:
         raise HTTPException(status_code=404, detail="Group not found")
 
-    # Browser visitors should reach the branded subscription portal first.
+    # Browser visitors should reach the POMP NET subscription portal first.
     # The portal's JSON endpoint enforces the subscription password and reveals
     # no configurations until the correct password is supplied.
     if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
@@ -2231,6 +2238,11 @@ async def reset_link_usage_helper(uid: str):
             return None
         link["used_bytes"] = 0
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after usage reset failed: %s", exc)
     log_activity("reset", f"مصرف کانفیگ «{link.get('label', uid[:8])}» صفر شد", "info")
     return link
 
@@ -2254,6 +2266,11 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
         if reset_usage:
             link["used_bytes"] = 0
     await save_state()
+    try:
+        from xray_core import sync_xray
+        await asyncio.to_thread(sync_xray, LINKS)
+    except Exception as exc:
+        logger.exception("Xray Core sync after renewal failed: %s", exc)
     log_activity("renew", f"کانفیگ «{link.get('label', uid[:8])}» برای {int(days)} روز تمدید شد", "ok")
     return link
 
@@ -2615,7 +2632,7 @@ async def representative_login_page(request: Request):
     async with REP_SESSIONS_LOCK:
         session = REP_SESSIONS.get(token or "")
         if session and session[1] >= time.time(): return RedirectResponse("/representative")
-    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود نمایندگان POMP NET</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:20px}.card{width:min(440px,100%);padding:30px;border:1px solid #7134bd;border-radius:24px;background:linear-gradient(145deg,#171021,#09070d);box-shadow:0 20px 70px #000}h1{color:#bd8cff}p{color:#c6b7d8;line-height:2}input,button{width:100%;padding:15px;margin-top:12px;border-radius:12px;border:1px solid #55406d;background:#100b19;color:white}button{background:#7628d8;font-weight:bold;cursor:pointer}#err{color:#ff7777}</style><main class="card"><small>POMP NET MOHAMMAD · SUPER JINX</small><h1>ورود اختصاصی نمایندگان</h1><p>دسترسی امن همکاران تأییدشده شبکه POMP NET.</p><form id="f"><input id="u" autocomplete="username" placeholder="نام کاربری" required><input id="p" type="password" autocomplete="current-password" placeholder="رمز عبور" required><button>ورود به پنل نمایندگی</button></form><div id="err"></div></main><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const r=await fetch("/api/representative/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});const d=await r.json();if(r.ok)location.href="/representative";else document.getElementById("err").textContent=d.detail||"ورود ناموفق بود"};</script></html>"""
+    page = """<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود نمایندگان POMP NET</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050509;color:#fff;font-family:Tahoma,Arial;padding:20px}.card{width:min(440px,100%);padding:30px;border:1px solid #7134bd;border-radius:24px;background:linear-gradient(145deg,#171021,#09070d);box-shadow:0 20px 70px #000}h1{color:#bd8cff}p{color:#c6b7d8;line-height:2}input,button{width:100%;padding:15px;margin-top:12px;border-radius:12px;border:1px solid #55406d;background:#100b19;color:white}button{background:#7628d8;font-weight:bold;cursor:pointer}#err{color:#ff7777}</style><main class="card"><small>POMP NET MOHAMMAD</small><h1>ورود اختصاصی نمایندگان</h1><p>دسترسی امن همکاران تأییدشده شبکه POMP NET.</p><form id="f"><input id="u" autocomplete="username" placeholder="نام کاربری" required><input id="p" type="password" autocomplete="current-password" placeholder="رمز عبور" required><button>ورود به پنل نمایندگی</button></form><div id="err"></div></main><script>document.getElementById("f").onsubmit=async e=>{e.preventDefault();const r=await fetch("/api/representative/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.getElementById("u").value,password:document.getElementById("p").value})});const d=await r.json();if(r.ok)location.href="/representative";else document.getElementById("err").textContent=d.detail||"ورود ناموفق بود"};</script></html>"""
     return HTMLResponse(page)
 
 @app.get("/representative", response_class=HTMLResponse)
@@ -2637,7 +2654,7 @@ button{background:#7628d8;font-weight:700;cursor:pointer}button:disabled{opacity
 @media(max-width:600px){body{padding:10px}.card{padding:14px;border-radius:16px}.row button{flex:1}}
 </style>
 <main class="wrap">
-<header class="brand"><div><b>POMP NET MOHAMMAD · SUPER JINX</b><h1>پنل اختصاصی نمایندگی</h1><div class="muted">هر نماینده فقط به داده‌ها و کانفیگ‌های متعلق به حساب خودش دسترسی دارد.</div></div><button id="logout" style="max-width:130px">خروج امن</button></header>
+<header class="brand"><div><b>POMP NET MOHAMMAD</b><h1>پنل اختصاصی نمایندگی</h1><div class="muted">هر نماینده فقط به داده‌ها و کانفیگ‌های متعلق به حساب خودش دسترسی دارد.</div></div><button id="logout" style="max-width:130px">خروج امن</button></header>
 <section class="card" id="profile">در حال دریافت اطلاعات حساب...</section>
 <section class="card"><h2>امنیت حساب نمایندگی</h2><p class="muted">رمز اختصاصی خود را تغییر دهید؛ حداقل ۱۲ نویسه لازم است.</p><form id="rep-password-form" class="grid"><label>رمز فعلی<input id="rep-current-password" type="password" autocomplete="current-password" required></label><label>رمز جدید<input id="rep-new-password" type="password" autocomplete="new-password" minlength="12" required></label><label>تکرار رمز جدید<input id="rep-confirm-password" type="password" autocomplete="new-password" minlength="12" required></label><button type="submit">تغییر رمز عبور</button></form></section>
 <section class="card" id="rep-configs" hidden><h2>مدیریت کانفیگ‌های اختصاصی</h2><form id="rep-config-form" class="grid">
@@ -2834,6 +2851,38 @@ async def xray_trojan_websocket(websocket: WebSocket, uid: str):
 async def xray_status(_=Depends(require_auth)):
     from xray_core import get_xray_status
     return get_xray_status()
+
+@app.get("/api/inbounds")
+async def api_inbounds(_=Depends(require_auth)):
+    """Return actual generated Xray listeners plus clearly separated app-level XHTTP transports."""
+    from xray_core import build_inbound_inventory, get_xray_status
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+    inventory = build_inbound_inventory(snapshot)
+    return {
+        **inventory,
+        "xray": get_xray_status(),
+        "external_https_port": 443,
+        "external_listener_verified": False,
+        "note": "این فهرست از کاربران واقعی ذخیره‌شده ساخته می‌شود: VLESS/Trojan روی loopback و پشت WebSocket bridge هستند؛ XHTTP روی پورت‌های داخلی 10002/10003 در شبکه Docker قرار دارد و Caddy آن را به TCP/443 منتشر می‌کند. دسترسی عمومی هنوز جداگانه باید آزمایش شود.",
+    }
+
+
+@app.post("/api/inbounds/sync")
+async def api_inbounds_sync(_=Depends(require_auth)):
+    """Rebuild and validate the managed Xray configuration from persisted active users."""
+    from xray_core import build_inbound_inventory, sync_xray
+    async with LINKS_LOCK:
+        snapshot = {uid: dict(link) for uid, link in LINKS.items() if isinstance(link, dict)}
+    status = await asyncio.to_thread(sync_xray, snapshot)
+    return {
+        **build_inbound_inventory(snapshot),
+        "xray": status,
+        "ok": bool(status.get("running")) or not any(
+            item["enabled"] for item in build_inbound_inventory(snapshot)["inbounds"]
+        ),
+        "external_listener_verified": False,
+    }
 
 from xhttp_siz10 import router as xhttp_router
 app.include_router(xhttp_router)

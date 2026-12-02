@@ -1,4 +1,20 @@
 {$PANEL_DOMAIN} {
-	encode zstd gzip
-	reverse_proxy app:8080
+	# Native Xray XHTTP: do not apply web compression to tunnel payloads.
+	handle /xhttp-packet-up* {
+		reverse_proxy h2c://app:10002 {
+			flush_interval -1
+		}
+	}
+
+	handle /xhttp-stream-up* {
+		reverse_proxy h2c://app:10003 {
+			flush_interval -1
+		}
+	}
+
+	# Panel API, login, subscriptions and authenticated WebSocket bridge.
+	handle {
+		encode zstd gzip
+		reverse_proxy app:8080
+	}
 }

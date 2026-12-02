@@ -491,12 +491,12 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">POMP NET MOHAMMAD • SUPER JINX</div>
+        <div class="version-tag">POMP NET MOHAMMAD</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
       <section class="pomp-welcome" id="welcome-screen">
-        <div class="welcome-mark">✦ SUPER JINX ✦</div>
+        <div class="welcome-mark">✦ POMP NET MOHAMMAD ✦</div>
         <h2>دروازه اختصاصی POMP NET MOHAMMAD</h2>
         <p>قدرت ساخت، آزادی انتخاب، کنترل در دستان تو. اینجا نقطه ورود به فضای مدیریتی اختصاصی توست؛ در نصب تازه، رمز دائمی خودت را یک‌بار بساز و بعد از آن همیشه با همان نام کاربری و رمز وارد شو.</p>
         <button type="button" id="enter-panel-btn" onclick="enterPanelAccess()"><i class="ti ti-door-enter"></i> ورود به پنل</button>
@@ -508,7 +508,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       </div>
 
       <div class="hint-box" id="login-hint" hidden>
-        <span class="hint-title" id="i18n-hint">SUPER JINX ACCESS</span>
+        <span class="hint-title" id="i18n-hint">POMP NET MOHAMMAD</span>
         <span class="hint-creds">دسترسی اختصاصی مدیر · اطلاعات ورود را خودتان وارد کنید</span>
       </div>
 
@@ -829,7 +829,7 @@ a{color:inherit;text-decoration:none}
 .nav-it.on{background:var(--accent-d);color:var(--t1);border-right-color:var(--accent);font-weight:600}
 .nav-badge{margin-right:auto;background:rgba(139,53,255,0.15);color:var(--accent2);font-size:9px;padding:1px 6px;border-radius:20px;font-weight:700}
 .sb-foot{padding:12px 14px;border-top:1px solid var(--card-b)}
-.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#0098e6,#0077bb);color:#fff;border-radius:9px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit;border:none;cursor:pointer;width:100%;transition:.15s}
+.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#8B35FF,#5B21B6);color:#fff;border-radius:9px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit;border:none;cursor:pointer;width:100%;transition:.15s}
 .tg-btn:hover{filter:brightness(1.1)}
 .theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent-d);color:var(--t2);border-radius:9px;padding:8px;font-size:12px;font-weight:500;font-family:inherit;border:1px solid var(--card-b);cursor:pointer;width:100%;transition:.15s;margin-bottom:7px}
 .theme-btn:hover{background:var(--card-b);color:var(--t1)}
@@ -924,7 +924,7 @@ a{color:inherit;text-decoration:none}
 .btn{font-family:inherit;font-size:12px;font-weight:500;border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;transition:all .15s;white-space:nowrap}
 .btn i{font-size:13px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn-p{background:linear-gradient(135deg,#2F8FFF,#8B5CF6);color:#fff;box-shadow:0 2px 14px rgba(139,92,246,.35)}
+.btn-p{background:linear-gradient(135deg,#6D28D9,#8B35FF);color:#fff;box-shadow:0 2px 14px rgba(139,53,255,.35)}
 .btn-p:hover{background:#8B35FF;box-shadow:0 4px 18px rgba(139,53,255,.4)}
 .btn-o{background:transparent;border:1px solid var(--card-b);color:var(--t2)}
 .btn-o:hover{background:var(--accent-d);border-color:rgba(139,53,255,.3)}
@@ -1434,7 +1434,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 .tsc-item:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 14px var(--accent-d); }
 .tsc-item i { font-size: 16px; }
 
-/* SUPER JINX motion layer — decorative only; all metrics remain API-driven */
+/* POMP NET visual layer — decorative only; all metrics remain API-driven */
 body{background-image:radial-gradient(ellipse at 70% -15%,rgba(139,53,255,.16),transparent 48%),radial-gradient(ellipse at 5% 95%,rgba(139,53,255,.07),transparent 38%);background-attachment:fixed}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(115deg,transparent 0%,rgba(139,53,255,.025) 45%,transparent 70%);background-size:220% 100%;animation:panelAurora 22s linear infinite}
 .sidebar,.main,.mob-top{position:relative;z-index:1}
@@ -1458,7 +1458,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;bac
 
 .pomp-owner-banner{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;margin:0 0 16px;padding:9px 16px;overflow:hidden;border:1px solid rgba(139,53,255,.25);border-radius:13px;background:linear-gradient(100deg,rgba(139,53,255,.12),rgba(12,9,20,.72));color:#cdb5f4;font-size:11px;line-height:1.8;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.18)}.pomp-owner-banner:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,rgba(189,140,255,.10) 50%,transparent 75%);transform:translateX(-110%);animation:ownerSweep 9s ease-in-out infinite}.pomp-owner-banner strong{color:#fff;font-weight:800}.pomp-owner-spark{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#a56bff;box-shadow:0 0 12px rgba(165,107,255,.75);animation:ownerSpark 3.5s ease-in-out infinite}@keyframes ownerSweep{0%,55%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes ownerSpark{0%,100%{opacity:.55;box-shadow:0 0 5px rgba(165,107,255,.35)}50%{opacity:1;box-shadow:0 0 13px rgba(165,107,255,.9)}}@media(max-width:520px){.pomp-owner-banner{font-size:10px;padding:8px 10px;gap:7px}}@media(prefers-reduced-motion:reduce){.pomp-owner-banner:before,.pomp-owner-spark{animation:none!important}}
 
-/* SUPER JINX support, news and representative workspace */
+/* POMP NET support, news and representative workspace */
 .pn-hero,.pn-news-hero{position:relative;overflow:hidden;padding:26px;border:1px solid rgba(139,53,255,.25);border-radius:20px;background:radial-gradient(ellipse at 90% 0,rgba(139,53,255,.22),transparent 55%),linear-gradient(135deg,#130d20,#09070e);box-shadow:0 18px 48px rgba(0,0,0,.25);margin-bottom:18px}
 .pn-kicker{font-size:10px;letter-spacing:.16em;color:#bd91ff;font-weight:800;margin-bottom:10px}
 .pn-hero h2,.pn-news-hero h2{font-size:clamp(20px,3vw,28px);line-height:1.6;color:#fff;margin-bottom:8px}
@@ -1656,7 +1656,7 @@ body{font-size:15px}
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
     <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="Panel POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">SUPER JINX <span class="badge-stable">stable</span></div></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">POMP NET MOHAMMAD <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -1807,6 +1807,12 @@ body{font-size:15px}
             <div class="proto-card-icon"><i class="ti ti-link"></i></div>
             <div class="proto-card-title">VLESS / WS</div>
             <div class="proto-card-desc">پایدار و همه‌منظوره</div>
+          </div>
+          <div class="proto-card" data-val="trojan-ws" onclick="selectProto('trojan-ws',this)">
+            <div class="proto-card-check"><i class="ti ti-check"></i></div>
+            <div class="proto-card-icon"><i class="ti ti-shield-lock"></i></div>
+            <div class="proto-card-title">Trojan / WS</div>
+            <div class="proto-card-desc">احراز هویت با رمز و WebSocket</div>
           </div>
           <div class="proto-card" data-val="xhttp-packet-up" onclick="selectProto('xhttp-packet-up',this)">
             <div class="proto-card-check"><i class="ti ti-check"></i></div>
@@ -2022,7 +2028,7 @@ body{font-size:15px}
       <div class="card-title"><i class="ti ti-lock"></i> رمزنگاری</div>
       <div class="sr"><span class="sr-k"><i class="ti ti-certificate"></i> HTTPS عمومی</span><span class="sr-v">وابسته به دامنه و TLS میزبان · تأیید زنده نشده</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-fingerprint"></i> Fingerprint</span><span class="sr-v">Chrome Spoof</span></div>
-      <div class="sr"><span class="sr-k"><i class="ti ti-network"></i> Handlerهای وب</span><span class="sr-v">VLESS/WS · Trojan/WS · XHTTP؛ بدون Xray Core</span></div>
+      <div class="sr"><span class="sr-k"><i class="ti ti-network"></i> Handlerهای وب</span><span class="sr-v">VLESS/Trojan WebSocket bridge · XHTTP native Xray</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-key"></i> هش رمز</span><span class="sr-v">SHA-256+Salt</span></div>
       <div class="sr"><span class="sr-k"><i class="ti ti-cookie"></i> سشن</span><span class="sr-v">HttpOnly · 7 روز</span></div>
     </div>
@@ -2147,7 +2153,7 @@ body{font-size:15px}
 </section>
 <section class="pg" id="pg-inbounds">
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-route"></i> وضعیت ورودی‌های VPN</div><div class="tb-sub">نمایش وضعیت واقعی؛ بدون ساخت ورودی نمایشی یا کانفیگ غیرقابل اتصال.</div></div></div>
-  <div class="pn-form-card"><h3>پروتکل‌های پیاده‌سازی‌شده و محدودیت‌ها</h3><p class="pn-small">این نسخه Xray Core را داخل کانتینر نصب و مدیریت می‌کند. VLESS و Trojan از مسیر WebSocket به هسته Xray متصل می‌شوند؛ XHTTP در رله داخلی برنامه با دو حالت packet-up و stream-up اجرا می‌شود. ثبت Handler یا روشن بودن هسته به‌تنهایی به معنی تأیید اتصال عمومی یا تست V2RayNG نیست.</p><div id="runtime-inbound-details">در حال بررسی مسیرهای وب...</div><p class="pn-small">در این نسخه VMess، VLESS REALITY، Hysteria2، TUIC و UDP خام روی پورت ۴۴۳ پیاده‌سازی نشده‌اند. برای جلوگیری از کانفیگ غیرقابل‌اتصال، این پروتکل‌ها در پنل به‌عنوان فعال نمایش داده نمی‌شوند.</p></div>
+  <div class="pn-form-card"><h3>پروتکل‌های پیاده‌سازی‌شده و محدودیت‌ها</h3><p class="pn-small">این نسخه Xray Core را داخل کانتینر نصب و مدیریت می‌کند. VLESS و Trojan از مسیر WebSocket و XHTTP با دو inbound بومی packet-up و stream-up مستقیماً توسط Xray Core مدیریت می‌شوند؛ پورت‌های XHTTP فقط داخل شبکه Docker در دسترس Caddy هستند. ثبت Handler یا روشن بودن هسته به‌تنهایی به معنی تأیید اتصال عمومی یا تست V2RayNG نیست.</p><div class="pn-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn btn-p" onclick="syncRealInbounds()"><i class="ti ti-refresh"></i> همگام‌سازی واقعی ورودی‌ها</button><span id="inbound-sync-status" class="pn-small" aria-live="polite"></span></div><div id="runtime-inbound-details">در حال خواندن ورودی‌های واقعی...</div><p class="pn-small">در این نسخه VMess، VLESS REALITY، Hysteria2، TUIC و UDP خام روی پورت ۴۴۳ پیاده‌سازی نشده‌اند. برای جلوگیری از کانفیگ غیرقابل‌اتصال، این پروتکل‌ها در پنل به‌عنوان فعال نمایش داده نمی‌شوند.</p></div>
 </section>
 </main>
 <script>
@@ -2179,7 +2185,7 @@ function expChip(exp,expired){
   return `<span class="exp-chip ec-ok"><i class="ti ti-calendar-check"></i> ${toFa(d)} روز مانده</span>`;
 }
 function protoBadge(p){
-  const m={'vless-ws':['VLESS · WS','pc-ws'],'xhttp-packet-up':['XHTTP · packet-up','pc-xhttp'],'xhttp-stream-up':['XHTTP · stream-up','pc-xhttp']};
+  const m={'vless-ws':['VLESS · WS','pc-ws'],'trojan-ws':['Trojan · WS','pc-ws'],'xhttp-packet-up':['XHTTP · packet-up','pc-xhttp'],'xhttp-stream-up':['XHTTP · stream-up','pc-xhttp']};
   const v=m[p]||m['vless-ws'];
   return `<span class="proto-chip ${v[1]}">${v[0]}</span>`;
 }
@@ -2931,22 +2937,50 @@ function wsConn(){const u=document.getElementById('ws-uuid').value.trim();if(!u)
 function wsSend(){const m=document.getElementById('ws-msg').value;if(!m||!ws||ws.readyState!==1)return;ws.send(m);wsLog('sent','ارسال: '+m);document.getElementById('ws-msg').value=''}
 function wsDisc(){if(ws)ws.close()}
 async function refreshRuntimeCapabilities(){
-  const box=document.getElementById('runtime-capability-list');if(!box)return;
+  const box=document.getElementById('runtime-capability-list');
+  const inbound=document.getElementById('runtime-inbound-details');
   try{
-    const r=await authF('/api/runtime/capabilities');const d=await r.json();if(!r.ok)throw new Error('capability status unavailable');
+    const [capRes,inRes]=await Promise.all([
+      authF('/api/runtime/capabilities'),
+      authF('/api/inbounds')
+    ]);
+    const d=await capRes.json(), inv=await inRes.json();
+    if(!capRes.ok||!inRes.ok)throw new Error('inbound status unavailable');
     const rows=[
-      ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
-      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'Handler ثبت‌شده؛ اتصال بیرونی تأیید نشده':'Handler در دسترس نیست'],
+      ['VLESS · WebSocket',d.protocols?.['vless-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
+      ['Trojan · WebSocket',d.protocols?.['trojan-ws']?'Handler فعال؛ اتصال عمومی جداگانه باید تست شود':'Handler در دسترس نیست'],
+      ['XHTTP · packet-up',d.protocols?.['xhttp-packet-up']?'قابلیت بومی Xray آماده؛ listener با کاربر فعال ساخته می‌شود':'پیاده‌سازی نشده'],
+      ['XHTTP · stream-up',d.protocols?.['xhttp-stream-up']?'inbound بومی Xray؛ تست کلاینت لازم است':'پیاده‌سازی نشده'],
       ['Xray Core',d.xray_core?'در حال اجرا':'متوقف یا در دسترس نیست'],
       ['VMess / REALITY / Hysteria2 / TUIC',d.protocols?.vmess||d.protocols?.['vless-reality']||d.protocols?.hysteria2||d.protocols?.tuic?'فعال':'در این نسخه پیاده‌سازی نشده'],
       ['UDP خام روی 443',d.udp_443?'پشتیبانی‌شده':'پشتیبانی نشده']
     ];
-    box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
-    const inbound=document.getElementById('runtime-inbound-details');
-    if(inbound)inbound.innerHTML=rows.slice(0,3).map(x=>'<div class="sr"><span class="sr-k">'+x[0]+'</span><span class="sr-v">'+x[1]+'</span></div>').join('');
-  }catch(e){box.textContent='وضعیت قابلیت‌ها قابل دریافت نیست.';const inbound=document.getElementById('runtime-inbound-details');if(inbound)inbound.textContent='وضعیت مسیرها قابل دریافت نیست.'}
+    if(box)box.innerHTML=rows.map(x=>'<div class="sr"><span class="sr-k">'+esc(x[0])+'</span><span class="sr-v">'+esc(x[1])+'</span></div>').join('');
+    if(inbound){
+      const xrayRows=(inv.inbounds||[]).map(x=>'<div class="sr"><span class="sr-k">'+esc(x.tag)+' · '+esc(x.protocol.toUpperCase())+'/'+esc(x.transport.toUpperCase())+'</span><span class="sr-v">'+esc(x.listen)+':'+esc(x.port)+' · '+esc(x.path)+(x.mode?' · mode: '+esc(x.mode):'')+' · '+toFa(x.active_users)+' کاربر فعال · '+(x.enabled?'فعال':'بدون کاربر')+'</span></div>');
+      const appRows=(inv.application_transports||[]).map(x=>'<div class="sr"><span class="sr-k">'+esc(x.tag)+' · XHTTP bridge</span><span class="sr-v">'+esc(x.path)+' · '+toFa(x.active_users)+' کاربر فعال · '+(x.enabled?'فعال':'بدون کاربر')+' · ورودی مستقل Xray نیست</span></div>');
+      inbound.innerHTML='<div class="pn-small">وضعیت فرایند Xray: '+(inv.xray?.running?'فعال':'غیرفعال')+' · کاربران مدیریت‌شده: '+toFa(inv.xray?.managed_users||0)+'</div>'+
+        (xrayRows.join('')||'<div class="sr"><span class="sr-k">Xray inbound</span><span class="sr-v">هنوز کاربر فعال برای ساخت listener وجود ندارد.</span></div>')+
+        (appRows.join('')||'')+
+        '<div class="pn-small">پورت بیرونی HTTPS مورد انتظار: 443 · تأیید دسترسی اینترنتی: '+(inv.external_listener_verified?'تأییدشده':'هنوز آزمایش نشده')+'</div>';
+    }
+  }catch(e){
+    if(box)box.textContent='وضعیت قابلیت‌ها قابل دریافت نیست.';
+    if(inbound)inbound.textContent='فهرست ورودی‌ها از API احراز هویت‌شده دریافت نشد.';
+  }
+}
+async function syncRealInbounds(){
+  const status=document.getElementById('inbound-sync-status');
+  if(status)status.textContent='در حال همگام‌سازی کاربران فعال با Xray...';
+  try{
+    const r=await authF('/api/inbounds/sync',{method:'POST'});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||'همگام‌سازی ناموفق بود');
+    if(status)status.textContent=d.xray?.running?'Xray فعال و فهرست ورودی‌ها به‌روز شد.':(d.xray?.error||'پیکربندی به‌روز شد؛ Xray هنوز اجرا نیست.');
+    await refreshRuntimeCapabilities();
+  }catch(e){
+    if(status)status.textContent=e.message||'خطا در همگام‌سازی';
+  }
 }
 async function refreshRuntimeHealth(){
   const label=document.getElementById('runtime-health-label');
@@ -3576,10 +3610,10 @@ init();
 </script>
 </body></html>"""
 
-# ── SUPER JINX visual enhancement layer (non-functional UI only) ──────────────
+# ── POMP NET visual enhancement layer (non-functional UI only) ──────────────
 # Applies a consistent black / electric-purple glass treatment to all three
 # user-facing surfaces without changing routes, forms, API calls or auth logic.
-_SUPER_JINX_GLASS_CSS = r"""
+_POMPNET_GLASS_CSS = r"""
 :root {
   --sj-bg: #050509;
   --sj-panel: rgba(18, 12, 29, .72);
@@ -3656,7 +3690,7 @@ h1, h2, h3, .brand, .logo, .accent {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
-/* SUPER JINX — reliable phone/tablet layout.
+/* POMP NET MOHAMMAD — reliable phone/tablet layout.
    Also handles Android browsers requesting a desktop-sized viewport. */
 @media (max-width: 1100px), (pointer: coarse) {
   html, body { width:100% !important; max-width:100% !important; min-width:0 !important; overflow-x:hidden !important; }
@@ -3690,10 +3724,10 @@ h1, h2, h3, .brand, .logo, .accent {
   .cp-body, .pw-body { padding-left:14px !important; padding-right:14px !important; }
 }
 """
-def _super_jinx_inject_visual_layer(document):
-    if not isinstance(document, str) or "SUPER_JINX_GLASS_LAYER" in document:
+def _pompnet_inject_visual_layer(document):
+    if not isinstance(document, str) or "POMPNET_GLASS_LAYER" in document:
         return document
-    style = '<style id="SUPER_JINX_GLASS_LAYER">' + _SUPER_JINX_GLASS_CSS + '</style>'
+    style = '<style id="POMPNET_GLASS_LAYER">' + _POMPNET_GLASS_CSS + '</style>'
     orbit = '<div class="sj-orbit" aria-hidden="true"></div>'
     if "</head>" in document:
         document = document.replace("</head>", style + "</head>", 1)
@@ -3704,13 +3738,13 @@ def _super_jinx_inject_visual_layer(document):
             return document[:body_end + 1] + orbit + document[body_end + 1:]
     return style + document
 
-LOGIN_HTML = _super_jinx_inject_visual_layer(LOGIN_HTML)
-DASHBOARD_HTML = _super_jinx_inject_visual_layer(DASHBOARD_HTML)
+LOGIN_HTML = _pompnet_inject_visual_layer(LOGIN_HTML)
+DASHBOARD_HTML = _pompnet_inject_visual_layer(DASHBOARD_HTML)
 
 # Wrap the existing live-data subscription page; preserve its original endpoint
 # behavior and markup while adding only the shared visual layer.
-_super_jinx_original_public_page = get_public_page_html
-_SUPER_JINX_SUBSCRIPTION_CSS = r"""
+_pompnet_original_public_page = get_public_page_html
+_POMPNET_SUBSCRIPTION_CSS = r"""
 :root {
   --bg:#050309 !important; --bg2:#0b0712 !important; --bg3:#120b1d !important;
   --card:#100b19 !important; --card-b:rgba(177,123,255,.22) !important;
@@ -3742,10 +3776,10 @@ body {background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.19),tr
 .footer a {color:#bd8cff!important}
 """
 def get_public_page_html(uuid_key):
-    document = _super_jinx_inject_visual_layer(_super_jinx_original_public_page(uuid_key))
-    style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _SUPER_JINX_SUBSCRIPTION_CSS + '</style>'
+    document = _pompnet_inject_visual_layer(_pompnet_original_public_page(uuid_key))
+    style = '<style id="POMP_NET_SUBSCRIPTION_THEME">' + _POMPNET_SUBSCRIPTION_CSS + '</style>'
     document = document.replace("</head>", style + "</head>", 1) if "</head>" in document else document
     # Keep the product identity consistent on real subscription pages.
-    document = document.replace("SUPER_JINX", "POMP_NET_SUPER_JINX")
-    document = document.replace("SUPER JINX", "POMP NET MOHAMMAD • SUPER JINX")
+    document = document.replace("POMP_NET_MOHAMMAD", "POMP_NET_MOHAMMAD")
+    document = document.replace("POMP NET MOHAMMAD", "POMP NET MOHAMMAD")
     return document

@@ -45,6 +45,18 @@ class DockerEntrypointTests(unittest.TestCase):
         self.assertEqual(railway["deploy"]["healthcheckPath"], "/health")
         self.assertIn("EXPOSE 8080", dockerfile)
 
+    def test_caddy_routes_native_xhttp_to_private_xray_ports(self):
+        caddy = (ROOT / "Caddyfile").read_text(encoding="utf-8")
+        compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        self.assertIn("handle /xhttp-packet-up*", caddy)
+        self.assertIn("reverse_proxy h2c://app:10002", caddy)
+        self.assertIn("handle /xhttp-stream-up*", caddy)
+        self.assertIn("reverse_proxy h2c://app:10003", caddy)
+        self.assertIn('      - "10002"', compose)
+        self.assertIn('      - "10003"', compose)
+        self.assertNotIn('"10002:10002"', compose)
+        self.assertNotIn('"10003:10003"', compose)
+
     def test_uses_valid_host_port_and_falls_back_safely(self):
         cases = ((None, "8080"), ("8080", "8080"), ("49152", "49152"), ("$PORT", "8080"), ("70000", "8080"), ("0", "8080"), ("abc", "8080"))
         for port_value, expected_port in cases:
