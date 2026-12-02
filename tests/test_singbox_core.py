@@ -30,6 +30,7 @@ class SingBoxProtocolConfigTests(unittest.TestCase):
         config = build_singbox_config({
             self.hy2: {"active": True, "protocol": "hysteria2", "expires_at": expired},
             self.tuic: {"active": True, "protocol": "tuic", "limit_bytes": 100, "used_bytes": 100},
+            "66666666-2222-4333-8444-555555555555": {"active": True, "protocol": "hysteria2", "limit_bytes": 1000, "used_bytes": 1},
         })
         self.assertEqual(config["inbounds"], [])
 
