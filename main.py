@@ -2806,11 +2806,11 @@ async def _xray_websocket_bridge(websocket: WebSocket, uid: str, inbound: str):
                     data = event.get("text") or ""
                 if data:
                     await account_and_check(data)
-                    logger.debug("Xray bridge client->core uid=%s bytes=%d", uid[:8], len(data))
+                    logger.info("Xray bridge client->core uid=%s bytes=%d", uid[:8], len(data))
                     await upstream.send(data)
         async def core_to_client():
             async for data in upstream:
-                logger.debug("Xray bridge core->client uid=%s bytes=%d", uid[:8], len(data))
+                logger.info("Xray bridge core->client uid=%s bytes=%d", uid[:8], len(data))
                 await account_and_check(data)
                 if isinstance(data, str):
                     await websocket.send_text(data)
@@ -2821,7 +2821,8 @@ async def _xray_websocket_bridge(websocket: WebSocket, uid: str, inbound: str):
         for task in pending:
             task.cancel()
         for task in done:
-            error = task.exception()
+            error = task.exception() if not task.cancelled() else None
+            logger.info("Xray bridge task completed uid=%s inbound=%s cancelled=%s error=%r", uid[:8], inbound, task.cancelled(), error)
             if error and not isinstance(error, (WebSocketDisconnect, PermissionError)):
                 raise error
             if isinstance(error, PermissionError):
