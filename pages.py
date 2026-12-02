@@ -462,7 +462,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">admin / POMP NET MOHAMMAD</span>
+        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">admin / رمز اولیه در لاگ سرور</span>
       </div>
 
       <form id="login-form">
