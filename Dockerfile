@@ -91,7 +91,7 @@ import subprocess
 
 binary = "/usr/local/bin/xray"
 key_output = subprocess.check_output([binary, "x25519"], text=True)
-private_match = re.search(r"^PrivateKey:\\s*(\\S+)", key_output, re.MULTILINE)
+private_match = re.search(r"^PrivateKey:\s*(\S+)", key_output, re.MULTILINE)
 if not private_match:
     raise SystemExit("Could not parse Xray REALITY private key from xray x25519 output")
 private_key = private_match.group(1)
