@@ -1209,7 +1209,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
         if proto == "hysteria2":
             outbounds.append({
                 "type": "hysteria2", "tag": tag, "server": server,
-                "server_port": int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "8444")),
+                "server_port": int(os.environ.get("HYSTERIA2_PUBLIC_PORT", "443")),
                 "password": uid, "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]},
             })
         elif proto == "tuic":
