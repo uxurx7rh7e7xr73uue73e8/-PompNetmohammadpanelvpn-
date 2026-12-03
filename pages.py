@@ -477,7 +477,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <button type="submit">تکمیل راه‌اندازی امن</button>
         </form>
       </section>
-      <form id="login-form">
+      <form id="login-form"__LOGIN_HIDDEN__>
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
