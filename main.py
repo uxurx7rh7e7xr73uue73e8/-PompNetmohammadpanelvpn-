@@ -43,6 +43,7 @@ app = FastAPI(title=f"{APP_NAME} v{APP_VERSION} stable", docs_url=None, redoc_ur
 # ── Persistence ───────────────────────────────────────────────────────────────
 DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 DATA_FILE = DATA_DIR / "pompnet_mohammad_state.json"
+INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
 SECRET_FILE = DATA_DIR / "pompnet_mohammad_secret.key"
 LEGACY_DATA_FILE = DATA_DIR / "technamooz_state.json"
 LEGACY_SECRET_FILE = DATA_DIR / "technamooz_secret.key"
@@ -242,7 +243,7 @@ def _initial_admin_password() -> str:
     if configured:
         return configured
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    password_file = DATA_DIR / ".initial_admin_password"
+    password_file = INITIAL_CREDENTIALS_FILE
     if password_file.exists():
         existing = password_file.read_text(encoding="utf-8").strip()
         if existing:
@@ -1471,8 +1472,16 @@ async def make_link(
     if sub_id:
         async with SUBS_LOCK:
             sub = SUBS.get(sub_id)
-            if sub and uid not in sub.setdefault("link_ids", []):
-                sub["link_ids"].append(uid)
+            if sub:
+                group_link_ids = sub.setdefault("link_ids", [])
+                if len(group_link_ids) >= MAX_SUB_LINKS:
+                    async with LINKS_LOCK:
+                        LINKS.pop(uid, None)
+                    raise ValueError(f"گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
+                if uid not in group_link_ids:
+                    group_link_ids.append(uid)
+                if sub.get("owner_rep_id"):
+                    link_data["owner_rep_id"] = sub["owner_rep_id"]
 
     await save_state()
     log_activity("create", f"کانفیگ «{label}» ({proto}) ساخته شد", "ok")
@@ -1868,6 +1877,10 @@ async def require_rep_auth(request: Request):
     if not rep or rep.get("status") != "active":
         raise HTTPException(status_code=401, detail="حساب نماینده غیرفعال است")
     return rep
+
+
+def _get_support_card_number() -> str:
+    return ""
 
 
 def _rep_safe(rep: dict) -> dict:
