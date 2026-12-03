@@ -12,7 +12,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Technamooz · Sign In</title>
+  <title>POMP NET MOHAMMAD · ورود</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,15 +22,15 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     :root, [data-theme="dark"] {
       --bg: #07070a;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(225, 29, 72, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(159, 18, 57, 0.14), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(139, 53, 255, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(109, 34, 217, 0.14), transparent 60%);
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
-      --card-border-glow: rgba(225, 29, 72, 0.4);
+      --card-border-glow: rgba(139, 53, 255, 0.4);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
-      --accent: #ef233c;
-      --accent-hover: #d90429;
+      --accent: #8B35FF;
+      --accent-hover: #6D22D9;
       --accent-soft: rgba(239, 35, 60, 0.12);
       --accent-glow: 0 0 25px rgba(239, 35, 60, 0.35);
       --input-bg: rgba(8, 8, 12, 0.6);
@@ -40,7 +40,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     [data-theme="light"] {
       --bg: #f8fafc;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(225, 29, 72, 0.06), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(139, 53, 255, 0.06), transparent 60%);
       --card-bg: rgba(255, 255, 255, 0.84);
       --card-border: rgba(114, 9, 183, 0.14);
       --card-border-glow: rgba(114, 9, 183, 0.35);
@@ -347,7 +347,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       padding: 14px;
       border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #ef233c, #d90429);
+      background: linear-gradient(135deg, #8B35FF, #6D22D9);
       color: #fff;
       font-family: inherit;
       font-size: 14.5px;
@@ -445,10 +445,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     <div class="glass-card">
       <div class="brand-header">
         <div class="logo-wrapper">
-          <img src="data:image/png;base64,__LOGO_B64__" alt="Technamooz">
+          <img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD">
         </div>
         <h1 class="brand-title">
-          <span>Panel Technamooz</span>
+          <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
         <div class="version-tag">technamooz-version-1.0.0.0</div>
@@ -462,7 +462,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">Amirparsa / Technamooz</span>
+        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">POMP NET MOHAMMAD</span>
       </div>
 
       <form id="login-form">
@@ -506,7 +506,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="login-footer">
         <div class="login-footer-text" id="i18n-dev-by">
-          Developed by <strong>Technamooz Team</strong> (Managed by amirparsa)
+          Developed by <strong>POMP NET MOHAMMAD</strong>
         </div>
         <div class="social-links">
           <a href="https://youtube.com/@technamooz" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
@@ -526,7 +526,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     const translations = {
       en: {
-        title: "Panel Technamooz · Sign In",
+        title: "POMP NET MOHAMMAD · ورود",
         sub: "Enterprise VPN Config Generator & Traffic Controller",
         hint: "Initial Defaults:",
         userLabel: "Username",
@@ -534,11 +534,11 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "Security Code",
         btnText: "Sign In to Dashboard",
         loggingIn: "Signing in...",
-        devBy: "Developed by <strong>Technamooz Team</strong> (Managed by amirparsa)",
+        devBy: "Developed by <strong>POMP NET MOHAMMAD</strong>",
         langBtn: "فارسی",
       },
       fa: {
-        title: "پنل تکناموز · ورود به سیستم",
+        title: "پنل POMP NET MOHAMMAD · ورود",
         sub: "پنل حرفه‌ای ساخت و مدیریت کانفیگ‌های امن و پرسرعت",
         hint: "مشخصات پیش‌فرض ورود:",
         userLabel: "نام کاربری مدیر",
@@ -546,7 +546,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         captchaLabel: "کد امنیتی (کپچا)",
         btnText: "ورود به داشبورد مدیریت",
         loggingIn: "در حال بررسی و ورود...",
-        devBy: "توسعه‌یافته توسط <strong>تیم Technamooz</strong> (با مدیریت amirparsa)",
+        devBy: "توسعه‌یافته توسط <strong>POMP NET MOHAMMAD</strong>",
         langBtn: "English",
       }
     };
@@ -665,7 +665,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Panel Technamooz</title>
+<title>POMP NET MOHAMMAD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -1430,8 +1430,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 </div>
 <div class="mob-top">
   <div class="ml">
-    <div class="mob-logo"><img src="data:image/png;base64,__LOGO_B64__" alt="Panel Technamooz"></div>
-    <span class="mob-title">Technamooz</span>
+    <div class="mob-logo"><img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD"></div>
+    <span class="mob-title">POMP NET MOHAMMAD</span>
   </div>
   <div class="mob-right">
     <button class="theme-mob" id="theme-mob-btn" onclick="toggleTheme()"><i class="ti ti-sun" id="theme-mob-icon"></i></button>
@@ -1442,8 +1442,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 <aside class="sidebar" id="sb">
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
-    <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="Panel Technamooz"></div>
-    <div><div class="logo-name">Technamooz</div><div class="logo-sub">technamooz-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
+    <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD"></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">technamooz-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -2934,7 +2934,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="Panel Technamooz"></div>
+      <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="POMP NET MOHAMMAD"></div>
       <div><div class="brand-name">Technamooz</div><div class="brand-sub">technamooz-version-1.0.0.0 stable</div></div>
     </div>
     <div class="top-actions">
