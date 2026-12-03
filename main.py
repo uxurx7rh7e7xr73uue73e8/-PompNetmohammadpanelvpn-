@@ -214,8 +214,12 @@ def verify_password(pw: str, stored: str) -> bool:
     return hmac.compare_digest(legacy, stored)
 
 
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
+POMP_SETUP_PASSWORD = os.environ.get("POMP_SETUP_PASSWORD", "").strip()
+
+
 def _initial_admin_password() -> str:
-    configured = ADMIN_PASSWORD or POMP_SETUP_PASSWORD or ""
+    configured = ADMIN_PASSWORD or POMP_SETUP_PASSWORD
     if configured:
         return configured
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -224,7 +228,9 @@ def _initial_admin_password() -> str:
         existing = password_file.read_text(encoding="utf-8").strip()
         if existing:
             return existing
-    generated = secrets.token_urlsafe(18)
+    generated = ADMIN_PASSWORD or POMP_SETUP_PASSWORD or secrets.token_urlsafe(18)
+    if not ADMIN_PASSWORD and not POMP_SETUP_PASSWORD:
+        pass
     fd = os.open(password_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         handle.write(generated)
@@ -234,8 +240,6 @@ def _initial_admin_password() -> str:
 
 INITIAL_ADMIN_PASSWORD = ADMIN_PASSWORD or POMP_SETUP_PASSWORD or _initial_admin_password()
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip() or "ADMIN_tanel9990"
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
-POMP_SETUP_PASSWORD = os.environ.get("POMP_SETUP_PASSWORD", "").strip()
 ADMIN_SETUP_COMPLETED = bool(ADMIN_PASSWORD or POMP_SETUP_PASSWORD)
 AUTH = {
     "username": ADMIN_USERNAME,
