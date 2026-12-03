@@ -32,8 +32,8 @@
 ### 🎨 رابط کاربری گلاسمورفیسم نوین (Glassmorphism UI/UX)
 - **دو زبانه کامل**: انگلیسی (پیش‌فرض) و فارسی با سوئیچ آنی بدون رفرش
 - **دو تم رنگی اختصاصی**:
-  - **تم تاریک (Dark Mode)**: مشکی متالیک و قرمز آتشین (`#07070a` + `#ef233c`)
-  - **تم روشن (Light Mode)**: سفید ابریشمی، بنفش نئونی و قرمز (`#f8fafc` + `#7209b7` + `#ef233c`)
+  - **تم تاریک (Dark Mode)**: مشکی متالیک و قرمز آتشین (`#050509` + `#8B35FF`)
+  - **تم روشن (Light Mode)**: سفید ابریشمی، بنفش نئونی و قرمز (`#f8fafc` + `#8B35FF`)
 - **لوگوی اختصاصی POMP NET MOHAMMAD**: تعبیه‌شده به‌صورت وکتور و پایدار در تمام صفحات
 - **ویترین راه‌های ارتباطی POMP NET MOHAMMAD**: دسترسی ۱-کلیک به یوتیوب، تلگرام، اینستاگرام، توییتر، گیت‌هاب، وبسایت رسمی و پشتیبانی
 
@@ -54,8 +54,8 @@
 
 ## 🔑 مشخصات پیش‌فرض ورود (Default Credentials)
 
-- **نام کاربری**: `Amirparsa`
-- **رمز عبور توسعه محلی**: `Technamooz` (در production حتماً مقدار امن تنظیم کنید)
+- **نام کاربری و رمز عبور** از متغیرهای محیطی `ADMIN_USERNAME` و `ADMIN_PASSWORD` خوانده می‌شوند.
+- مقادیر پیش‌فرض upstream ناامن هستند؛ پیش از انتشار عمومی حتماً هر دو متغیر را با مقادیر اختصاصی و قوی تنظیم کنید.
 - **کد امنیتی (کپچا)**: کد تصادفی ۵ رقمی نمایش داده‌شده در صفحه
 
 *(پس از اولین ورود می‌توانید از منوی تنظیمات یا آیکون پروفایل، نام کاربری و رمز عبور را به دلخواه خود تغییر دهید)*
@@ -73,8 +73,8 @@
    ```
 2. در تنظیمات سرویس Railway، یک **Volume** ایجاد کرده و مسیر Mount آن را برابر با `/data` قرار دهید (جهت ذخیره دائمی دیتابیس کانفیگ‌ها و ساب‌ها).
 3. متغیرهای محیطی اختیاری (Environment Variables):
-   - `ADMIN_USERNAME`: نام کاربری ادمین (پیش‌فرض: `Amirparsa`)
-   - `ADMIN_PASSWORD`: رمز عبور ادمین (در محیط production الزامی و بدون مقدار پیش‌فرض امن)
+   - `ADMIN_USERNAME`: نام کاربری ادمین (الزامی برای استقرار امن)
+   - `ADMIN_PASSWORD`: رمز عبور ادمین (الزامی؛ مقدار قوی و اختصاصی)
    - `DATA_DIR`: مسیر ذخیره داده‌ها (پیش‌فرض: `/data` در Railway و `./data` در محیط محلی)
    - `TELEGRAM_BOT_TOKEN`: توکن ربات تلگرام (اختیاری)
    - `TELEGRAM_ADMIN_IDS`: شناسه‌های عددی تلگرام ادمین‌ها با کاما (اختیاری)
@@ -111,18 +111,12 @@ http://localhost:8000/login
 
 ---
 
-## 🌐 شبکه‌های اجتماعی و جامعه کاربری Technamooz
+## 🌐 پشتیبانی POMP NET MOHAMMAD
 
-- 📺 **YouTube**: [@technamooz](https://youtube.com/@technamooz)
-- 📢 **Telegram Channel**: [@technamooz](https://t.me/technamooz)
-- 📸 **Instagram**: [@technamooz](https://instagram.com/technamooz)
-- 🐦 **Twitter / X**: [@technamooz](https://twitter.com/technamooz)
-- 🐙 **GitHub**: [github.com/technamooz](https://github.com/technamooz)
-- 🌍 **Official Website**: [technamooz.ir](https://technamooz.ir)
-- 💬 **Telegram Support**: [@technamooz_support](https://t.me/technamooz_support)
+- 💬 **پشتیبانی تلگرام**: [@NovaTunneli](https://t.me/NovaTunneli)
 
 ---
 
 ## 📄 لایسنس و حقوق نشر
 این پروژه تحت لایسنس MIT منتشر شده است.  
-توسعه‌یافته با افتخار توسط **تیم Technamooz** با مدیریت **amirparsa**.
+سفارشی‌سازی و هویت محصول: **POMP NET MOHAMMAD**. حقوق و اعلان‌های لایسنس MIT پروژهٔ پایه حفظ شده‌اند.
