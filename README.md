@@ -64,12 +64,12 @@
 
 ## ☁️ راهنمای استقرار روی Railway (Deployment Guide)
 
-این پروژه دارای فایل‌های استاندارد `railway.json` و `Procfile` است و برای اجرای مستقیم روی Railway طراحی شده است.
+فایل‌های استقرار در مخزن موجودند؛ با این حال استقرار واقعی، دامنه عمومی، ذخیره‌سازی پایدار و اتصال کلاینت باید در حساب و محیط مقصد جداگانه آزمایش شوند.
 
 ### مراحل نصب:
 1. مخزن گیت‌هاب پروژه را در حساب Railway خود **Import** کنید:
    ```
-   https://github.com/technamooz/Panel_Technamooz_VPN
+   https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-
    ```
 2. در تنظیمات سرویس Railway، یک **Volume** ایجاد کرده و مسیر Mount آن را برابر با `/data` قرار دهید (جهت ذخیره دائمی دیتابیس کانفیگ‌ها و ساب‌ها).
 3. متغیرهای محیطی اختیاری (Environment Variables):
@@ -90,7 +90,7 @@
 
 ```bash
 # کلون پروژه
-git clone https://github.com/technamooz/Panel_Technamooz_VPN.git
+git clone https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-.git
 cd Panel_Technamooz_VPN
 
 # ساخت و فعال‌سازی محیط مجازی
@@ -118,5 +118,5 @@ http://localhost:8000/login
 ---
 
 ## 📄 لایسنس و حقوق نشر
-این پروژه تحت لایسنس MIT منتشر شده است.  
+سورس پایه تحت لایسنس MIT منتشر شده است؛ فایل LICENSE و اعلان‌های قانونی آن باید همراه پروژه حفظ شوند.  
 سفارشی‌سازی و هویت محصول: **POMP NET MOHAMMAD**. حقوق و اعلان‌های لایسنس MIT پروژهٔ پایه حفظ شده‌اند.
