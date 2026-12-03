@@ -882,7 +882,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
                              "tls": {"enabled": True, "server_name": os.environ.get("REALITY_SERVER_NAME", host),
                                      "reality": {"enabled": True, "public_key": os.environ.get("REALITY_PUBLIC_KEY", ""),
                                                  "short_id": os.environ.get("REALITY_SHORT_ID", "")},
-                                     "utls": {"enabled": True, "fingerprint": fp}})
+                                     "utls": {"enabled": True, "fingerprint": fp}}})
         elif proto in ("xhttp-packet-up", "xhttp-stream-up"):
             # Omit unsupported XHTTP mapping instead of silently exporting it as another transport.
             continue
