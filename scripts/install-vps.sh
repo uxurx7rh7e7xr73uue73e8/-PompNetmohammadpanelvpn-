@@ -6,7 +6,7 @@ REPO_URL="https://github.com/technamooz/Panel_Technamooz_VPN.git"
 INSTALL_DIR="${TECHNAMOOZ_INSTALL_DIR:-/opt/pompnet-technamooz}"
 ENV_DIR="/etc/pompnet-technamooz"
 ENV_FILE="$ENV_DIR/panel.env"
-DATA_DIR="/data"
+DATA_DIR="/var/lib/pompnet-technamooz"
 SERVICE="pompnet-technamooz"
 trap 'echo "[POMP NET] نصب متوقف شد؛ خطای بالا را بررسی کن." >&2' ERR
 
@@ -29,7 +29,7 @@ ADMIN_USERNAME="${ADMIN_USERNAME:-pompnet}"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl git python3 python3-venv python3-pip gnupg debian-keyring debian-archive-keyring apt-transport-https
+apt-get install -y ca-certificates curl git openssl python3 python3-venv python3-pip gnupg debian-keyring debian-archive-keyring apt-transport-https
 
 # Install Caddy from its official Debian repository for automatic HTTPS and WebSocket proxying.
 if ! command -v caddy >/dev/null 2>&1; then
