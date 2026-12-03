@@ -883,9 +883,9 @@ async def runtime_capabilities() -> dict:
     xray_inventory = xray_core.build_inbound_inventory(LINKS).get("inbounds", [])
     tags = set(singbox_status.get("inbound_tags") or [])
     singbox_running = bool(singbox_status.get("running"))
-    hysteria2 = singbox_running and "pompnet-hysteria2" in tags
-    tuic = singbox_running and "pompnet-tuic" in tags
-    hy2_public_port = _env_int("HYSTERIA2_PUBLIC_PORT", 443)
+    hysteria2_running = singbox_running and "pompnet-hysteria2" in tags
+    tuic_running = singbox_running and "pompnet-tuic" in tags
+    hysteria2_public_port = _env_int("HYSTERIA2_PUBLIC_PORT", 443)
     tuic_public_port = _env_int("TUIC_PUBLIC_PORT", _env_int("TUIC_LISTEN_PORT", 8445))
     return {
         "protocols": {
@@ -901,12 +901,11 @@ async def runtime_capabilities() -> dict:
         "udp_443": bool(hysteria2_running and hysteria2_public_port == 443),
         "udp_hysteria2_tuic": bool(singbox_running and (hysteria2_running or tuic_running)),
         "hysteria2_public_port": hysteria2_public_port,
-        "external_connectivity_verified": False,
         "tuic_public_port": tuic_public_port,
         "udp_engine_installed": bool(singbox_status.get("installed")),
+        "external_connectivity_verified": False,
         "xray": xray_status,
         "singbox": singbox_status,
-        "// Protocol modes are exposed separately from protocol families to avoid false positives.
         "vless-ws": any(x.get("tag") == "pompnet-vless-ws" for x in xray_inventory),
         "vmess-ws": any(x.get("tag") == "pompnet-vmess-ws" for x in xray_inventory),
         "trojan-ws": any(x.get("tag") == "pompnet-trojan-ws" for x in xray_inventory),
@@ -914,6 +913,8 @@ async def runtime_capabilities() -> dict:
         "xhttp-stream-up": any(x.get("tag") == "pompnet-xhttp-stream-up" for x in xray_inventory),
         "vmess": any(x.get("protocol") == "vmess" for x in xray_inventory),
         "vless-reality": any(x.get("tag") == "pompnet-vless-reality" for x in xray_inventory),
+        "hysteria2": bool(hysteria2_running),
+        "tuic": bool(tuic_running),
         "xray_inbounds": xray_inventory,
         "singbox_inbounds": [
             {"tag": tag, "managed_by": "sing-box", "enabled": True}
