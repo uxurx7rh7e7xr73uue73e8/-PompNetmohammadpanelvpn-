@@ -171,6 +171,10 @@ stats = {
     "total_errors": 0,
     "start_time": time.time(),
 }
+_NATIVE_XRAY_PROTOCOLS = {"vmess-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality"}
+_XRAY_TRAFFIC_BASELINE: dict[str, int] = {}
+_NATIVE_XRAY_ACTIVE_USERS: set[str] = set()
+_XRAY_STATS_TASK = None
 error_logs: deque = deque(maxlen=60)
 activity_logs: deque = deque(maxlen=250)
 hourly_traffic: dict = defaultdict(int)
@@ -357,6 +361,8 @@ def sync_native_engines() -> dict:
     try:
         import xray_core
         results["xray"] = xray_core.sync_xray(LINKS)
+        global _NATIVE_XRAY_ACTIVE_USERS
+        _NATIVE_XRAY_ACTIVE_USERS = _xray_user_ids_from_config(xray_core.build_xray_config(LINKS)) if results["xray"].get("running") else set()
         if not results["xray"].get("running") and results["xray"].get("error"):
             logger.warning("Xray engine is not active: %s", results["xray"]["error"])
     except Exception as exc:
@@ -371,6 +377,82 @@ def sync_native_engines() -> dict:
         results["singbox"] = {"running": False, "error": str(exc)}
         logger.exception("Could not synchronize sing-box configuration")
     return results
+
+
+def _xray_user_ids_from_config(config: dict) -> set[str]:
+    users = set()
+    for inbound in config.get("inbounds", []):
+        for client in inbound.get("settings", {}).get("clients", []):
+            email = str(client.get("email", ""))
+            if email.startswith("pompnet-"):
+                users.add(email[len("pompnet-"):])
+    return users
+
+
+async def sync_xray_traffic_counters() -> int:
+    """Apply Xray's cumulative counters to native-protocol users only.
+
+    VLESS/Trojan WS are accounted by relay_vless.py, so they are excluded here
+    to prevent double counting.
+    """
+    import xray_core
+    try:
+        totals = xray_core.read_xray_user_traffic()
+    except Exception as exc:
+        logger.debug("Xray traffic counters not available: %s", exc)
+        return 0
+    changed = 0
+    current_hour = now_ir().strftime("%H:00")
+    async with LINKS_LOCK:
+        for uid, row in totals.items():
+            link = LINKS.get(uid)
+            if not link or link.get("protocol") not in _NATIVE_XRAY_PROTOCOLS:
+                continue
+            current = max(0, int(row.get("uplink", 0) or 0)) + max(0, int(row.get("downlink", 0) or 0))
+            previous = _XRAY_TRAFFIC_BASELINE.get(uid)
+            delta = current if previous is None or current < previous else current - previous
+            _XRAY_TRAFFIC_BASELINE[uid] = current
+            if delta <= 0:
+                continue
+            link["used_bytes"] = max(0, int(link.get("used_bytes", 0) or 0)) + delta
+            stats["total_bytes"] += delta
+            hourly_traffic[current_hour] += delta
+            changed += delta
+    if changed:
+        await save_state()
+    return changed
+
+
+async def _xray_maintenance_loop():
+    """Poll native Xray usage and enforce expiry/quota by reconciling listeners."""
+    while True:
+        await asyncio.sleep(10)
+        try:
+            import xray_core
+            async with LINKS_LOCK:
+                desired_config = xray_core.build_xray_config(LINKS)
+                desired_users = _xray_user_ids_from_config(desired_config)
+                has_native_users = any(
+                    uid in desired_users and link.get("protocol") in _NATIVE_XRAY_PROTOCOLS
+                    for uid, link in LINKS.items()
+                )
+            status = xray_core.get_xray_status()
+            if desired_users != _NATIVE_XRAY_ACTIVE_USERS or (
+                desired_users and status.get("enabled") and status.get("installed") and not status.get("running")
+            ):
+                sync_native_engines()
+                status = xray_core.get_xray_status()
+            if has_native_users and status.get("running"):
+                await sync_xray_traffic_counters()
+                async with LINKS_LOCK:
+                    after_config = xray_core.build_xray_config(LINKS)
+                    after_users = _xray_user_ids_from_config(after_config)
+                if after_users != _NATIVE_XRAY_ACTIVE_USERS:
+                    sync_native_engines()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("Xray usage/expiry maintenance failed")
 
 
 async def _singbox_tls_retry_loop():
@@ -406,7 +488,7 @@ _SINGBOX_RETRY_TASK = None
 
 @app.on_event("startup")
 async def startup():
-    global http_client, _SINGBOX_RETRY_TASK
+    global http_client, _SINGBOX_RETRY_TASK, _XRAY_STATS_TASK, _XRAY_STATS_TASK
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
     await ensure_default_link()
@@ -417,6 +499,7 @@ async def startup():
                 engine_status.get("xray", {}).get("running"),
                 engine_status.get("singbox", {}).get("running"))
     _SINGBOX_RETRY_TASK = asyncio.create_task(_singbox_tls_retry_loop())
+    _XRAY_STATS_TASK = asyncio.create_task(_xray_maintenance_loop())
 
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
@@ -439,6 +522,13 @@ async def shutdown():
         except asyncio.CancelledError:
             pass
         _SINGBOX_RETRY_TASK = None
+    if _XRAY_STATS_TASK:
+        _XRAY_STATS_TASK.cancel()
+        try:
+            await _XRAY_STATS_TASK
+        except asyncio.CancelledError:
+            pass
+        _XRAY_STATS_TASK = None
     try:
         import xray_core
         import singbox_core
