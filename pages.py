@@ -1472,44 +1472,64 @@ html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,
 @media(max-width:600px){.main{padding:13px 10px 42px}.topbar{margin-bottom:13px}.tb-title{font-size:15px}.tb-sub{font-size:10px}.metrics{gap:8px;margin-bottom:12px}.metric{padding:11px 11px 10px;border-radius:13px}.m-icon{width:29px;height:29px;margin-bottom:8px;font-size:14px}.m-label{font-size:9px}.m-val{font-size:19px}.m-sub{font-size:9px}.card{padding:13px;border-radius:13px}.card-title{font-size:11.5px;margin-bottom:11px}.g2,.g3{gap:9px;margin-bottom:11px}.ch{height:185px}.ch-lg{height:245px}.ch-sm{height:155px}.traf-chart-card{padding:14px 13px 12px;border-radius:15px}.traf-chart-body{height:205px}.traf-main-stat{padding:14px;border-radius:15px}.traf-main-val{font-size:25px}.traf-main-label{font-size:9px}.pomp-welcome{min-height:0;padding:18px 15px;border-radius:15px}.pomp-welcome-kicker{font-size:8px;margin-bottom:8px}.pomp-welcome-title{font-size:20px;line-height:1.55}.pomp-welcome-sub{font-size:11px;max-width:100%;line-height:1.8}.pomp-welcome-tagline{margin-top:11px;gap:5px}.pomp-welcome-tagline span{font-size:8px;padding:4px 7px}.pomp-welcome-orbit{width:66px;height:66px;left:-18px;bottom:-29px;opacity:.42}.pomp-welcome-core{inset:22px;font-size:12px}.pomp-welcome-inner:before{width:36px;height:36px;right:2%;opacity:.65}}
 @media(prefers-reduced-motion:reduce){.pomp-welcome-inner:before,.pomp-welcome-inner:after{animation:none!important}}
 
-/* POMP NET MOONLIT VIOLET — premium readable palette */
+/* POMP NET — VERDANT ATELIER: deep petrol, champagne and jade (no black/purple palette) */
 :root{
- --bg:#08060F;--bg2:#100B1B;--bg3:#1A1129;
- --card:#120D1D;--card-b:rgba(167,112,255,.24);--card-bh:rgba(190,151,255,.58);
- --accent:#A66BFF;--accent2:#E0C8FF;--accent-d:rgba(166,107,255,.15);
- --t1:#F7F1FF;--t2:#D4C2EE;--t3:#A895C5;
- --purple:#B48AFF;--purple-bg:rgba(180,138,255,.14);
- --green:#19C995;--green-t:#70E8C1;--green-bg:rgba(25,201,149,.12);
- --amber:#F3B94F;--amber-t:#FFDB91;--amber-bg:rgba(243,185,79,.12);
- --red:#FF647C;--red-t:#FF9AAA;--red-bg:rgba(255,100,124,.12);
- --shadow:0 12px 34px rgba(0,0,0,.38),0 0 24px rgba(123,63,190,.08);
+ --bg:#102726;--bg2:#153331;--bg3:#1E4540;
+ --card:#193936;--card-b:rgba(195,173,119,.24);--card-bh:rgba(225,199,137,.58);
+ --accent:#D4B477;--accent2:#F0DCA9;--accent-d:rgba(212,180,119,.14);
+ --t1:#F6F1E5;--t2:#D8E2D6;--t3:#A9C0B5;
+ --purple:#79C7B4;--purple-bg:rgba(121,199,180,.14);
+ --green:#58C99C;--green-t:#A4E8C8;--green-bg:rgba(88,201,156,.13);
+ --amber:#E7B85E;--amber-t:#FFE0A0;--amber-bg:rgba(231,184,94,.14);
+ --red:#E87968;--red-t:#FFB0A0;--red-bg:rgba(232,121,104,.14);
+ --shadow:0 12px 32px rgba(2,20,18,.28),0 0 24px rgba(201,173,115,.07);
+}
+[data-theme="light"]{
+ --bg:#F3F0E6;--bg2:#E8E8DA;--bg3:#D9E1D2;
+ --card:#FFFEF8;--card-b:rgba(47,93,78,.18);--card-bh:rgba(47,93,78,.4);
+ --accent:#9B783B;--accent2:#765A2D;--accent-d:rgba(155,120,59,.11);
+ --t1:#18332E;--t2:#3D5A50;--t3:#6D8378;
+ --purple:#397E6D;--purple-bg:rgba(57,126,109,.1);
+ --green:#16835C;--green-t:#126647;--green-bg:rgba(22,131,92,.09);
+ --amber:#A66D17;--amber-t:#85530F;--amber-bg:rgba(166,109,23,.09);
+ --red:#B84D40;--red-t:#963B32;--red-bg:rgba(184,77,64,.09);
+ --shadow:0 8px 24px rgba(30,55,44,.1);
 }
 html,body{background:var(--bg);color:var(--t1)}
-body{background-image:radial-gradient(ellipse at 12% 0%,rgba(112,54,177,.15),transparent 34%),radial-gradient(ellipse at 92% 78%,rgba(80,42,126,.12),transparent 32%)}
-.sidebar,.mob-top{background:rgba(16,11,27,.96);border-color:var(--card-b)}
+body{background-image:radial-gradient(ellipse at 12% 0%,rgba(74,139,112,.18),transparent 38%),radial-gradient(ellipse at 92% 78%,rgba(204,177,116,.11),transparent 34%)}
+.sidebar,.mob-top{background:rgba(18,47,43,.97);border-color:var(--card-b)}
+[data-theme="light"] .sidebar,[data-theme="light"] .mob-top{background:rgba(232,232,218,.97)}
 .logo-name,.mob-title,.tb-title,.metric-val,.metric-value,.stat-value,.card-title{color:var(--t1)}
 .logo-sub,.tb-sub,.nav-sec,.metric-label,.metric-sub,.hint,.muted,.text-muted{color:var(--t3)}
 .nav-it{color:var(--t2)}
-.nav-it:hover,.nav-it.on{color:#F4E9FF;background:linear-gradient(90deg,rgba(166,107,255,.07),rgba(166,107,255,.19))}
-.nav-it.on{box-shadow:inset -2px 0 #C99AFF;text-shadow:0 0 16px rgba(196,154,255,.2)}
-.nav-badge{background:rgba(166,107,255,.17);color:#E3CEFF}
-.tb-title i,.metric-icon,.section-icon{color:#C69AFF}
-.tb-title{letter-spacing:-.025em}
-.tb-title span,.hero-title,.brand-gradient{background:linear-gradient(100deg,#FFFFFF 0%,#E4CFFF 42%,#B58AFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.metric,.card,.traf-main-stat,.live-tile{background:linear-gradient(145deg,rgba(30,20,46,.96),rgba(16,12,25,.98));border-color:var(--card-b);box-shadow:0 8px 26px rgba(0,0,0,.16)}
+.nav-it:hover,.nav-it.on{color:var(--t1);background:linear-gradient(90deg,rgba(212,180,119,.07),rgba(88,153,127,.17))}
+.nav-it.on{box-shadow:inset -2px 0 #E3C98F}
+.nav-badge{background:rgba(212,180,119,.16);color:#F0DCA9}
+.tb-title i,.metric-icon,.section-icon{color:var(--accent)}
+.tb-title span,.hero-title,.brand-gradient{background:linear-gradient(100deg,#FFFDF5 0%,#F0DCA9 44%,#9CCDB7 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric,.card,.traf-main-stat,.live-tile{background:linear-gradient(145deg,rgba(34,75,67,.96),rgba(20,52,47,.98));border-color:var(--card-b);box-shadow:0 8px 26px rgba(2,20,18,.15)}
+[data-theme="light"] .metric,[data-theme="light"] .card,[data-theme="light"] .traf-main-stat,[data-theme="light"] .live-tile{background:linear-gradient(145deg,#fffef8,#eef0e5)}
 .metric:hover,.card:hover{border-color:var(--card-bh);box-shadow:var(--shadow)}
-.metric::after{background:linear-gradient(180deg,#E2C7FF,#9252EA)}
-.btn-p,.btn-primary,.tg-btn{background:linear-gradient(120deg,#8C45E8,#B47BFF 55%,#7B3CC6)!important;color:#fff!important;border:1px solid rgba(220,192,255,.26)!important;box-shadow:0 5px 18px rgba(135,72,211,.23)}
-.btn-p:hover,.btn-primary:hover,.tg-btn:hover{filter:brightness(1.12);box-shadow:0 7px 24px rgba(155,95,235,.34)}
-.theme-btn,.menu-btn,.theme-mob{color:#E1CCFF;border-color:var(--card-b);background:rgba(166,107,255,.12)}
-input,select,textarea,.f-input{color:var(--t1);background:#0D0916;border-color:rgba(177,139,225,.3)}
-input::placeholder,textarea::placeholder{color:#8F7BAA;opacity:1}
-input:focus,select:focus,textarea:focus{border-color:#B98AFF!important;box-shadow:0 0 0 3px rgba(166,107,255,.13)!important;outline:none}
-table th{color:#D8C2F4;background:rgba(166,107,255,.1)}
-table td{color:#E7DDF4;border-color:rgba(166,107,255,.13)}
-.badge.bg-blue,.bg-purple{background:rgba(166,107,255,.15);color:#E1CAFF}
-a:not(.tg-btn):hover{color:#D8B9FF}
-::selection{background:rgba(166,107,255,.38);color:#fff}
+.metric::after{background:linear-gradient(180deg,#F0DCA9,#68B99A)}
+.btn-p,.btn-primary,.tg-btn{background:linear-gradient(120deg,#A47E3E,#D4B477 56%,#548E78)!important;color:#142C27!important;border:1px solid rgba(240,220,169,.48)!important;box-shadow:0 5px 18px rgba(133,111,63,.22)}
+.btn-p:hover,.btn-primary:hover,.tg-btn:hover{filter:brightness(1.08);box-shadow:0 7px 24px rgba(133,111,63,.3)}
+.theme-btn,.menu-btn,.theme-mob{color:var(--t1);border-color:var(--card-b);background:rgba(88,153,127,.15)}
+input,select,textarea,.f-input{color:var(--t1);background:#17332F;border-color:rgba(212,180,119,.28)}
+[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea,[data-theme="light"] .f-input{color:#18332E;background:#fffef8}
+input::placeholder,textarea::placeholder{color:#A9C0B5;opacity:1}
+[data-theme="light"] input::placeholder,[data-theme="light"] textarea::placeholder{color:#7D9184}
+input:focus,select:focus,textarea:focus{border-color:#D4B477!important;box-shadow:0 0 0 3px rgba(212,180,119,.14)!important;outline:none}
+table th{color:#F0DCA9;background:rgba(212,180,119,.1)}
+table td{color:var(--t1);border-color:rgba(212,180,119,.13)}
+.badge.bg-blue,.bg-purple{background:rgba(88,153,127,.17);color:#BDE3D1}
+[data-theme="light"] .badge.bg-blue,[data-theme="light"] .bg-purple{color:#286C59}
+a:not(.tg-btn):hover{color:#F0DCA9}
+::selection{background:rgba(212,180,119,.35);color:#fff}
+.pomp-welcome{background:linear-gradient(118deg,#173B35 0%,#28584B 54%,#8D7444 140%);border:1px solid rgba(229,203,145,.36);box-shadow:0 16px 38px rgba(5,25,21,.24)}
+.pomp-welcome-title .pomp-gradient{background:linear-gradient(100deg,#FFFDF5,#F0DCA9,#A8D8C2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pomp-welcome-orbit{border-color:rgba(236,211,154,.5);box-shadow:0 0 28px rgba(212,180,119,.15)}
+.srv-tile{background:linear-gradient(145deg,rgba(41,82,72,.72),rgba(22,53,48,.85));border-color:var(--card-b)}
+.srv-tile-icon{color:#E7C987}
 @media(max-width:700px){.main{background:transparent}.topbar{gap:10px}.tb-title{font-size:17px}.metric,.card{border-radius:15px}}
 </style>
 </head>
@@ -2141,17 +2161,17 @@ a:not(.tg-btn):hover{color:#D8B9FF}
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@pompnet</div></div>
       </a>
-      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="__POMP_X_URL__" target="_blank" rel="noopener noreferrer" style="text-decoration:none;cursor:pointer" id="pomp-x-profile">
         <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@pompnet</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پروفایل رسمی X</div><div class="srv-tile-val">__POMP_X_LABEL__</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">سازنده</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
-      <a class="srv-tile" href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://__POMP_PUBLIC_DOMAIN__" target="_blank" rel="noopener noreferrer" style="text-decoration:none;cursor:pointer" id="pomp-public-domain">
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD.ir</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">دامنه رسمی پنل</div><div class="srv-tile-val">__POMP_PUBLIC_DOMAIN__</div></div>
       </a>
       <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
