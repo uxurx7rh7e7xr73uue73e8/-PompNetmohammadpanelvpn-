@@ -579,7 +579,7 @@ def get_host(request: Request | None = None) -> str:
 
 def generate_config_label() -> str:
     """Return a readable, collision-resistant label for a new subscription."""
-    prefix = "POMP NET MOHAMMAD ✦ AURORA PRIME • "
+    prefix = "👑 POMP NET MOHAMMAD • AURORA PRIME • "
     existing = {str(item.get("label", "")) for item in LINKS.values() if isinstance(item, dict)}
     for _ in range(32):
         candidate = prefix + secrets.token_hex(3).upper()
