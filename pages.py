@@ -3,6 +3,16 @@ from urllib.parse import quote
 POMP_LOGO_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"520\" viewBox=\"0 0 1200 520\">\n<defs>\n <linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#030207\"/><stop offset=\".55\" stop-color=\"#100523\"/><stop offset=\"1\" stop-color=\"#030207\"/></linearGradient>\n <radialGradient id=\"glow\"><stop stop-color=\"#8b35ff\" stop-opacity=\".65\"/><stop offset=\"1\" stop-color=\"#8b35ff\" stop-opacity=\"0\"/></radialGradient>\n <linearGradient id=\"metal\" x2=\".8\" y2=\"1\"><stop stop-color=\"#f0d7ff\"/><stop offset=\".25\" stop-color=\"#b66cff\"/><stop offset=\".62\" stop-color=\"#6723bd\"/><stop offset=\"1\" stop-color=\"#1b0936\"/></linearGradient>\n <linearGradient id=\"ring\"><stop stop-color=\"#40116e\" stop-opacity=\"0\"/><stop offset=\".5\" stop-color=\"#c084fc\"/><stop offset=\"1\" stop-color=\"#40116e\" stop-opacity=\"0\"/></linearGradient>\n <filter id=\"blur\"><feGaussianBlur stdDeviation=\"25\"/></filter>\n <filter id=\"shine\"><feGaussianBlur stdDeviation=\"4\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>\n</defs>\n<rect width=\"1200\" height=\"520\" fill=\"url(#bg)\"/>\n<ellipse cx=\"600\" cy=\"260\" rx=\"430\" ry=\"220\" fill=\"url(#glow)\" filter=\"url(#blur)\"/>\n<g opacity=\".18\" stroke=\"#9d4dff\" stroke-width=\"1\">\n <path d=\"M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200\"/>\n <path d=\"M100 0V520M200 0V520M300 0V520M400 0V520M500 0V520M600 0V520M700 0V520M800 0V520M900 0V520M1000 0V520M1100 0V520\"/>\n</g>\n<g fill=\"none\" stroke=\"#8b35ff\" opacity=\".8\" filter=\"url(#shine)\">\n <ellipse cx=\"600\" cy=\"285\" rx=\"365\" ry=\"118\" stroke-width=\"2\"/>\n <ellipse cx=\"600\" cy=\"285\" rx=\"430\" ry=\"148\" stroke-width=\"1.2\" opacity=\".55\"/>\n <ellipse cx=\"600\" cy=\"285\" rx=\"285\" ry=\"82\" stroke-width=\"1.5\" opacity=\".7\"/>\n</g>\n<g transform=\"translate(600 230)\" filter=\"url(#shine)\">\n <path d=\"M-205 15L-142 -74L-75 -5L0 -165L75 -5L142 -74L205 15L174 105Q0 148 -174 105Z\" fill=\"url(#metal)\" stroke=\"#d7a9ff\" stroke-width=\"5\"/>\n <path d=\"M-175 24Q0 95 175 24L158 95Q0 132 -158 95Z\" fill=\"#260b49\" stroke=\"#9c50ff\" stroke-width=\"4\"/>\n <path d=\"M-142 -74L-118 38M-75 -5L-56 53M0 -165V48M75 -5L56 53M142 -74L118 38\" stroke=\"#f2dfff\" stroke-width=\"4\" opacity=\".75\"/>\n <path d=\"M-205 15L-142 -74L-75 -5L0 -165L75 -5L142 -74L205 15\" fill=\"none\" stroke=\"#f2dfff\" stroke-width=\"4\"/>\n <g fill=\"#e9caff\" stroke=\"#6b21a8\" stroke-width=\"3\">\n  <circle cx=\"-142\" cy=\"-74\" r=\"13\"/><circle cx=\"-75\" cy=\"-5\" r=\"12\"/><circle cx=\"0\" cy=\"-165\" r=\"18\"/><circle cx=\"75\" cy=\"-5\" r=\"12\"/><circle cx=\"142\" cy=\"-74\" r=\"13\"/>\n </g>\n <path d=\"M-174 105Q0 145 174 105\" fill=\"none\" stroke=\"#d8b4fe\" stroke-width=\"6\"/>\n</g>\n<g fill=\"#d8b4fe\" filter=\"url(#shine)\">\n <circle cx=\"180\" cy=\"115\" r=\"3\"/><circle cx=\"1020\" cy=\"125\" r=\"3\"/><circle cx=\"260\" cy=\"380\" r=\"2\"/><circle cx=\"940\" cy=\"370\" r=\"2\"/><circle cx=\"420\" cy=\"90\" r=\"2\"/><circle cx=\"790\" cy=\"70\" r=\"2\"/>\n</g>\n<g stroke=\"#7e22ce\" stroke-width=\"2\" opacity=\".65\"><path d=\"M90 420L210 310L250 420M1110 420L990 310L950 420\"/><path d=\"M0 470H1200\"/></g>\n<text x=\"600\" y=\"455\" fill=\"#c084fc\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"25\" font-weight=\"700\" letter-spacing=\"5\" opacity=\".95\">MOHAMMAD POMP NET</text>\n</svg>"
 POMP_LOGO_URI = "data:image/svg+xml," + quote(POMP_LOGO_SVG, safe="")
 
+# Independent POMP NET marks for each surface: login crest, dashboard compass,
+# compact mobile monogram, and public-subscription shield.
+def _svg_uri(svg: str) -> str:
+    return "data:image/svg+xml," + quote(svg, safe="")
+
+POMP_LOGIN_LOGO_URI = _svg_uri("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><radialGradient id="g"><stop stop-color="#4c1d75"/><stop offset="1" stop-color="#08050f"/></radialGradient><linearGradient id="m" x2="1" y2="1"><stop stop-color="#f0dcff"/><stop offset=".48" stop-color="#a855f7"/><stop offset="1" stop-color="#5b21b6"/></linearGradient><filter id="s"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="7" y="7" width="242" height="242" rx="58" fill="url(#g)" stroke="#8b35ff" stroke-width="3"/><path d="M128 25 218 77 218 179 128 231 38 179 38 77Z" fill="none" stroke="#9d5cff" stroke-opacity=".65" stroke-width="3"/><path d="M65 166 81 83 128 128 175 83 191 166 163 166 155 126 128 153 101 126 93 166Z" fill="url(#m)" stroke="#f1ddff" stroke-width="4" stroke-linejoin="round" filter="url(#s)"/><path d="M79 184Q128 205 177 184" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/><circle cx="128" cy="51" r="6" fill="#fff"/><circle cx="207" cy="128" r="4" fill="#c084fc"/><circle cx="49" cy="128" r="4" fill="#c084fc"/></svg>""")
+POMP_SIDEBAR_LOGO_URI = _svg_uri("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><radialGradient id="a"><stop stop-color="#35105d"/><stop offset="1" stop-color="#090510"/></radialGradient><linearGradient id="b"><stop stop-color="#e9d5ff"/><stop offset="1" stop-color="#7e22ce"/></linearGradient></defs><rect x="3" y="3" width="122" height="122" rx="30" fill="url(#a)" stroke="#8b35ff" stroke-width="2"/><circle cx="64" cy="64" r="43" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 7"/><ellipse cx="64" cy="64" rx="52" ry="19" fill="none" stroke="#c084fc" stroke-width="4" transform="rotate(-32 64 64)"/><path d="M43 91V38h30q22 0 22 20T73 78H57v13Z" fill="url(#b)" stroke="#f3e8ff" stroke-width="2" stroke-linejoin="round"/><circle cx="103" cy="28" r="5" fill="#fff"/></svg>""")
+POMP_MOBILE_LOGO_URI = _svg_uri("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="x" x2="1" y2="1"><stop stop-color="#e9d5ff"/><stop offset=".5" stop-color="#9333ea"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="32" fill="#08050f" stroke="#8b35ff" stroke-width="3"/><path d="M32 98V29h35q28 0 28 25T67 79H49v19Z" fill="none" stroke="url(#x)" stroke-width="11" stroke-linejoin="round"/><path d="M26 108 102 20" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/><circle cx="99" cy="101" r="7" fill="#d8b4fe"/></svg>""")
+POMP_SUB_LOGO_URI = _svg_uri("""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="z" x2="1" y2="1"><stop stop-color="#d8b4fe"/><stop offset=".5" stop-color="#9333ea"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><rect x="8" y="8" width="240" height="240" rx="54" fill="#08050f" stroke="#7e22ce" stroke-width="4"/><path d="M128 30 205 74v90l-77 62-77-62V74Z" fill="none" stroke="#a855f7" stroke-width="5"/><path d="M80 91h96v19h-37v66h-22v-66H80Z" fill="url(#z)"/><path d="M80 185 176 69" stroke="#e9d5ff" stroke-width="6" stroke-linecap="round"/><circle cx="128" cy="53" r="7" fill="#fff"/><circle cx="202" cy="188" r="5" fill="#c084fc"/></svg>""")
+
 # pages.py - POMP NET MOHAMMAD v1.0.0.0 stable
 # ══════════════════════════════════════════════════════════════════════════════
 # طراحی گلاسمورفیسم فوق‌حرفه‌ای، دو زبانه (انگلیسی و فارسی)، تم تاریک و روشن
@@ -1582,7 +1592,7 @@ html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,
 </div>
 <div class="mob-top">
   <div class="ml">
-    <div class="mob-logo"><img src="__POMP_LOGO_URI__" alt="POMP NET MOHAMMAD"></div>
+    <div class="mob-logo"><img src="__POMP_MOBILE_MARK_URI__" alt="POMP NET MOHAMMAD mobile mark"></div>
     <span class="mob-title">POMP NET MOHAMMAD</span>
   </div>
   <div class="mob-right">
@@ -1709,7 +1719,7 @@ html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,
       <div class="cp-row">
         <div class="cp-block">
           <div class="cp-block-label"><i class="ti ti-id-badge-2"></i> شناسه کانفیگ</div>
-          <input class="cp-input-full" id="nl-label" placeholder="مثلاً: MOHAMMAD POMP NET ✦ VIOLET PHANTOM">
+          <input class="cp-input-full" id="nl-label" placeholder="خالی بگذارید تا نام پریمیوم اختصاصی ساخته شود">
           <div class="cp-mini-row">
             <input class="cp-input-full" id="nl-note" placeholder="یادداشت (اختیاری)">
           </div>
@@ -2403,7 +2413,7 @@ async function loadLinks(){
   }catch(e){console.error(e)}
 }
 async function createLink(){
-  const label=document.getElementById('nl-label').value.trim()||'MOHAMMAD POMP NET ✦ VIOLET PHANTOM';
+  const label=document.getElementById('nl-label').value.trim();
   const val=document.getElementById('nl-val').value;
   const unit=document.getElementById('nl-unit').value;
   const exp=document.getElementById('nl-exp').value;
@@ -3165,7 +3175,7 @@ body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.24),tr
   <div class="sub-owner-credit" style="padding:10px 14px;margin:12px 0;border:1px solid rgba(139,53,255,.25);border-radius:12px;color:#c9a8ff">کدنویسی شده توسط تیم POMP NET MOHAMMAD · آقا محمد</div>
   <div class="top">
     <div class="brand">
-      <div class="brand-img"><img src="{POMP_LOGO_URI}" alt="POMP NET MOHAMMAD"></div>
+      <div class="brand-img"><img src="{POMP_SUB_LOGO_URI}" alt="POMP NET MOHAMMAD subscription emblem"></div>
       <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP NET · PREMIUM EDITION stable</div></div>
     </div>
     <div class="top-actions">
