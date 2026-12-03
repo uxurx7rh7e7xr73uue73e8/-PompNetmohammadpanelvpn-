@@ -62,7 +62,7 @@
 
 **شروع استقرار:** روی دکمه Deploy on Railway بالای همین README بزن؛ یا از [صفحه ساخت پروژه Railway](https://railway.com/new) گزینه **Deploy from GitHub repo** را انتخاب و مخزن `uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-` و شاخه `main` را انتخاب کن. Railway باید به GitHub متصل باشد.
 
-این مخزن `Dockerfile` و `railway.json` دارد؛ Builder روی Dockerfile و Healthcheck روی `/health` تنظیم شده‌اند. پس از اتصال مخزن، هر commit جدید روی شاخه متصل‌شده می‌تواند Deploy خودکار را فعال کند. برای VPS نیز Workflow با هر Push به `main` به‌صورت خودکار اجرا می‌شود؛ اگر Secrets لازم VPS تعریف نشده باشند، مرحله Deploy با پیام روشن Skip می‌شود و هیچ سروری دست‌کاری نمی‌شود.
+این مخزن `Dockerfile` و `railway.json` دارد؛ Builder روی Dockerfile و Healthcheck روی `/health` تنظیم شده‌اند. پس از اتصال مخزن به Railway و انتخاب شاخه `main`، هر commit جدید می‌تواند Deploy خودکار Railway را فعال کند؛ این رفتار فقط وقتی برقرار است که اتصال GitHub در خود Railway فعال و شاخهٔ متصل‌شده `main` باشد. در این مخزن Workflow خودکار VPS وجود ندارد؛ نصب VPS فقط با اجرای دستی `scripts/install-vps.sh` روی سرور انجام می‌شود.
 
 ### تنظیمات اجباری پس از اتصال مخزن
 
@@ -79,7 +79,7 @@ Railway مقدار `PORT` و دامنه عمومی خود را تزریق می�
 
 **دامنه سفارشی روی Railway:** اگر hostname دیگری را به سرویس متصل کردی، آن hostname را در Variable با نام `ALLOWED_PUBLIC_HOSTS` وارد کن. برای چند hostname از فهرست جداشده با کاما استفاده کن؛ مثلاً `panel.example.com,sub.example.com`. مقدار `PANEL_DOMAIN` فقط hostname پیش‌فرض/fallback است و برای دامنه Railway لازم نیست. هدر `Host` دلخواه و ناشناخته پذیرفته نمی‌شود تا امکان جعل لینک اشتراک از طریق Host Header ایجاد نشود.
 
-**محدودیت مهم:** دکمه بالا فقط صفحه شروع Deploy را باز می‌کند؛ خودش بدون تأیید حساب Railway، اتصال GitHub، تنظیم Secrets و ایجاد Volume، Deploy را انجام نمی‌دهد. Railway برای این مخزن فقط سرویس وب HTTP/WebSocket را پوشش می‌دهد؛ پورت‌های UDP مربوط به Hysteria2/TUIC و listenerهای مستقیم Reality را در این استقرار فرض نکن.
+**محدودیت مهم:** دکمه بالا فقط صفحه شروع Deploy را باز می‌کند؛ خودش بدون تأیید حساب Railway، اتصال GitHub، تنظیم Secrets و ایجاد Volume، Deploy را انجام نمی‌دهد. ثبت Commit و موفقیت CI به معنی Deploy زنده نیست. پس از Deploy باید وضعیت آخرین Deployment در Railway برابر `SUCCESS`، تعداد Replica فعال، دامنه و پاسخ عمومی `/health` بررسی شود. سپس یک UUID آزمایشی بساز و پاسخ `/sub/<UUID>` را از دامنه عمومی بررسی کن. Railway برای این مخزن فقط سرویس وب HTTP/WebSocket را پوشش می‌دهد؛ پورت‌های UDP مربوط به Hysteria2/TUIC و listenerهای مستقیم Reality را در این استقرار فرض نکن. عبور واقعی ترافیک و تأیید V2RayNG فقط با آزمایش از یک دستگاه/شبکه بیرونی قابل تأیید است و CI آن را اثبات نمی‌کند.
 
 ## نصب مستقیم سورس اصلی Technamooz روی VPS
 
@@ -108,7 +108,7 @@ curl -fsS https://YOUR_DOMAIN/health
 
 **محدودیت صادقانه:** Health محلی فقط اجرای برنامه را تأیید می‌کند. HTTPS عمومی پس از صدور گواهی باید جداگانه بررسی شود و اتصال واقعی V2RayNG/کلاینت، عبور ترافیک و محاسبه حجم/سرعت تا انجام تست از اینترنت تأییدشده نیستند. upstream در حال حاضر VLESS-WS، Trojan-WS و دو حالت XHTTP را فهرست می‌کند؛ این نصب‌کننده Hysteria2، TUIC یا VLESS Reality را اضافه یا ادعا نمی‌کند.
 
-Workflow قدیمی Docker/Compose که با نصب مستقیم upstream سازگار نبود حذف شده است؛ این روش VPS فعلاً با اجرای نصب‌کننده روی خود سرور انجام می‌شود.
+Workflow قدیمی Docker/Compose که با نصب مستقیم upstream سازگار نبود حذف شده است. در حال حاضر هیچ Workflow خودکار برای Deploy به VPS تعریف نشده؛ برای نصب VPS از دستورالعمل نصب‌کننده دستی همین بخش استفاده کن.
 
 ## دامنه عمومی پنل و لینک‌های اشتراک
 
