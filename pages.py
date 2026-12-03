@@ -31,7 +31,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
       --card-border-glow: rgba(139, 53, 255, 0.4);
-      --text-main: #090611;
+      --text-main: #F4EEFF;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
       --accent: #8B35FF;
@@ -444,6 +444,16 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 @keyframes pn-login-orbit{to{rotate:360deg}}
 @keyframes pn-login-float{50%{transform:translateY(-4px);box-shadow:0 0 0 9px rgba(139,53,255,.07),0 0 50px rgba(139,53,255,.4)}}
 @media(prefers-reduced-motion:reduce){.brand-header:before,.logo-wrapper{animation:none!important}}
+
+/* High-contrast CAPTCHA and readable mobile input */
+.captcha-row{width:100%;gap:8px;align-items:stretch}
+.captcha-badge{display:block;flex:0 0 clamp(112px,38%,180px);width:clamp(112px,38%,180px);height:54px;min-width:0;padding:3px;object-fit:contain;background:#171020;border:1px solid rgba(185,137,255,.72);box-shadow:0 0 16px rgba(139,53,255,.16)}
+.captcha-row .input-wrapper{flex:1 1 80px!important;width:auto!important;min-width:0}
+.captcha-input{width:100%!important;min-width:0;height:54px;padding:10px 8px!important;color:#fff!important;background:#100d18!important;border:1px solid rgba(185,137,255,.55)!important;font-size:17px!important;letter-spacing:.18em!important;caret-color:#c79aff}
+.captcha-input::placeholder{color:#9e8bb8!important;opacity:1}
+.captcha-input:focus{border-color:#b58aff!important;box-shadow:0 0 0 3px rgba(139,53,255,.18)!important}
+.reload-captcha-btn{flex:0 0 44px}
+@media(max-width:390px){.glass-card{padding:27px 19px;border-radius:20px}.captcha-row{gap:6px}.captcha-badge{flex-basis:108px;width:108px;height:50px}.captcha-input{height:50px!important;font-size:15px!important}.reload-captcha-btn{width:40px;height:50px;flex-basis:40px}}
 </style>
 </head>
 <body>
@@ -1440,6 +1450,27 @@ body>section[data-pg],body>.pomp-owner-banner{box-sizing:border-box}
 }
 
 html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,.card,.g2,.g3{min-width:0;max-width:100%}@media(max-width:760px){.main{width:100%;margin-right:0;padding-left:12px!important;padding-right:12px!important}.topbar{flex-wrap:wrap}.tb-right{max-width:100%;flex-wrap:wrap}}
+
+/* POMP NET MOHAMMAD · compact violet signature dashboard */
+.main{padding:22px 22px 50px}
+.topbar{margin-bottom:17px;gap:10px}
+.tb-title{font-size:16px}
+.metrics{gap:10px;margin-bottom:14px}
+.metric{padding:14px 14px 12px}
+.m-val{font-size:22px}
+.card{padding:15px 16px}
+.traf-chart-card{padding:18px 19px 15px;border-radius:18px}
+.traf-chart-body{height:270px}
+.pomp-welcome{min-height:160px;padding:25px 28px;border-radius:19px;margin-bottom:16px}
+.pomp-welcome-orbit{width:88px;height:88px;opacity:.72}
+.pomp-welcome-core{inset:29px;font-size:16px}
+.pomp-welcome-inner:before{content:"";position:absolute;z-index:-1;right:5%;top:2px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#f1e7ff 0 3%,#bd8aff 10%,#7137bd 34%,#241333 68%,transparent 72%);box-shadow:0 0 18px rgba(177,126,255,.28);animation:pn-dashboard-planet 8s ease-in-out infinite}
+.pomp-welcome-inner:after{content:"";position:absolute;z-index:-1;inset:-10px 0;background-image:radial-gradient(circle at 14% 25%,rgba(235,219,255,.9) 0 1px,transparent 1.8px),radial-gradient(circle at 38% 72%,rgba(194,157,255,.75) 0 1px,transparent 1.8px),radial-gradient(circle at 68% 32%,rgba(235,219,255,.8) 0 1px,transparent 1.8px),radial-gradient(circle at 88% 78%,rgba(194,157,255,.8) 0 1px,transparent 1.8px);background-size:190px 110px;animation:pn-dashboard-stars 14s linear infinite;pointer-events:none}
+@keyframes pn-dashboard-planet{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-9px,7px,0)}}
+@keyframes pn-dashboard-stars{0%{background-position:0 0,30px 0,80px 20px,110px 0}100%{background-position:190px 45px,220px 35px,270px 65px,300px 40px}}
+@media(max-width:900px){.main{padding:18px 16px 46px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.traf-hero{gap:10px}.traf-main-stat{padding:17px}.traf-main-val{font-size:29px}}
+@media(max-width:600px){.main{padding:13px 10px 42px}.topbar{margin-bottom:13px}.tb-title{font-size:15px}.tb-sub{font-size:10px}.metrics{gap:8px;margin-bottom:12px}.metric{padding:11px 11px 10px;border-radius:13px}.m-icon{width:29px;height:29px;margin-bottom:8px;font-size:14px}.m-label{font-size:9px}.m-val{font-size:19px}.m-sub{font-size:9px}.card{padding:13px;border-radius:13px}.card-title{font-size:11.5px;margin-bottom:11px}.g2,.g3{gap:9px;margin-bottom:11px}.ch{height:185px}.ch-lg{height:245px}.ch-sm{height:155px}.traf-chart-card{padding:14px 13px 12px;border-radius:15px}.traf-chart-body{height:205px}.traf-main-stat{padding:14px;border-radius:15px}.traf-main-val{font-size:25px}.traf-main-label{font-size:9px}.pomp-welcome{min-height:0;padding:18px 15px;border-radius:15px}.pomp-welcome-kicker{font-size:8px;margin-bottom:8px}.pomp-welcome-title{font-size:20px;line-height:1.55}.pomp-welcome-sub{font-size:11px;max-width:100%;line-height:1.8}.pomp-welcome-tagline{margin-top:11px;gap:5px}.pomp-welcome-tagline span{font-size:8px;padding:4px 7px}.pomp-welcome-orbit{width:66px;height:66px;left:-18px;bottom:-29px;opacity:.42}.pomp-welcome-core{inset:22px;font-size:12px}.pomp-welcome-inner:before{width:36px;height:36px;right:2%;opacity:.65}}
+@media(prefers-reduced-motion:reduce){.pomp-welcome-inner:before,.pomp-welcome-inner:after{animation:none!important}}
 </style>
 </head>
 <body>
