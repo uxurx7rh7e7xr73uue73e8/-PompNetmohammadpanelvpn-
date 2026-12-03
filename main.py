@@ -1657,6 +1657,14 @@ async def make_link(
     else:
         final_speed_bytes = parse_speed_to_bytes(speed_limit_value, speed_limit_unit) if speed_limit_value > 0 else 0
 
+    if protocol in {"hysteria2", "tuic"} and (
+        final_limit_bytes > 0 or int(ip_limit or 0) > 0 or final_speed_bytes > 0
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="برای Hysteria2/TUIC فعلاً محدودیت حجم، IP و سرعت قابل اعمال نیست؛ برای جلوگیری از اشتراک غیرواقعی، این کنترل‌ها را صفر بگذارید یا از VLESS/VMess/Trojan استفاده کنید.",
+        )
+
     if protocol not in PROTOCOLS:
         raise HTTPException(status_code=400, detail="پروتکل پیاده‌سازی نشده است")
     proto = protocol
@@ -1799,6 +1807,26 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
         link = LINKS.get(uid)
         if not link:
             raise HTTPException(status_code=404, detail="کانفیگ یافت نشد")
+
+        next_protocol = str(body.get("protocol", link.get("protocol", "")))
+        control_fields_changed = any(
+            key in body for key in ("protocol", "limit_value", "ip_limit", "speed_limit_value")
+        )
+        if next_protocol in {"hysteria2", "tuic"} and control_fields_changed:
+            next_limit = (
+                parse_size_to_bytes(float(body.get("limit_value") or 0), body.get("limit_unit", "GB"))
+                if "limit_value" in body else int(link.get("limit_bytes") or 0)
+            )
+            next_ip_limit = int(body.get("ip_limit") or 0) if "ip_limit" in body else int(link.get("ip_limit") or 0)
+            next_speed_limit = (
+                parse_speed_to_bytes(float(body.get("speed_limit_value") or 0), body.get("speed_limit_unit", "Mbps"))
+                if "speed_limit_value" in body else int(link.get("speed_limit_bytes") or 0)
+            )
+            if next_limit > 0 or next_ip_limit > 0 or next_speed_limit > 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail="برای Hysteria2/TUIC فعلاً محدودیت حجم، IP و سرعت قابل اعمال نیست؛ برای جلوگیری از اشتراک غیرواقعی، این کنترل‌ها را صفر بگذارید یا از VLESS/VMess/Trojan استفاده کنید.",
+                )
 
         if "label" in body:
             link["label"] = str(body["label"]).strip()
