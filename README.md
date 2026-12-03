@@ -89,7 +89,7 @@ Railway مقدار `PORT` و دامنه عمومی خود را تزریق می�
 
 ```bash
 apt-get update && apt-get install -y curl
-curl -fsSL https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/feat/one-command-vps-bootstrap/scripts/install-vps.sh -o /root/pompnet-install.sh
+curl -fsSL https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/main/scripts/install-vps.sh -o /root/pompnet-install.sh
 bash /root/pompnet-install.sh
 ```
 
