@@ -491,8 +491,9 @@ async def startup():
     global http_client, _SINGBOX_RETRY_TASK, _XRAY_STATS_TASK, _XRAY_STATS_TASK
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
-    await ensure_default_link()
 
+    # Do not seed a fabricated/default client configuration on first deployment.
+    # The panel starts empty and only provisions real accounts created by its owner.
     # Start the real native engines from persisted users before serving traffic.
     engine_status = sync_native_engines()
     logger.info("Native startup: Xray running=%s; sing-box running=%s",
