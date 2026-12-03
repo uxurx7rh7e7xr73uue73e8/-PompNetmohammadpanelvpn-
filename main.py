@@ -68,8 +68,18 @@ def _load_or_create_secret() -> str:
         return secrets.token_urlsafe(32)
 
 
+def _env_int(name: str, default: int, minimum: int = 1, maximum: int = 65535) -> int:
+    """Parse numeric environment settings without crashing on host placeholders."""
+    try:
+        value = int(str(os.environ.get(name, default)).strip())
+        return value if minimum <= value <= maximum else default
+    except (TypeError, ValueError):
+        logger.warning("Invalid %s value; using %s", name, default)
+        return default
+
+
 CONFIG = {
-    "port": int(os.environ.get("PORT", 8080)),
+    "port": _env_int("PORT", 8080),
     "secret": _load_or_create_secret(),
     "host": os.environ.get("RAILWAY_PUBLIC_DOMAIN", "localhost"),
 }
@@ -331,6 +341,17 @@ def get_host(request: Request | None = None) -> str:
             CONFIG["host"] = candidate
             return candidate
     return configured
+
+
+def generate_config_label() -> str:
+    """Return a readable, collision-resistant label for a new subscription."""
+    prefix = "👑 POMP NET MOHAMMAD • "
+    existing = {str(item.get("label", "")) for item in LINKS.values() if isinstance(item, dict)}
+    for _ in range(32):
+        candidate = prefix + secrets.token_hex(3).upper()
+        if candidate not in existing:
+            return candidate
+    return prefix + secrets.token_urlsafe(9)
 
 
 def generate_uuid() -> str:
@@ -849,6 +870,85 @@ async def system_info(_=Depends(require_auth)):
         "cpu": cpu,
         "ram": ram,
     }
+
+
+# ── Native runtime and inbound APIs ───────────────────────────────────────────
+async def runtime_capabilities() -> dict:
+    """Report only listeners backed by a running native engine."""
+    import xray_core
+    import singbox_core
+
+    xray_status = xray_core.get_xray_status()
+    singbox_status = singbox_core.get_singbox_status()
+    xray_inventory = xray_core.build_inbound_inventory(LINKS).get("inbounds", [])
+    tags = set(singbox_status.get("inbound_tags") or [])
+    singbox_running = bool(singbox_status.get("running"))
+    hysteria2 = singbox_running and "pompnet-hysteria2" in tags
+    tuic = singbox_running and "pompnet-tuic" in tags
+    hy2_public_port = _env_int("HYSTERIA2_PUBLIC_PORT", 443)
+    tuic_public_port = _env_int("TUIC_PUBLIC_PORT", _env_int("TUIC_LISTEN_PORT", 8445))
+    return {
+        "protocols": {
+            "vless": any(x.get("protocol") == "vless" for x in xray_inventory),
+            "vmess": any(x.get("protocol") == "vmess" for x in xray_inventory),
+            "trojan": any(x.get("protocol") == "trojan" for x in xray_inventory),
+            "xhttp": any(x.get("transport") == "xhttp" for x in xray_inventory),
+            "grpc": any(x.get("transport") == "grpc" for x in xray_inventory),
+            "reality": any(x.get("security") == "reality" for x in xray_inventory),
+            "hysteria2": bool(hysteria2),
+            "tuic": bool(tuic),
+        },
+        "udp_443": bool(hysteria2 and hy2_public_port == 443),
+        "udp_hysteria2_tuic": bool(singbox_running and (hysteria2 or tuic)),
+        "hysteria2_public_port": hy2_public_port,
+        "tuic_public_port": tuic_public_port,
+        "udp_engine_installed": bool(singbox_status.get("installed")),
+        "xray": xray_status,
+        "singbox": singbox_status,
+        "xray_inbounds": xray_inventory,
+        "singbox_inbounds": [
+            {"tag": tag, "managed_by": "sing-box", "enabled": True}
+            for tag in sorted(tags)
+        ] if singbox_running else [],
+    }
+
+
+@app.get("/api/runtime/capabilities")
+async def api_runtime_capabilities(_=Depends(require_auth)):
+    return await runtime_capabilities()
+
+
+@app.get("/api/inbounds")
+async def api_inbounds(_=Depends(require_auth)):
+    import xray_core
+    import singbox_core
+    xray_rows = xray_core.build_inbound_inventory(LINKS).get("inbounds", [])
+    sb_status = singbox_core.get_singbox_status()
+    sb_rows = [
+        {"tag": tag, "managed_by": "sing-box", "enabled": True}
+        for tag in (sb_status.get("inbound_tags") or [])
+    ] if sb_status.get("running") else []
+    return {"inbounds": xray_rows + sb_rows, "xray": xray_core.get_xray_status(), "singbox": sb_status}
+
+
+@app.post("/api/inbounds/sync")
+async def api_sync_inbounds(_=Depends(require_auth)):
+    import xray_core
+    import singbox_core
+    xray_result = xray_core.sync_xray(LINKS)
+    singbox_result = singbox_core.sync_singbox(LINKS)
+    return {
+        "ok": bool(xray_result.get("running") or not xray_result.get("error")),
+        "xray": xray_result,
+        "singbox": singbox_result,
+        "inbounds": xray_core.build_inbound_inventory(LINKS).get("inbounds", []),
+    }
+
+
+@app.get("/api/xray/status")
+async def api_xray_status(_=Depends(require_auth)):
+    import xray_core
+    return xray_core.get_xray_status()
 
 
 # ── Backup / Restore ──────────────────────────────────────────────────────────
