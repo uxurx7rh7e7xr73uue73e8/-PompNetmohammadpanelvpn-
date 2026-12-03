@@ -663,6 +663,9 @@ async def set_link_sub(uid: str, sub_id: str | None) -> bool:
         async with SUBS_LOCK:
             if sub_id not in SUBS:
                 return False
+            group_link_ids = SUBS[sub_id].setdefault("link_ids", [])
+            if uid not in group_link_ids and len(group_link_ids) >= MAX_SUB_LINKS:
+                return False
     async with LINKS_LOCK:
         link = LINKS.get(uid)
         if link is None:
@@ -1130,6 +1133,8 @@ async def subscription_single(uuid: str, request: Request):
 @app.get("/sub-group/{uuid_key}/clash")
 @app.get("/sub-group/{uuid_key}/singbox")
 async def sub_group_subscription(uuid_key: str, request: Request):
+    if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
+        return RedirectResponse(url=f"/p/{uuid_key}", status_code=307)
     async with SUBS_LOCK:
         sub = next((s for s in SUBS.values() if s.get("uuid_key") == uuid_key), None)
     if not sub:
@@ -2112,7 +2117,9 @@ async def representative_assign_sub_link(sub_id: str, request: Request, rep=Depe
     link = LINKS.get(uid)
     if not link or link.get("owner_rep_id") != rep["id"]:
         raise HTTPException(status_code=404, detail="کانفیگ پیدا نشد")
-    await set_link_sub(uid, sub_id if body.get("action", "add") == "add" else None)
+    changed = await set_link_sub(uid, sub_id if body.get("action", "add") == "add" else None)
+    if not changed:
+        raise HTTPException(status_code=400, detail="ظرفیت گروه به ۵۰۰ کانفیگ رسیده است")
     return {"ok": True}
 
 
