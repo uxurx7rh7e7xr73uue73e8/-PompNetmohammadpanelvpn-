@@ -21,9 +21,10 @@ trap 'echo "[POMP NET] نصب متوقف شد؛ خطای بالا را بررس�
 command -v systemctl >/dev/null || { echo "systemd لازم است." >&2; exit 1; }
 if command -v ss >/dev/null 2>&1; then
   LISTENERS="$(ss -H -ltnp '( sport = :80 or sport = :443 )' 2>/dev/null || true)"
-  if [[ -n "$LISTENERS" ]] && ! grep -qi 'caddy' <<<"$LISTENERS"; then
+  OTHER_LISTENERS="$(grep -Eiv 'caddy' <<<"$LISTENERS" || true)"
+  if [[ -n "$OTHER_LISTENERS" ]]; then
     echo "پورت 80 یا 443 هم‌اکنون توسط سرویس دیگری اشغال است:" >&2
-    echo "$LISTENERS" >&2
+    echo "$OTHER_LISTENERS" >&2
     echo "برای جلوگیری از قطع Nginx/سرویس فعلی، نصب‌کننده متوقف شد. ابتدا باید Reverse Proxy موجود با این دامنه یکپارچه شود." >&2
     exit 1
   fi
