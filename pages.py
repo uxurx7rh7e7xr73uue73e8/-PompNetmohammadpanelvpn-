@@ -2726,6 +2726,16 @@ async function loadOfficialNews(){try{const r=await authF('/api/admin/news');con
   </div>
 </div>
 
+
+<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
+  <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</div>
+</div>
+<section data-pg="telegram" id="pg-telegram" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت ربات تلگرام</h3><input id="tg-token" type="password" placeholder="توکن ربات"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button><div id="telegram-status"></div></section>
+<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
+<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
+<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
+<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
+<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><pre id="inbounds-list">برای مشاهده وضعیت، هسته Xray را اجرا کنید.</pre></section>
 </body></html>"""
 
 
@@ -3224,14 +3234,5 @@ async function init(){{
 init();
 </script>
 
-<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
-  <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</div>
-</div>
-<section data-pg="telegram" id="pg-telegram" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت ربات تلگرام</h3><input id="tg-token" type="password" placeholder="توکن ربات"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button><div id="telegram-status"></div></section>
-<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
-<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
-<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
-<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
-<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><pre id="inbounds-list">برای مشاهده وضعیت، هسته Xray را اجرا کنید.</pre></section>
 </body></html>"""
 
