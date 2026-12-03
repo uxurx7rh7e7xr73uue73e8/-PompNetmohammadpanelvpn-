@@ -182,6 +182,8 @@ SUBS: dict = {}
 SUBS_LOCK = asyncio.Lock()
 
 PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality", "hysteria2", "tuic")
+# VMess is implemented by the managed Xray listener; runtime availability is reported separately.
+PROTOCOL_HANDLER_IMPLEMENTATIONS = {"vmess": True}
 DEFAULT_PROTOCOL = "vless-ws"
 FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
 DEFAULT_FINGERPRINT = "chrome"
