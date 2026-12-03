@@ -321,8 +321,11 @@ class PanelSmokeTests(unittest.TestCase):
             first = generate_config_label()
             LINKS["existing-test-id"] = {"label": first}
             second = generate_config_label()
-            self.assertTrue(first.startswith("👑 POMP NET MOHAMMAD • "))
-            self.assertTrue(second.startswith("👑 POMP NET MOHAMMAD • "))
+            premium_marks = ("👑", "🪐", "⚡", "💎", "🛡️", "🔮", "🌌", "🛰️", "🦅", "♛")
+            self.assertTrue(first.startswith(premium_marks))
+            self.assertTrue(second.startswith(premium_marks))
+            self.assertIn("MOHAMMAD POMP NET", first)
+            self.assertIn("MOHAMMAD POMP NET", second)
             self.assertNotEqual(first, second)
         finally:
             LINKS.clear()
