@@ -1261,7 +1261,7 @@ async def api_logout(request: Request):
 async def api_me(request: Request):
     return {
         "authenticated": await is_valid_session(request.cookies.get(SESSION_COOKIE)),
-        "username": AUTH["username"],
+        "username": AUTH["username"] if await is_valid_session(request.cookies.get(SESSION_COOKIE)) else None,
         "app_name": APP_NAME,
         "version": APP_VERSION,
     }
@@ -2155,7 +2155,7 @@ async def login_page(request: Request):
     code = "".join(secrets.choice(alphabet) for _ in range(5))
     LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
 
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "")
+    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", "hidden" if ADMIN_SETUP_COMPLETED else "")
     return HTMLResponse(content=html)
 
 
