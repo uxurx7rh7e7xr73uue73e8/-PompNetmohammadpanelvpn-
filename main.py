@@ -1118,6 +1118,8 @@ async def subscription_single(uuid: str, request: Request):
         "profile-title": quote(link.get("label", "POMP NET MOHAMMAD")),
         "support-url": "https://t.me/NovaTunneli",
         "profile-update-interval": "12",
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        "profile-web-page-url": f"https://{host}/portal/{uuid}",
         "Subscription-UserInfo": f"upload={used}; download=0; total={total}; expire={exp_ts}",
     }
     headers.update({"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache", "Expires": "0"})
@@ -2161,6 +2163,18 @@ async def dashboard(request: Request):
 from relay_vless import websocket_tunnel
 app.add_api_websocket_route("/ws/{uuid}", websocket_tunnel)
 app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
+
+
+async def _xray_vless_bridge(ws: Request, uid: str):
+    return await websocket_tunnel(ws, uid)
+
+
+async def _xray_trojan_bridge(ws: Request, uid: str):
+    return await websocket_tunnel(ws, uid)
+
+
+app.add_api_websocket_route("/xray/vless/{uid}", _xray_vless_bridge)
+app.add_api_websocket_route("/xray/trojan/{uid}", _xray_trojan_bridge)
 
 from xhttp_siz10 import router as xhttp_router
 app.include_router(xhttp_router)
