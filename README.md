@@ -129,3 +129,8 @@ GitHub Actions برای این مخزن بررسی‌های Python، تست‌ه
 ## مجوز
 
 مجوز MIT و اعلان‌های حقوق نشر فایل‌های اصلی حفظ می‌شوند. تغییر برند رابط کاربری، اعلان‌های حقوقی و مجوز منبع اصلی را حذف نمی‌کند.
+
+
+## Configuration naming
+
+New configurations use the English signature **MOHAMMAD POMP NET** with a distinctive violet-edition suffix. Generated client remarks and exported node names carry the same brand prefix; the stored UUIDs, subscription tokens, user data, and existing configuration labels are not rewritten. Existing customer configurations remain intact. The default label is `MOHAMMAD POMP NET ✦ VIOLET PHANTOM`.
