@@ -427,7 +427,18 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
-  </style>
+  
+/* POMP NET MOHAMMAD signature login motion */
+.brand-login-accent{color:#c79aff}
+.brand-header{position:relative}
+.brand-header:before{content:"";position:absolute;width:230px;height:230px;left:50%;top:-85px;transform:translateX(-50%);border-radius:50%;border:1px solid rgba(164,104,255,.18);box-shadow:0 0 0 18px rgba(139,53,255,.025),0 0 0 38px rgba(139,53,255,.018);animation:pn-login-orbit 18s linear infinite;pointer-events:none}
+.brand-header:after{content:"";position:absolute;width:170px;height:170px;left:50%;top:-55px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(139,53,255,.19),transparent 70%);filter:blur(8px);pointer-events:none}
+.logo-wrapper{position:relative;z-index:1;border:1px solid rgba(188,140,255,.52);box-shadow:0 0 0 7px rgba(139,53,255,.055),0 0 42px rgba(139,53,255,.3);animation:pn-login-float 5s ease-in-out infinite}
+.brand-title,.version-tag,.brand-desc{position:relative;z-index:1}
+@keyframes pn-login-orbit{to{rotate:360deg}}
+@keyframes pn-login-float{50%{transform:translateY(-4px);box-shadow:0 0 0 9px rgba(139,53,255,.07),0 0 50px rgba(139,53,255,.4)}}
+@media(prefers-reduced-motion:reduce){.brand-header:before,.logo-wrapper{animation:none!important}}
+</style>
 </head>
 <body>
   <div class="grid-mesh"></div>
@@ -445,13 +456,13 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     <div class="glass-card">
       <div class="brand-header">
         <div class="logo-wrapper">
-          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f0ddff%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23bd83ff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%238b35ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c16a8%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%3E%3Cstop%20stop-color%3D%22%239b55ff%22%20stop-opacity%3D%22.48%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23090510%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22%2308050f%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22238%22%20fill%3D%22url(%23glow)%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%2217%22%20width%3D%22478%22%20height%3D%22478%22%20rx%3D%22108%22%20fill%3D%22none%22%20stroke%3D%22%239e62ff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22256%22%20cy%3D%22256%22%20rx%3D%22190%22%20ry%3D%2292%22%20fill%3D%22none%22%20stroke%3D%22%239a54ff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%228%22%20transform%3D%22rotate(-38%20256%20256)%22%2F%3E%3Cpath%20d%3D%22M130%20365V145h117c72%200%20111%2036%20111%2096s-39%2096-111%2096h-51v28zm66-88h48c31%200%2048-12%2048-36s-17-36-48-36h-48z%22%20fill%3D%22url(%23v)%22%2F%3E%3Cpath%20d%3D%22M270%20365V255l55%2056%2056-56v110h-53v-38l-3%203-3-3v38z%22%20fill%3D%22%23f3e8ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M115%20405h282%22%20stroke%3D%22%23a56aff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M386%20106l8%2022%2022%208-22%208-8%2022-8-22-22-8%2022-8z%22%20fill%3D%22%23e4c4ff%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22150%22%20r%3D%227%22%20fill%3D%22%23b984ff%22%2F%3E%3Ccircle%20cx%3D%22405%22%20cy%3D%22354%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD">
         </div>
         <h1 class="brand-title">
-          <span>POMP NET MOHAMMAD</span>
+          <span>POMP NET <b class="brand-login-accent">MOHAMMAD</b></span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">POMP NET · PREMIUM EDITION</div>
+        <div class="version-tag">SIGNATURE ACCESS · VIOLET SYSTEM</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
