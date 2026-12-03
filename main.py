@@ -398,7 +398,7 @@ def _normalize_public_host(value: str) -> str:
 
 
 def get_host(request: Request | None = None) -> str:
-    configured = os.environ.get("PANEL_DOMAIN", "") or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "") or CONFIG.get("host", "")
+    configured = os.environ.get("PANEL_DOMAIN", "") or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")
     normalized = _normalize_public_host(configured)
     if normalized:
         return normalized
@@ -407,7 +407,7 @@ def get_host(request: Request | None = None) -> str:
         candidate = _normalize_public_host(request.headers.get(header_name, "").split(",", 1)[0])
         if candidate and (not ALLOWED_PUBLIC_HOSTS or candidate in ALLOWED_PUBLIC_HOSTS):
             return candidate
-    return "localhost"
+    return _normalize_public_host(CONFIG.get("host", "")) or "localhost"
 
 
 def generate_config_label() -> str:
