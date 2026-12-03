@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from singbox_core import build_singbox_config
+from singbox_core import _eligible, build_singbox_config
 
 
 class SingBoxProtocolConfigTests(unittest.TestCase):
@@ -33,6 +33,14 @@ class SingBoxProtocolConfigTests(unittest.TestCase):
             "66666666-2222-4333-8444-555555555555": {"active": True, "protocol": "hysteria2", "limit_bytes": 1000, "used_bytes": 1},
         })
         self.assertEqual(config["inbounds"], [])
+
+    def test_users_with_any_unenforced_quota_ip_or_speed_limit_fail_closed(self):
+        base = {"active": True, "protocol": "hysteria2"}
+        self.assertTrue(_eligible(dict(base)))
+        self.assertFalse(_eligible({**base, "limit_bytes": 1000}))
+        self.assertFalse(_eligible({**base, "ip_limit": 1}))
+        self.assertFalse(_eligible({**base, "speed_limit_bytes": 1024}))
+        self.assertFalse(_eligible({**base, "limit_bytes": 1000, "used_bytes": 0}))
 
     def test_config_has_no_listener_without_supported_user(self):
         config = build_singbox_config({self.disabled: {"active": False, "protocol": "tuic"}})
