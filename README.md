@@ -79,7 +79,6 @@ Railway مقدار `PORT` را خودش تزریق می‌کند؛ آن را ب�
 
 **محدودیت مهم:** دکمه بالا فقط صفحه شروع Deploy را باز می‌کند؛ خودش بدون تأیید حساب Railway، اتصال GitHub، تنظیم Secrets و ایجاد Volume، Deploy را انجام نمی‌دهد. Railway برای این مخزن فقط سرویس وب HTTP/WebSocket را پوشش می‌دهد؛ پورت‌های UDP مربوط به Hysteria2/TUIC و listenerهای مستقیم Reality را در این استقرار فرض نکن.
 
-**محدودیت Railway:** این روش سرویس وب و مسیرهای HTTP/WebSocket را Deploy می‌کند؛ فایل Docker Compose و سرویس Caddy جداگانه در این استقرار اجرا نمی‌شوند. بنابراین باز بودن UDP برای Hysteria2/TUIC و دسترسی عمومی به listenerهای مستقیم Xray مثل REALITY را از این روش فرض نکن. برای کل مجموعه پروتکل‌ها از استقرار VPS با Docker Compose استفاده کن.
 
 ## استقرار کامل روی VPS با Docker Compose و TLS
 
