@@ -2233,7 +2233,7 @@ async def login_page(request: Request):
     captcha = await get_captcha()
     cid = captcha["captcha_id"]
     image = captcha["captcha_image"]
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "")
+    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "").replace("__LOGIN_HIDDEN__", " hidden" if not ADMIN_SETUP_COMPLETED else "")
     return HTMLResponse(content=html)
 
 
