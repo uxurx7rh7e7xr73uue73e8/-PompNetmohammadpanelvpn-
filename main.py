@@ -579,7 +579,7 @@ def get_host(request: Request | None = None) -> str:
 
 def generate_config_label() -> str:
     """Return a readable, collision-resistant label for a new subscription."""
-    prefix = "👑 POMP NET MOHAMMAD • "
+    prefix = "POMP NET MOHAMMAD ✦ AURORA PRIME • "
     existing = {str(item.get("label", "")) for item in LINKS.values() if isinstance(item, dict)}
     for _ in range(32):
         candidate = prefix + secrets.token_hex(3).upper()
@@ -600,7 +600,7 @@ def now_ir() -> datetime:
 def generate_config_link(
     uuid: str,
     host: str,
-    remark: str = "POMP NET MOHAMMAD ✦ VIOLET PHANTOM",
+    remark: str = "POMP NET MOHAMMAD ✦ AURORA PRIME",
     protocol: str = DEFAULT_PROTOCOL,
     fingerprint: str | None = None,
     alpn: str | None = None,
@@ -2441,7 +2441,18 @@ async def dashboard(request: Request):
     if not await is_valid_session(request.cookies.get(SESSION_COOKIE)):
         return RedirectResponse(url="/login")
     from pages import DASHBOARD_HTML, POMP_LOGO_URI
-    return HTMLResponse(content=DASHBOARD_HTML.replace("__POMP_LOGO_URI__", POMP_LOGO_URI))
+    x_url = os.environ.get("POMP_X_URL", "").strip()
+    x_host = (urlsplit(x_url).hostname or "").lower() if x_url else ""
+    if x_host not in {"x.com", "www.x.com", "twitter.com", "www.twitter.com"}:
+        x_url = ""
+    x_label = ("@" + (urlsplit(x_url).path.strip("/").split("/")[0])) if x_url else "هنوز تنظیم نشده"
+    domain = get_host(request)
+    html = (DASHBOARD_HTML
+            .replace("__POMP_LOGO_URI__", POMP_LOGO_URI)
+            .replace("__POMP_PUBLIC_DOMAIN__", domain)
+            .replace("__POMP_X_URL__", x_url or "#")
+            .replace("__POMP_X_LABEL__", x_label))
+    return HTMLResponse(content=html)
 
 
 # ── WebSocket & XHTTP Route Mounting ──────────────────────────────────────────
