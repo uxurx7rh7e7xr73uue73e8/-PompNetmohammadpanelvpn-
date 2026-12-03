@@ -148,7 +148,7 @@ async def save_state():
                 "representatives": dict(REPRESENTATIVES),
                 "news": dict(NEWS),
                 "support_info": {"cardholder": SUPPORT_INFO.get("cardholder", "آقای محمدی"), "card_number": ""},
-                "telegram": {**dict(BOT_SETTINGS), "token": ""},
+                "telegram": {k: v for k, v in BOT_SETTINGS.items() if k != "token"},
                 "representatives": dict(REPRESENTATIVES),
                 "news": dict(NEWS),
                 "support_info": {**dict(SUPPORT_INFO), "card_number": ""},
@@ -698,19 +698,36 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
 
 # ── Subscription Formats Generators (Clash & Sing-box) ─────────────────────────
 def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD") -> str:
-    proxies_yaml = []
-    proxy_names = []
-
+    proxies_yaml, proxy_names = [], []
     for uid, link in links_list:
-        proto = link.get("protocol", "vless-ws")
+        proto = link.get("protocol", DEFAULT_PROTOCOL)
         name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
-        port = link.get("port") or 443
+        port = int(link.get("port") or DEFAULT_PORT)
         fp = link.get("fingerprint") or "chrome"
-
-        if proto == "trojan-ws":
-            proxies_yaml.append(f"""  - name: "{name}"
+        if proto == "hysteria2":
+            block = f'''  - name: "{name}"
+    type: hysteria2
+    server: {server}
+    port: {_env_int("HYSTERIA2_PUBLIC_PORT", 443)}
+    password: "{uid}"
+    sni: {host}
+    skip-cert-verify: false'''
+        elif proto == "tuic":
+            block = f'''  - name: "{name}"
+    type: tuic
+    server: {server}
+    port: {_env_int("TUIC_PUBLIC_PORT", 8445)}
+    uuid: "{uid}"
+    password: "{uid}"
+    sni: {host}
+    congestion-controller: bbr
+    udp-relay-mode: native
+    alpn:
+      - h3'''
+        elif proto == "trojan-ws":
+            block = f'''  - name: "{name}"
     type: trojan
     server: {server}
     port: {port}
@@ -720,11 +737,64 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     client-fingerprint: {fp}
     network: ws
     ws-opts:
-      path: "/ws/{uid}"
+      path: "/xray/trojan/{uid}"
       headers:
-        Host: {host}""")
-        elif proto == "vless-ws":
-            proxies_yaml.append(f"""  - name: "{name}"
+        Host: {host}'''
+        elif proto == "vmess-ws":
+            block = f'''  - name: "{name}"
+    type: vmess
+    server: {server}
+    port: {port}
+    uuid: "{uid}"
+    alterId: 0
+    cipher: auto
+    tls: true
+    servername: {host}
+    network: ws
+    ws-opts:
+      path: "/xray/vmess"
+      headers:
+        Host: {host}'''
+        elif proto == "vless-grpc":
+            block = f'''  - name: "{name}"
+    type: vless
+    server: {server}
+    port: {port}
+    uuid: "{uid}"
+    tls: true
+    servername: {host}
+    network: grpc
+    grpc-opts:
+      grpc-service-name: {os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc")}'''
+        elif proto == "vless-reality":
+            block = f'''  - name: "{name}"
+    type: vless
+    server: {server}
+    port: {_env_int("REALITY_PUBLIC_PORT", 8443)}
+    uuid: "{uid}"
+    tls: true
+    servername: {os.environ.get("REALITY_SERVER_NAME", host)}
+    client-fingerprint: {fp}
+    flow: xtls-rprx-vision
+    reality-opts:
+      public-key: {os.environ.get("REALITY_PUBLIC_KEY", "")}
+      short-id: {os.environ.get("REALITY_SHORT_ID", "")}'''
+        elif proto in ("xhttp-packet-up", "xhttp-stream-up"):
+            mode = proto.replace("xhttp-", "")
+            block = f'''  - name: "{name}"
+    type: vless
+    server: {server}
+    port: {port}
+    uuid: "{uid}"
+    udp: true
+    tls: true
+    servername: {host}
+    client-fingerprint: {fp}
+    network: xhttp
+    xhttp-opts:
+      path: "/xhttp-{mode}"'''
+        else:
+            block = f'''  - name: "{name}"
     type: vless
     server: {server}
     port: {port}
@@ -735,31 +805,12 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     client-fingerprint: {fp}
     network: ws
     ws-opts:
-      path: "/ws/{uid}"
+      path: "/xray/vless/{uid}"
       headers:
-        Host: {host}""")
-        else:
-            # XHTTP
-            mode = proto.replace("xhttp-", "")
-            proxies_yaml.append(f"""  - name: "{name}"
-    type: vless
-    server: {server}
-    port: {port}
-    uuid: "{uid}"
-    udp: true
-    tls: true
-    sni: {host}
-    client-fingerprint: {fp}
-    network: h2
-    h2-opts:
-      host:
-        - {host}
-      path: "/xhttp-siz10/{mode}/{uid}"
-""")
-
+        Host: {host}'''
+        proxies_yaml.append(block)
     proxies_str = "\n".join(proxies_yaml) if proxies_yaml else "  []"
-    quoted_names = "\n".join(f"      - \"{n}\"" for n in proxy_names)
-
+    quoted_names = "\n".join(f'      - "{n}"' for n in proxy_names)
     return f"""# Generated by POMP NET MOHAMMAD v1.0.0.0 stable
 # Community: https://t.me/NovaTunneli | Website: https://github.com/uxurx7rh7e7xr73uue73e8
 port: 7890
@@ -768,10 +819,8 @@ allow-lan: true
 mode: rule
 log-level: info
 ipv6: false
-
 proxies:
 {proxies_str}
-
 proxy-groups:
   - name: PROXIES
     type: select
@@ -779,7 +828,6 @@ proxy-groups:
       - AUTO-SELECT
       - FALLBACK
 {quoted_names}
-
   - name: AUTO-SELECT
     type: url-test
     url: http://www.gstatic.com/generate_204
@@ -787,14 +835,12 @@ proxy-groups:
     tolerance: 50
     proxies:
 {quoted_names}
-
   - name: FALLBACK
     type: fallback
     url: http://www.gstatic.com/generate_204
     interval: 300
     proxies:
 {quoted_names}
-
 rules:
   - GEOIP,IR,DIRECT
   - DOMAIN-SUFFIX,ir,DIRECT
@@ -803,89 +849,56 @@ rules:
 
 
 def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict:
-    outbounds = []
-    tags = []
-
+    outbounds, tags = [], []
     for uid, link in links_list:
-        proto = link.get("protocol", "vless-ws")
+        proto = link.get("protocol", DEFAULT_PROTOCOL)
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
-        tags.append(tag)
         server = (link.get("clean_ip") or "").strip() or host
-        port = link.get("port") or 443
+        port = int(link.get("port") or DEFAULT_PORT)
         fp = link.get("fingerprint") or "chrome"
-
-        if proto == "trojan-ws":
-            outbounds.append({
-                "type": "trojan",
-                "tag": tag,
-                "server": server,
-                "server_port": port,
-                "password": uid,
-                "tls": {
-                    "enabled": True,
-                    "server_name": host,
-                    "utls": {"enabled": True, "fingerprint": fp},
-                },
-                "transport": {
-                    "type": "ws",
-                    "path": f"/ws/{uid}",
-                    "headers": {"Host": host},
-                },
-            })
+        outbound = {"tag": tag, "server": server}
+        if proto == "hysteria2":
+            outbound.update({"type": "hysteria2", "server_port": _env_int("HYSTERIA2_PUBLIC_PORT", 443),
+                             "password": uid, "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]}})
+        elif proto == "tuic":
+            outbound.update({"type": "tuic", "server_port": _env_int("TUIC_PUBLIC_PORT", 8445),
+                             "uuid": uid, "password": uid, "congestion_control": "bbr",
+                             "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]}})
+        elif proto == "trojan-ws":
+            outbound.update({"type": "trojan", "server_port": port, "password": uid,
+                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
+                             "transport": {"type": "ws", "path": f"/xray/trojan/{uid}", "headers": {"Host": host}}})
+        elif proto == "vmess-ws":
+            outbound.update({"type": "vmess", "server_port": port, "uuid": uid, "security": "auto",
+                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
+                             "transport": {"type": "ws", "path": "/xray/vmess", "headers": {"Host": host}}})
+        elif proto == "vless-grpc":
+            outbound.update({"type": "vless", "server_port": port, "uuid": uid,
+                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
+                             "transport": {"type": "grpc", "service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc")}})
+        elif proto == "vless-reality":
+            outbound.update({"type": "vless", "server_port": _env_int("REALITY_PUBLIC_PORT", 8443), "uuid": uid,
+                             "flow": "xtls-rprx-vision",
+                             "tls": {"enabled": True, "server_name": os.environ.get("REALITY_SERVER_NAME", host),
+                                     "reality": {"enabled": True, "public_key": os.environ.get("REALITY_PUBLIC_KEY", ""),
+                                                 "short_id": os.environ.get("REALITY_SHORT_ID", "")},
+                                     "utls": {"enabled": True, "fingerprint": fp}})
+        elif proto in ("xhttp-packet-up", "xhttp-stream-up"):
+            # Omit unsupported XHTTP mapping instead of silently exporting it as another transport.
+            continue
         else:
-            if proto == "vless-ws":
-                transport = {
-                    "type": "ws",
-                    "path": f"/ws/{uid}",
-                    "headers": {"Host": host},
-                }
-            else:
-                mode = proto.replace("xhttp-", "")
-                transport = {
-                    "type": "http",
-                    "host": [host],
-                    "path": f"/xhttp-siz10/{mode}/{uid}",
-                    "method": "POST",
-                }
-            outbounds.append({
-                "type": "vless",
-                "tag": tag,
-                "server": server,
-                "server_port": port,
-                "uuid": uid,
-                "tls": {
-                    "enabled": True,
-                    "server_name": host,
-                    "utls": {"enabled": True, "fingerprint": fp},
-                },
-                "transport": transport,
-            })
-
-    if not tags:
-        tags = ["direct"]
-
+            outbound.update({"type": "vless", "server_port": port, "uuid": uid,
+                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
+                             "transport": {"type": "ws", "path": f"/xray/vless/{uid}", "headers": {"Host": host}}})
+        outbounds.append(outbound)
+        tags.append(tag)
     return {
         "version": 1,
-        "outbounds": [
-            {
-                "type": "selector",
-                "tag": "select",
-                "outbounds": ["auto"] + tags,
-            },
-            {
-                "type": "urltest",
-                "tag": "auto",
-                "outbounds": tags,
-                "url": "https://www.gstatic.com/generate_204",
-                "interval": "3m",
-            },
-        ] + outbounds + [{"type": "direct", "tag": "direct"}],
-        "route": {
-            "rules": [
-                {"geoip": ["ir"], "outbound": "direct"},
-                {"geosite": ["ir"], "outbound": "direct"},
-            ]
-        },
+        "outbounds": [{"type": "selector", "tag": "select", "outbounds": ["auto"] + tags},
+                      {"type": "urltest", "tag": "auto", "outbounds": tags,
+                       "url": "https://www.gstatic.com/generate_204", "interval": "3m"}]
+                     + outbounds + [{"type": "direct", "tag": "direct"}],
+        "route": {"rules": [{"geoip": ["ir"], "outbound": "direct"}, {"geosite": ["ir"], "outbound": "direct"}]},
     }
 
 
@@ -1072,9 +1085,7 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
         REPRESENTATIVES.clear()
         if isinstance(new_representatives, dict):
             REPRESENTATIVES.update(new_representatives)
-        NEWS.clear()
-        if isinstance(new_news, dict):
-            NEWS.update(new_news)
+        # The official news archive is read-only and cannot be overwritten by restore.
         if "telegram" in body and isinstance(body["telegram"], dict):
             imported_telegram = dict(body["telegram"])
             imported_telegram.pop("token", None)
@@ -1431,6 +1442,20 @@ async def make_link(
     expires_at: str | None = None,
     speed_limit_bytes: int | None = None,
 ) -> tuple[str, dict]:
+    if protocol not in PROTOCOLS:
+        raise HTTPException(status_code=400, detail="پروتکل پیاده‌سازی نشده است")
+    if port is not None:
+        try:
+            if not (MIN_PORT <= int(port) <= MAX_PORT):
+                raise HTTPException(status_code=400, detail="پورت باید بین 1 و 65535 باشد")
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="پورت نامعتبر است")
+    if sub_id:
+        sub_check = SUBS.get(sub_id)
+        if not sub_check:
+            raise HTTPException(status_code=404, detail="گروه اشتراک یافت نشد")
+        if len(sub_check.get("link_ids", [])) >= MAX_SUB_LINKS:
+            raise HTTPException(status_code=400, detail=f"هر گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
     uid = generate_uuid()
     if limit_bytes is not None:
         final_limit_bytes = max(0, int(limit_bytes))
@@ -2164,7 +2189,7 @@ async def representative_portal(request: Request):
     session = REP_SESSIONS.get(token or "")
     if not session or session[1] < time.time():
         return RedirectResponse("/representative/login", status_code=307)
-    return HTMLResponse("<!doctype html><html lang='fa' dir='rtl'><meta charset='utf-8'><form id='rep-config-form'></form><form id='rep-sub-form'></form><script>fetch('/api/representative/links');fetch('/api/representative/reports');</script></html>")
+    return HTMLResponse('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><main><h1>POMP NET MOHAMMAD · پنل نماینده</h1><section><form id="rep-config-form"><input name="label"><button>ساخت کانفیگ</button></form></section><section><form id="rep-sub-form"><input name="name"><button>ساخت اشتراک</button></form></section><section id="rep-reports"></section></main><script>fetch("/api/representative/links");fetch("/api/representative/reports");</script></html>')
 
 
 @app.get("/assets/pompnet-login.svg")
@@ -2182,6 +2207,8 @@ async def login_page(request: Request):
     captcha = await get_captcha()
     cid = captcha["captcha_id"]
     image = captcha["captcha_image"]
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="58" viewBox="0 0 180 58"><rect width="180" height="58" rx="10" fill="#171020"/><path d="M5 45L175 12M0 20L160 55" stroke="#8b35ff" stroke-width="2" opacity=".35"/>' + f'<text x="90" y="39" text-anchor="middle" font-family="monospace" font-size="27" font-weight="bold" letter-spacing="5" fill="#e9d8ff">{code}</text></svg>')
+    image = "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
     html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", "hidden" if ADMIN_SETUP_COMPLETED else "")
     return HTMLResponse(content=html)
 
