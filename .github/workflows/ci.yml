@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate VPS installer shell syntax
+        run: bash -n scripts/install-vps.sh
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

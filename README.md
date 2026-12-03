@@ -81,28 +81,34 @@ Railway مقدار `PORT` و دامنه عمومی خود را تزریق می�
 
 **محدودیت مهم:** دکمه بالا فقط صفحه شروع Deploy را باز می‌کند؛ خودش بدون تأیید حساب Railway، اتصال GitHub، تنظیم Secrets و ایجاد Volume، Deploy را انجام نمی‌دهد. Railway برای این مخزن فقط سرویس وب HTTP/WebSocket را پوشش می‌دهد؛ پورت‌های UDP مربوط به Hysteria2/TUIC و listenerهای مستقیم Reality را در این استقرار فرض نکن.
 
-## استقرار کامل روی VPS با Docker Compose و TLS
+## نصب مستقیم سورس اصلی Technamooz روی VPS
 
-این روش برای اجرای Caddy، Xray، sing-box و مسیرهای عمومی پروتکل‌هاست. برای فعال شدن Deploy خودکار بعد از هر تغییر در شاخه `main`، در GitHub بخش Settings → Secrets and variables → Actions این Secrets را تعریف کن: `VPS_HOST`، `VPS_USER`، `VPS_SSH_KEY`، `VPS_DEPLOY_PATH` و `PANEL_DOMAIN`؛ در صورت نیاز `VPS_PORT` را هم تعریف کن (پیش‌فرض 22). مسیر `VPS_DEPLOY_PATH` باید روی VPS از قبل شامل Clone همین مخزن و فایل محرمانه `.env` باشد. Workflow نسخه `main` را دریافت، Compose را اعتبارسنجی، سرویس‌ها را Build/Restart و HTTPS `/health` را بررسی می‌کند. اگر Secrets ناقص باشند، Deploy انجام نمی‌شود. این سازوکار VPS را از صفر provision نمی‌کند و DNS/Firewall/دامنه را به‌جای مالک تنظیم نمی‌کند.
+این نصب‌کننده عمداً **مخزن اصلی** `technamooz/Panel_Technamooz_VPN` را Clone و اجرا می‌کند؛ از کد اجرایی Fork پمپ‌نت یا Docker Compose این مخزن استفاده نمی‌کند. فایل‌های اصلی برنامه از جمله `main.py`، `pages.py`، `relay_vless.py`، `speed_limit.py` و `xhttp_siz10.py` متعلق به upstream باقی می‌مانند.
 
-1. یک دامنه به IP سرور وصل کن و رکورد DNS آن را آماده کن.
-2. روی سرور پورت‌های TCP 80 و 443 را باز کن. برای پروتکل‌های اختیاری، TCP 8443 و UDP 443 و UDP 8445 را نیز مطابق نیاز باز کن.
-3. فایل نمونه را کپی و مقادیرش را تنظیم کن:
+روی Ubuntu 22.04 یا 24.04 با دسترسی root اجرا کن:
 
 ```bash
-cp .env.example .env
+apt-get update && apt-get install -y curl
+curl -fsSL https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/feat/one-command-vps-bootstrap/scripts/install-vps.sh -o /root/pompnet-install.sh
+bash /root/pompnet-install.sh
 ```
 
-4. در `.env` مقدار واقعی `PANEL_DOMAIN`، نام ایمیل و رمزهای محرمانه را قرار بده. رمز مدیر و `SECRET_KEY` را هرگز در GitHub Commit نکن.
-5. اجرا:
+نصب‌کننده دامنه و نام کاربری مدیر را می‌پرسد، سورس اصلی را در `/opt/pompnet-technamooz` می‌گیرد، وابستگی‌های واقعی `requirements.txt` را در Python venv نصب می‌کند، سرویس systemd می‌سازد و Caddy را برای HTTPS خودکار روی پورت 443 و WebSocket reverse proxy تنظیم می‌کند. همچنین یک ناسازگاری مشخص upstream را به‌صورت idempotent اصلاح می‌کند: مسیر لینک Trojan را با مسیر WebSocket ثبت‌شده `/trojan/{uuid}` هماهنگ می‌کند؛ سایر فایل‌ها و منطق اصلی دست‌نخورده می‌مانند. برنامه فقط روی `127.0.0.1:8000` گوش می‌دهد؛ دسترسی عمومی پنل و مسیرهای WS از دامنه و TLS روی 443 است.
+
+پیش‌نیازها: رکورد DNS دامنه باید به IP همین VPS اشاره کند و پورت‌های TCP 80 و 443 از اینترنت قابل دسترس باشند. داده‌ها و وضعیت حساب‌ها در `/var/lib/pompnet-technamooz` می‌مانند؛ رمز مدیر در `/etc/pompnet-technamooz/panel.env` با دسترسی root ذخیره می‌شود؛ در نصب تازه، کپی اطلاعات ورود نیز در `/root/POMP_NET_TECHNAMOOZ_ADMIN.txt` با مجوز 600 ساخته می‌شود. فایل‌ها و داده‌های موجود را حذف نکن.
+
+فرمان‌های بررسی:
 
 ```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f app
+systemctl status pompnet-technamooz caddy
+journalctl -u pompnet-technamooz -n 100 --no-pager
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS https://YOUR_DOMAIN/health
 ```
 
-Caddy گواهی TLS دامنه را دریافت می‌کند. پنل از مسیر `https://YOUR_DOMAIN/login` در دسترس است. پورت مستقیم 8080 را در Firewall فقط برای IP مدیر باز بگذار یا دسترسی عمومی آن را ببند؛ دسترسی عمومی امن را از HTTPS روی 443 انجام بده.
+**محدودیت صادقانه:** Health محلی فقط اجرای برنامه را تأیید می‌کند. HTTPS عمومی پس از صدور گواهی باید جداگانه بررسی شود و اتصال واقعی V2RayNG/کلاینت، عبور ترافیک و محاسبه حجم/سرعت تا انجام تست از اینترنت تأییدشده نیستند. upstream در حال حاضر VLESS-WS، Trojan-WS و دو حالت XHTTP را فهرست می‌کند؛ این نصب‌کننده Hysteria2، TUIC یا VLESS Reality را اضافه یا ادعا نمی‌کند.
+
+Deploy خودکار موجود در Workflow قدیمی Docker/Compose این مخزن، نصب‌کننده upstream بالا نیست و تا زمان تطبیق جداگانه نباید برای این روش VPS فعال فرض شود.
 
 ## دامنه عمومی پنل و لینک‌های اشتراک
 
