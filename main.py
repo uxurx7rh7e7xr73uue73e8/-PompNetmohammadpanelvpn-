@@ -660,7 +660,7 @@ def vless_link_for_link(link: dict, uid: str, host: str) -> str:
     return generate_config_link(
         uid,
         host,
-        remark=f"POMP NET MOHAMMAD-{link.get('label', '')}",
+        remark=f"MOHAMMAD POMP NET ✦ {link.get('label', '')}",
         protocol=proto,
         fingerprint=link.get("fingerprint"),
         alpn=link.get("alpn"),
@@ -755,13 +755,13 @@ async def ensure_default_link():
     if not LINKS:
         uid = generate_uuid()
         LINKS[uid] = {
-            "label": "پیش‌فرض POMP NET MOHAMMAD",
+            "label": "MOHAMMAD POMP NET ✦ SIGNATURE NODE",
             "active": True,
             "created_at": datetime.now().isoformat(),
             "used_bytes": 0,
             "limit_bytes": 0,
             "expires_at": None,
-            "note": "کانفیگ اولیه ساخته‌شده توسط تیم POMP NET MOHAMMAD",
+            "note": "MOHAMMAD POMP NET ✦ Official default configuration",
             "sub_id": None,
             "protocol": "vless-ws",
             "fingerprint": "chrome",
@@ -869,7 +869,7 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     proxies_yaml, proxy_names = [], []
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
+        name = f"MOHAMMAD POMP NET ✦ {link.get('label', 'Node')} · {proto.upper()}"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
         fp = link.get("fingerprint") or "chrome"
@@ -1024,7 +1024,7 @@ def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict
     outbounds, tags = [], []
     for uid, link in links_list:
         proto = link.get("protocol", "vless-ws")
-        tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
+        tag = f"MOHAMMAD POMP NET ✦ {link.get('label', 'Node')} · {proto.upper()}"
         server = (link.get("clean_ip") or "").strip() or host
         tags.append(tag)
         port = link.get("port") or 443
@@ -1675,7 +1675,7 @@ async def make_link(
         fp = DEFAULT_FINGERPRINT
 
     link_data = {
-        "label": label or "POMP NET ✦ VIOLET PHANTOM",
+        "label": label or "MOHAMMAD POMP NET ✦ VIOLET PHANTOM",
         "active": True,
         "created_at": datetime.now().isoformat(),
         "used_bytes": 0,
@@ -1756,7 +1756,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
 async def create_link(request: Request, _=Depends(require_auth)):
     body = await request.json()
     uid, link_data = await make_link(
-        label=str(body.get("label", "POMP NET ✦ VIOLET PHANTOM")).strip(),
+        label=str(body.get("label", "MOHAMMAD POMP NET ✦ VIOLET PHANTOM")).strip(),
         limit_value=float(body.get("limit_value", 0) or 0),
         limit_unit=str(body.get("limit_unit", "GB")),
         expires_days=float(body.get("expires_days", 0) or 0),
