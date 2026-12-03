@@ -215,7 +215,7 @@ def verify_password(pw: str, stored: str) -> bool:
 
 
 def _initial_admin_password() -> str:
-    configured = os.environ.get("ADMIN_PASSWORD", "").strip()
+    configured = ADMIN_PASSWORD or POMP_SETUP_PASSWORD or ""
     if configured:
         return configured
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -224,19 +224,39 @@ def _initial_admin_password() -> str:
         existing = password_file.read_text(encoding="utf-8").strip()
         if existing:
             return existing
-    generated = secrets.token_urlsafe(24)
+    generated = secrets.token_urlsafe(18)
     fd = os.open(password_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         handle.write(generated)
-    logger.warning("No ADMIN_PASSWORD was configured. One-time initial admin password: %s", generated)
+    logger.warning("No ADMIN_PASSWORD/POMP_SETUP_PASSWORD configured; one-time password saved with mode 0600.")
     return generated
 
 
-INITIAL_ADMIN_PASSWORD = _initial_admin_password()
+INITIAL_ADMIN_PASSWORD = ADMIN_PASSWORD or POMP_SETUP_PASSWORD or _initial_admin_password()
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990").strip() or "ADMIN_tanel9990"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "").strip()
+POMP_SETUP_PASSWORD = os.environ.get("POMP_SETUP_PASSWORD", "").strip()
+ADMIN_SETUP_COMPLETED = bool(ADMIN_PASSWORD or POMP_SETUP_PASSWORD)
 AUTH = {
-    "username": os.environ.get("ADMIN_USERNAME", "ADMIN_tanel9990"),
+    "username": ADMIN_USERNAME,
     "password_hash": hash_password(INITIAL_ADMIN_PASSWORD),
 }
+MAX_SUB_LINKS = 500
+NEWS = {
+    "pompnet-news-free-not-for-sale": {
+        "id": "pompnet-news-free-not-for-sale",
+        "title": "POMP NET MOHAMMAD رایگان است؛ نه برای فروش",
+        "category": "اطلاعیه رسمی",
+        "content": "آرشیو رسمی اطلاعیه‌ها فقط‌خواندنی است.",
+        "created_at": "2026-01-01T00:00:00",
+        "read_only": True,
+    }
+}
+SUPPORT_INFO = {"cardholder": "آقای محمدی", "card_number": "", "read_only": True}
+REPRESENTATIVES: dict[str, dict] = {}
+REP_SESSIONS: dict[str, tuple[str, float]] = {}
+REP_SESSION_COOKIE = "pompnet_rep_session"
+TELEGRAM_TOKEN_FILE = DATA_DIR / "telegram_bot_token.txt"
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
 BOT_SETTINGS = {
@@ -332,15 +352,35 @@ async def shutdown():
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+def _normalize_public_host(value: str) -> str:
+    raw = str(value or "").strip()
+    if not raw or any(ch.isspace() for ch in raw):
+        return ""
+    candidate = raw if "://" in raw else "//" + raw
+    try:
+        parsed = urlsplit(candidate)
+        host = (parsed.hostname or "").strip(".").lower()
+        if not host or len(host) > 253:
+            return ""
+        import re
+        if any(not part or len(part) > 63 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", part) for part in host.split(".")):
+            return ""
+        return host
+    except Exception:
+        return ""
+
+
 def get_host(request: Request | None = None) -> str:
-    configured = os.environ.get("RAILWAY_PUBLIC_DOMAIN") or CONFIG["host"]
+    configured = os.environ.get("PANEL_DOMAIN", "") or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "") or CONFIG.get("host", "")
+    normalized = _normalize_public_host(configured)
+    if normalized:
+        return normalized
     if request is not None:
         header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
-        candidate = request.headers.get(header_name, "").split(",", 1)[0].strip().split(":", 1)[0].lower()
-        if candidate:
-            CONFIG["host"] = candidate
+        candidate = _normalize_public_host(request.headers.get(header_name, "").split(",", 1)[0])
+        if candidate and (not ALLOWED_PUBLIC_HOSTS or candidate in ALLOWED_PUBLIC_HOSTS):
             return candidate
-    return configured
+    return "localhost"
 
 
 def generate_config_label() -> str:
