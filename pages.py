@@ -1574,6 +1574,10 @@ body{min-width:0}
     <div class="nav-it" data-pg="settings"><i class="ti ti-settings"></i> تنظیمات</div>
     <div class="nav-it" data-pg="telegram"><i class="ti ti-brand-telegram"></i> ربات تلگرام</div>
     <div class="nav-it" data-pg="support"><i class="ti ti-headset"></i> پشتیبانی</div>
+    <div class="nav-it" data-pg="support-project"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div>
+    <div class="nav-it" data-pg="representatives"><i class="ti ti-users"></i> نمایندگان</div>
+    <div class="nav-it" data-pg="news"><i class="ti ti-news"></i> اخبار رسمی</div>
+    <div class="nav-it" data-pg="inbounds"><i class="ti ti-network"></i> Inboundها</div>
   </div>
   <div class="sb-foot">
     <button class="theme-btn" id="lang-btn" onclick="toggleLanguage()">EN</button>
@@ -2089,6 +2093,24 @@ body{min-width:0}
     </div>
   </div>
 </section>
+
+<section class="pg" id="pg-support-project" data-pg="support-project">
+ <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">حمایت امن از توسعه POMP NET MOHAMMAD</div></div></div>
+ <div class="card" style="padding:20px"><h3>POMP NET MOHAMMAD</h3><p>شماره کارت هنوز تنظیم نشده و این بخش قفل است. برای پرداخت فقط از درگاه امن رسمی استفاده کنید.</p><input id="support-card-number" type="text" value="" disabled aria-label="شماره کارت قفل‌شده"><div>شماره کارت قفل‌شده · آرشیو رسمی فقط‌خواندنی</div></div>
+ <div class="pomp-owner-banner" style="margin-top:18px;padding:20px;border:1px solid var(--card-bh);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)"><strong>POMP NET MOHAMMAD</strong><p>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</p><p><a href="https://chat.whatsapp.com/fj15hgxzpjc4mvmde3fkbn" target="_blank" rel="noopener">گروه واتساپ رسمی</a> · <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener">پشتیبانی تلگرام</a></p><p>VLESS · WebSocket | VMess / WS | Trojan · WebSocket | XHTTP packet-up / stream-up</p></div>
+</section>
+<section class="pg" id="pg-representatives" data-pg="representatives">
+ <div class="topbar"><div><div class="tb-title"><i class="ti ti-users"></i> مدیریت نمایندگان</div><div class="tb-sub">اطلاعات از API واقعی پنل دریافت می‌شود</div></div></div>
+ <div class="card" style="padding:18px"><form id="representative-form" class="form-grid"><input class="f-input" name="name" required placeholder="نام نماینده"><input class="f-input" name="phone" placeholder="شماره تماس"><input class="f-input" name="city" placeholder="شهر"><input class="f-input" name="commission" type="number" min="0" max="100" step="0.1" placeholder="درصد کمیسیون"><input class="f-input" name="note" placeholder="یادداشت"><button class="btn btn-p" type="submit">ثبت نماینده</button></form><div id="representatives-list" style="margin-top:14px"></div></div>
+</section>
+<section class="pg" id="pg-news" data-pg="news">
+ <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار رسمی</div><div class="tb-sub">آرشیو رسمی فقط‌خواندنی</div></div></div>
+ <div class="card" style="padding:18px"><p>آرشیو رسمی فقط‌خواندنی است و از این صفحه قابل ویرایش نیست.</p><div id="official-news-list">آرشیو رسمی فقط‌خواندنی</div></div>
+</section>
+<section class="pg" id="pg-inbounds" data-pg="inbounds">
+ <div class="topbar"><div><div class="tb-title"><i class="ti ti-network"></i> Inboundهای زنده</div><div class="tb-sub">فهرست listenerهای گزارش‌شده توسط هسته‌های واقعی</div></div><button class="btn btn-p" onclick="loadInboundDashboard()"><i class="ti ti-refresh"></i> بروزرسانی</button></div>
+ <div class="card" style="padding:18px"><div id="inbounds-live-state">در حال دریافت وضعیت…</div><pre id="inbounds-list" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px"></pre></div>
+</section>
 </main>
 <script>
 let isDark=localStorage.getItem('pompnet-theme')!=='light';
@@ -2230,6 +2252,7 @@ function navTo(name){
   closeSb();window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-it').forEach(el=>el.addEventListener('click',()=>navTo(el.dataset.pg)));
+const _navTo=navTo;navTo=function(page){_navTo(page);if(page==='inbounds')loadInboundDashboard();if(page==='representatives')loadRepresentatives();if(page==='news')loadOfficialNews();};
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 let prevTraf=0,ch1,ch2,ch3;
@@ -2867,6 +2890,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
   },5000);
 });
 
+async function loadInboundDashboard(){const box=document.getElementById('inbounds-list'),state=document.getElementById('inbounds-live-state');if(!box||!state)return;state.textContent='در حال دریافت وضعیت زنده…';try{const r=await authF('/api/inbounds');if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();const rows=data.inbounds||[];box.textContent=rows.length?rows.map(x=>[x.tag||x.name||'Inbound',x.protocol||x.transport||x.managed_by||'—',x.port||'',x.enabled===false?'غیرفعال':'گزارش‌شده'].filter(Boolean).join(' · ')).join('\n'):'هیچ inbound فعالی توسط هسته گزارش نشده است.';state.textContent='Xray: '+(data.xray?.running?'فعال':'غیرفعال')+' · sing-box: '+(data.singbox?.running?'فعال':'غیرفعال')+' · تعداد: '+rows.length;}catch(e){state.textContent='دریافت inbound ناموفق: '+String(e.message||e);box.textContent='';}}
 async function loadRepresentatives(){
   try{const r=await authF('/api/representatives');const data=await r.json();const el=document.getElementById('representatives-list');if(el)el.textContent=(data.representatives||[]).map(x=>x.name).join(' · ')||'نماینده‌ای ثبت نشده است';}catch(e){}
 }
@@ -2875,6 +2899,7 @@ document.getElementById('representative-form')?.addEventListener('submit',async 
   const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))});
   if(r.ok){e.target.reset();loadRepresentatives();}
 });
+document.getElementById('representative-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,body=Object.fromEntries(new FormData(form).entries());body.commission=Number(body.commission||0);try{const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);form.reset();loadRepresentatives();toast('نماینده ثبت شد','ok');}catch(err){toast('ثبت نماینده ناموفق بود','err');}});
 async function loadOfficialNews(){try{const r=await authF('/api/admin/news');const data=await r.json();const el=document.getElementById('official-news-list');if(el)el.textContent=(data.news||[]).map(x=>x.title).join(' · ');}catch(e){}}
 
 function toggleFieldPassword(fieldId,button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
