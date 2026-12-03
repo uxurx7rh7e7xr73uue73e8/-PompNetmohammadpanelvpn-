@@ -373,9 +373,40 @@ def sync_native_engines() -> dict:
     return results
 
 
+async def _singbox_tls_retry_loop():
+    """Retry sing-box after Caddy has obtained the first TLS certificate."""
+    while True:
+        await asyncio.sleep(20)
+        try:
+            async with LINKS_LOCK:
+                needs_udp = any(
+                    link.get("protocol") in {"hysteria2", "tuic"} and is_link_allowed(link)
+                    for link in LINKS.values()
+                )
+            if not needs_udp:
+                continue
+            import singbox_core
+            status = singbox_core.get_singbox_status()
+            if (
+                not status.get("running")
+                and status.get("tls_ready")
+                and str(status.get("error", "")).startswith("TLS certificate/key missing")
+            ):
+                refreshed = singbox_core.sync_singbox(LINKS)
+                if refreshed.get("running"):
+                    logger.info("sing-box UDP listeners started after TLS certificate became available")
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("sing-box TLS readiness retry failed")
+
+
+_SINGBOX_RETRY_TASK = None
+
+
 @app.on_event("startup")
 async def startup():
-    global http_client
+    global http_client, _SINGBOX_RETRY_TASK
     http_client = httpx.AsyncClient(timeout=10.0)
     await load_state()
     await ensure_default_link()
@@ -385,6 +416,7 @@ async def startup():
     logger.info("Native startup: Xray running=%s; sing-box running=%s",
                 engine_status.get("xray", {}).get("running"),
                 engine_status.get("singbox", {}).get("running"))
+    _SINGBOX_RETRY_TASK = asyncio.create_task(_singbox_tls_retry_loop())
 
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
@@ -399,7 +431,21 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    global http_client
+    global http_client, _SINGBOX_RETRY_TASK
+    if _SINGBOX_RETRY_TASK:
+        _SINGBOX_RETRY_TASK.cancel()
+        try:
+            await _SINGBOX_RETRY_TASK
+        except asyncio.CancelledError:
+            pass
+        _SINGBOX_RETRY_TASK = None
+    try:
+        import xray_core
+        import singbox_core
+        xray_core.stop_xray()
+        singbox_core.stop_singbox()
+    except Exception:
+        logger.exception("Could not stop native engines cleanly")
     if http_client:
         await http_client.aclose()
     try:
