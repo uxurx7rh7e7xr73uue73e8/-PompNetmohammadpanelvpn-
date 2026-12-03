@@ -1583,6 +1583,7 @@ html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,
     <div class="nav-it" data-pg="support-project"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div>
     <div class="nav-it" data-pg="support"><i class="ti ti-headset"></i> پشتیبانی</div>
     <div class="nav-it" data-pg="news"><i class="ti ti-news"></i> اطلاعیه‌ها و اخبار</div>
+    <div class="nav-it" data-pg="inbounds"><i class="ti ti-network"></i> Inboundهای زنده</div>
   </div>
   <div class="sb-foot">
     <button class="theme-btn" id="lang-btn" onclick="toggleLanguage()">EN</button>
@@ -2234,7 +2235,7 @@ function navTo(name){
   closeSb();window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-it').forEach(el=>el.addEventListener('click',()=>navTo(el.dataset.pg)));
-const _pompNavTo=navTo;navTo=function(name){_pompNavTo(name);if(name==='news')loadOfficialNews();};
+const _pompNavTo=navTo;navTo=function(name){_pompNavTo(name);if(name==='news')loadOfficialNews();if(name==='inbounds')loadInboundDashboard();};
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 let prevTraf=0,ch1,ch2,ch3;
