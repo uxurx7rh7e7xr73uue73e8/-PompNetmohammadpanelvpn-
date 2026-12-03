@@ -62,7 +62,7 @@
 
 **شروع استقرار:** روی دکمه Deploy on Railway بالای همین README بزن؛ یا از [صفحه ساخت پروژه Railway](https://railway.com/new) گزینه **Deploy from GitHub repo** را انتخاب و مخزن `uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-` و شاخه `main` را انتخاب کن. Railway باید به GitHub متصل باشد.
 
-این مخزن `Dockerfile` و `railway.json` دارد؛ Builder روی Dockerfile و Healthcheck روی `/health` تنظیم شده‌اند. پس از اتصال مخزن، هر commit جدید روی شاخه متصل‌شده می‌تواند Deploy خودکار را فعال کند.
+این مخزن `Dockerfile` و `railway.json` دارد؛ Builder روی Dockerfile و Healthcheck روی `/health` تنظیم شده‌اند. پس از اتصال مخزن، هر commit جدید روی شاخه متصل‌شده می‌تواند Deploy خودکار را فعال کند. برای VPS نیز Workflow با هر Push به `main` به‌صورت خودکار اجرا می‌شود؛ اگر Secrets لازم VPS تعریف نشده باشند، مرحله Deploy با پیام روشن Skip می‌شود و هیچ سروری دست‌کاری نمی‌شود.
 
 ### تنظیمات اجباری پس از اتصال مخزن
 
@@ -83,7 +83,7 @@ Railway مقدار `PORT` و دامنه عمومی خود را تزریق می�
 
 ## استقرار کامل روی VPS با Docker Compose و TLS
 
-این روش برای اجرای Caddy، Xray، sing-box و مسیرهای عمومی پروتکل‌هاست.
+این روش برای اجرای Caddy، Xray، sing-box و مسیرهای عمومی پروتکل‌هاست. برای فعال شدن Deploy خودکار بعد از هر تغییر در شاخه `main`، در GitHub بخش Settings → Secrets and variables → Actions این Secrets را تعریف کن: `VPS_HOST`، `VPS_USER`، `VPS_SSH_KEY`، `VPS_DEPLOY_PATH` و `PANEL_DOMAIN`؛ در صورت نیاز `VPS_PORT` را هم تعریف کن (پیش‌فرض 22). مسیر `VPS_DEPLOY_PATH` باید روی VPS از قبل شامل Clone همین مخزن و فایل محرمانه `.env` باشد. Workflow نسخه `main` را دریافت، Compose را اعتبارسنجی، سرویس‌ها را Build/Restart و HTTPS `/health` را بررسی می‌کند. اگر Secrets ناقص باشند، Deploy انجام نمی‌شود. این سازوکار VPS را از صفر provision نمی‌کند و DNS/Firewall/دامنه را به‌جای مالک تنظیم نمی‌کند.
 
 1. یک دامنه به IP سرور وصل کن و رکورد DNS آن را آماده کن.
 2. روی سرور پورت‌های TCP 80 و 443 را باز کن. برای پروتکل‌های اختیاری، TCP 8443 و UDP 443 و UDP 8445 را نیز مطابق نیاز باز کن.
