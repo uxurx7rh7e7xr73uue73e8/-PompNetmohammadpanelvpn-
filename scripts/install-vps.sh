@@ -121,6 +121,18 @@ else
   echo "$LOG_PREFIX رمز مدیر موجود حفظ شد."
 fi
 
+ADMIN_USERNAME_VALUE="$(grep -m1 '^ADMIN_USERNAME=' .env | cut -d= -f2-)"
+ADMIN_PASSWORD_VALUE="$(grep -m1 '^ADMIN_PASSWORD=' .env | cut -d= -f2-)"
+CREDENTIALS_FILE="/root/POMP_NET_MOHAMMAD_ADMIN.txt"
+umask 077
+{
+  printf 'POMP NET MOHAMMAD admin credentials\\n'
+  printf 'Username: %s\\n' "${ADMIN_USERNAME_VALUE:-ADMIN_tanel9990}"
+  printf 'Password: %s\\n' "$ADMIN_PASSWORD_VALUE"
+  printf 'Panel: https://%s/login\\n' "$PANEL_DOMAIN"
+} > "$CREDENTIALS_FILE"
+chmod 600 "$CREDENTIALS_FILE"
+
 # If UFW is already enabled, open only the ports used by this Compose stack.
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
   SSH_PORT="$(sshd -T 2>/dev/null | awk '$1=="port"{print $2; exit}')"
@@ -172,7 +184,7 @@ echo "نصب کانتینرها و Health محلی: موفق"
 echo "پنل: https://$PANEL_DOMAIN/login"
 echo "Health محلی: http://127.0.0.1:8080/health"
 echo "مسیر داده دائمی: Docker volume pompnet_data"
-echo "فایل محرمانه تنظیمات: $INSTALL_DIR/.env"
+echo "فایل محرمانه تنظیمات: $INSTALL_DIR/.env"\necho "مشخصات ورود مدیر (فقط root): $CREDENTIALS_FILE"
 if [[ "$https_ok" == true ]]; then
   echo "Health عمومی HTTPS: موفق"
 else
