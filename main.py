@@ -98,7 +98,7 @@ app.add_middleware(
 
 
 async def load_state():
-    global LINKS, AUTH, SUBS
+    global LINKS, AUTH, SUBS, ADMIN_SETUP_COMPLETED
     try:
         DATA_DIR.mkdir(parents=True, exist_ok=True)
         state_path = DATA_FILE if DATA_FILE.exists() else LEGACY_DATA_FILE
@@ -109,6 +109,10 @@ async def load_state():
             loaded_links = data.get("links", {})
             loaded_subs = data.get("subs", {})
             BOT_SETTINGS.update(data.get("telegram", {}))
+            REPRESENTATIVES.update(data.get("representatives", {}))
+            NEWS.update(data.get("news", {}))
+            SUPPORT_INFO.update(data.get("support_info", {}))
+            ADMIN_SETUP_COMPLETED = bool(data.get("admin_setup_completed", ADMIN_SETUP_COMPLETED))
 
             for item in loaded_links.values():
                 if item.get("protocol") == "xhttp-stream-one":
@@ -134,6 +138,10 @@ async def save_state():
                 "subs": dict(SUBS),
                 "password_hash": AUTH["password_hash"],
                 "username": AUTH["username"],
+                "admin_setup_completed": ADMIN_SETUP_COMPLETED,
+                "representatives": dict(REPRESENTATIVES),
+                "news": dict(NEWS),
+                "support_info": {"cardholder": SUPPORT_INFO.get("cardholder", "آقای محمدی"), "card_number": ""},
                 "telegram": {**dict(BOT_SETTINGS), "token": ""},
                 "saved_at": datetime.now().isoformat(),
             }
@@ -1293,7 +1301,14 @@ async def get_stats(_=Depends(require_auth)):
     server_total_bytes = max(stats["total_bytes"], total_traffic)
     total_traffic_mb = round(server_total_bytes / (1024 * 1024), 2)
 
+    protocol_counts = {}
+    async with LINKS_LOCK:
+        for item in LINKS.values():
+            protocol = str(item.get("protocol", "unknown"))
+            protocol_counts[protocol] = protocol_counts.get(protocol, 0) + 1
+
     return {
+        "protocol_counts": protocol_counts,
         "uptime": uptime(),
         "total_bytes": server_total_bytes,
         "total_traffic_mb": total_traffic_mb,
@@ -1630,6 +1645,8 @@ async def patch_sub(sub_id: str, request: Request, _=Depends(require_auth)):
             sub["desc"] = str(body["desc"]).strip()[:200]
         if "link_ids" in body and isinstance(body["link_ids"], list):
             requested = list(dict.fromkeys(str(x) for x in body["link_ids"]))
+            if len(requested) > MAX_SUB_LINKS:
+                raise HTTPException(status_code=400, detail=f"هر گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
             async with LINKS_LOCK:
                 missing = [x for x in requested if x not in LINKS]
                 if missing:
@@ -1678,6 +1695,8 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
                 raise HTTPException(status_code=404, detail="کانفیگ یافت نشد")
         lids = sub.setdefault("link_ids", [])
         if action == "add" and link_id not in lids:
+            if len(lids) >= MAX_SUB_LINKS:
+                raise HTTPException(status_code=400, detail=f"هر گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
             lids.append(link_id)
         elif action == "remove" and link_id in lids:
             lids.remove(link_id)
