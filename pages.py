@@ -1339,6 +1339,42 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 .tsc-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg2); border: 1px solid var(--card-b); border-radius: 10px; color: var(--t2); font-size: 12.5px; font-weight: 600; text-decoration: none; transition: all 0.2s ease; }
 .tsc-item:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 14px var(--accent-d); }
 .tsc-item i { font-size: 16px; }
+
+/* POMP NET MOHAMMAD — signature violet motion system */
+:root{--accent:#963fff;--accent2:#d5b5ff;--accent-d:rgba(150,63,255,.16);--card-b:rgba(166,105,255,.22);--card-bh:rgba(192,145,255,.58);--t1:#f4edff;--t2:#c3a9e8;--t3:#806b9b}
+body{background:radial-gradient(ellipse at 82% 4%,rgba(106,38,190,.17),transparent 34%),radial-gradient(ellipse at 12% 88%,rgba(75,27,142,.15),transparent 38%),var(--bg);isolation:isolate}
+body:before{content:"";position:fixed;inset:-35%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg at 50% 50%,transparent 0 24%,rgba(129,57,224,.08) 31%,transparent 42% 68%,rgba(178,119,255,.07) 76%,transparent 88%);filter:blur(70px);animation:pn-aurora 34s linear infinite}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;background-image:radial-gradient(rgba(196,158,255,.5) .7px,transparent .7px);background-size:27px 27px;mask-image:linear-gradient(135deg,#000,transparent 70%)}
+@keyframes pn-aurora{to{transform:rotate(360deg) scale(1.08)}}
+.logo{position:relative;overflow:hidden;background:linear-gradient(115deg,rgba(139,53,255,.09),transparent 70%)}
+.logo:after{content:"";position:absolute;bottom:0;right:15%;width:70%;height:1px;background:linear-gradient(90deg,transparent,#a96bff,transparent);animation:pn-scan 4s ease-in-out infinite}
+.logo-img{width:46px;height:46px;border-radius:14px;border:1px solid rgba(187,137,255,.55);box-shadow:0 0 0 4px rgba(139,53,255,.07),0 0 26px rgba(139,53,255,.36);animation:pn-logo-float 5s ease-in-out infinite}
+.logo-img img{display:block}
+.logo-name{font-family:'Plus Jakarta Sans','Vazirmatn',sans-serif;letter-spacing:.045em;font-size:13px;font-weight:800}
+.brand-name-accent{color:#c79aff}
+.logo-sub{font-family:'Plus Jakarta Sans','Vazirmatn',sans-serif;font-size:8px;letter-spacing:.11em;color:#9e86bd}
+.brand-live{display:inline-flex;align-items:center;gap:4px;margin-inline-start:5px;color:#c9a7ff;font-size:8px}
+.brand-live i{width:5px;height:5px;border-radius:50%;background:#a96bff;box-shadow:0 0 9px #a96bff;animation:pn-pulse 1.8s infinite}
+@keyframes pn-pulse{50%{opacity:.35;transform:scale(.72)}}
+@keyframes pn-logo-float{50%{transform:translateY(-2px);box-shadow:0 0 0 5px rgba(139,53,255,.08),0 0 34px rgba(139,53,255,.48)}}
+@keyframes pn-scan{0%,100%{opacity:.35;transform:scaleX(.65)}50%{opacity:1;transform:scaleX(1)}}
+.topbar{position:relative;overflow:hidden;border:1px solid rgba(157,93,255,.19);border-radius:18px;background:linear-gradient(115deg,rgba(24,16,39,.94),rgba(12,10,19,.84));box-shadow:0 12px 40px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px)}
+.topbar:after{content:"";position:absolute;inset:0 auto 0 -45%;width:35%;background:linear-gradient(90deg,transparent,rgba(190,146,255,.08),transparent);transform:skewX(-20deg);animation:pn-sheen 9s ease-in-out infinite;pointer-events:none}
+@keyframes pn-sheen{0%,55%{left:-45%}100%{left:130%}}
+.brand-topline{position:relative;z-index:1}
+.brand-topline .tb-title{display:flex;align-items:center;gap:10px;font-family:'Plus Jakarta Sans','Vazirmatn',sans-serif;font-size:14px;letter-spacing:.035em}
+.brand-mark{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;color:#f2e7ff;font-size:10px;font-weight:900;background:linear-gradient(145deg,#a65aff,#4d16a2);box-shadow:0 0 18px rgba(139,53,255,.36);font-family:'Plus Jakarta Sans',sans-serif}
+.brand-wordmark{color:#f4edff;font-weight:700}
+.brand-wordmark b{color:#c69aff;font-weight:900}
+.brand-divider{height:16px;width:1px;background:rgba(190,150,255,.32)}
+.brand-section{font-size:9px;letter-spacing:.17em;color:#9b83b9;font-weight:800}
+.metric,.card,.panel,.modal-v2,.sub-card,.table-wrap{border-color:rgba(160,105,230,.2);box-shadow:0 10px 28px rgba(0,0,0,.17),inset 0 1px rgba(255,255,255,.025);transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.metric:hover,.card:hover,.panel:hover{transform:translateY(-3px);border-color:rgba(181,129,255,.48);box-shadow:0 16px 38px rgba(0,0,0,.24),0 0 24px rgba(139,53,255,.09)}
+.btn-p{background:linear-gradient(120deg,#a65aff,#7027cf 58%,#4f1b91);box-shadow:0 6px 20px rgba(119,48,210,.25)}
+.nav-it.on{background:linear-gradient(90deg,rgba(139,53,255,.08),rgba(139,53,255,.2));box-shadow:inset 0 0 18px rgba(139,53,255,.07)}
+.nav-it.on:after{content:"";position:absolute}
+@media(max-width:600px){.brand-section,.brand-divider{display:none!important}.topbar{border-radius:14px}.brand-topline .tb-title{font-size:12px}.logo{padding:16px 13px}.logo-img{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){body:before,.logo-img,.logo:after,.brand-live i,.topbar:after{animation:none!important}.metric,.card,.panel{transition:none!important}}
 </style>
 </head>
 <body>
@@ -1461,8 +1497,8 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 <aside class="sidebar" id="sb">
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
-    <div class="logo-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">POMP NET · PREMIUM EDITION <span class="badge-stable">stable</span></div></div>
+    <div class="logo-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f0ddff%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23bd83ff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%238b35ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c16a8%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%3E%3Cstop%20stop-color%3D%22%239b55ff%22%20stop-opacity%3D%22.48%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23090510%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22%2308050f%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22238%22%20fill%3D%22url(%23glow)%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%2217%22%20width%3D%22478%22%20height%3D%22478%22%20rx%3D%22108%22%20fill%3D%22none%22%20stroke%3D%22%239e62ff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22256%22%20cy%3D%22256%22%20rx%3D%22190%22%20ry%3D%2292%22%20fill%3D%22none%22%20stroke%3D%22%239a54ff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%228%22%20transform%3D%22rotate(-38%20256%20256)%22%2F%3E%3Cpath%20d%3D%22M130%20365V145h117c72%200%20111%2036%20111%2096s-39%2096-111%2096h-51v28zm66-88h48c31%200%2048-12%2048-36s-17-36-48-36h-48z%22%20fill%3D%22url(%23v)%22%2F%3E%3Cpath%20d%3D%22M270%20365V255l55%2056%2056-56v110h-53v-38l-3%203-3-3v38z%22%20fill%3D%22%23f3e8ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M115%20405h282%22%20stroke%3D%22%23a56aff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M386%20106l8%2022%2022%208-22%208-8%2022-8-22-22-8%2022-8z%22%20fill%3D%22%23e4c4ff%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22150%22%20r%3D%227%22%20fill%3D%22%23b984ff%22%2F%3E%3Ccircle%20cx%3D%22405%22%20cy%3D%22354%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
+    <div><div class="logo-name">POMP NET <span class="brand-name-accent">MOHAMMAD</span></div><div class="logo-sub">SIGNATURE CONTROL SYSTEM <span class="brand-live"><i></i> LIVE</span></div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -1491,7 +1527,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 <main class="main">
 <section class="pg on" id="pg-overview">
   <div class="topbar">
-    <div><div class="tb-title"><i class="ti ti-layout-dashboard"></i> داشبورد</div><div class="tb-sub" id="last-upd">در حال بارگذاری...</div></div>
+    <div class="brand-topline"><div class="tb-title"><span class="brand-mark">PN</span><span class="brand-wordmark">POMP NET <b>MOHAMMAD</b></span><span class="brand-divider"></span><span class="brand-section">CONTROL CENTER</span></div><div class="tb-sub" id="last-upd">در حال بارگذاری...</div></div>
     <div class="tb-right">
       <span class="badge bg-green"><span class="dot dg pulse"></span> فعال</span>
       <span class="badge bg-blue" id="uptime-badge">—</span>
