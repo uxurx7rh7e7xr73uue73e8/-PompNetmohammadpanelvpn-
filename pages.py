@@ -2684,7 +2684,7 @@ function wsConn(){const u=document.getElementById('ws-uuid').value.trim();if(!u)
 function wsSend(){const m=document.getElementById('ws-msg').value;if(!m||!ws||ws.readyState!==1)return;ws.send(m);wsLog('sent','ارسال: '+m);document.getElementById('ws-msg').value=''}
 function wsDisc(){if(ws)ws.close()}
 document.addEventListener('DOMContentLoaded',async()=>{
-  await checkAuth();loadTelegramSettings();
+  await checkAuth();loadTelegramSettings();loadRepresentatives();loadOfficialNews();
   initCharts();
   document.getElementById('set-host').textContent=location.host;
   document.getElementById('sub-all-url')&&(document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all');
@@ -2698,6 +2698,16 @@ document.addEventListener('DOMContentLoaded',async()=>{
     if(document.getElementById('pg-logs').classList.contains('on'))loadActivity();
   },5000);
 });
+
+async function loadRepresentatives(){
+  try{const r=await authF('/api/representatives');const data=await r.json();const el=document.getElementById('representatives-list');if(el)el.textContent=(data.representatives||[]).map(x=>x.name).join(' · ')||'نماینده‌ای ثبت نشده است';}catch(e){}
+}
+document.getElementById('representative-form')?.addEventListener('submit',async e=>{
+  e.preventDefault();const form=new FormData(e.target);
+  const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))});
+  if(r.ok){e.target.reset();loadRepresentatives();}
+});
+async function loadOfficialNews(){try{const r=await authF('/api/admin/news');const data=await r.json();const el=document.getElementById('official-news-list');if(el)el.textContent=(data.news||[]).map(x=>x.title).join(' · ');}catch(e){}}
 </script>
 
 <div id="cred-modal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:999;align-items:center;justify-content:center;">
@@ -2970,6 +2980,7 @@ body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.24),tr
   </div>
 </div>
 <div class="wrap">
+  <div class="sub-owner-credit" style="padding:10px 14px;margin:12px 0;border:1px solid rgba(139,53,255,.25);border-radius:12px;color:#c9a8ff">کدنویسی شده توسط تیم POMP NET MOHAMMAD · آقا محمد</div>
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
