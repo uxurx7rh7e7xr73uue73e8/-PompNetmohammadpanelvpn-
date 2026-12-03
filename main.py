@@ -1052,7 +1052,7 @@ async def download_backup(_=Depends(require_auth)):
             "exported_at": datetime.now().isoformat(),
             "links": dict(LINKS),
             "subs": dict(SUBS),
-            "telegram": {**dict(BOT_SETTINGS), "token": ""},
+            "telegram": {k: v for k, v in BOT_SETTINGS.items() if k != "token"},
             "representatives": dict(REPRESENTATIVES),
             "news": dict(NEWS),
             "support_info": {**dict(SUPPORT_INFO), "card_number": ""},
@@ -2087,8 +2087,9 @@ async def representative_change_password(request: Request, rep=Depends(require_r
     password = str(body.get("new_password", ""))
     if len(password) < 12:
         raise HTTPException(status_code=400, detail="رمز جدید باید حداقل ۱۲ کاراکتر باشد")
-    rep["password_hash"] = hash_password(password)
-    rep["must_change_password"] = False
+    stored_rep = REPRESENTATIVES.get(rep.get("id"), rep)
+    stored_rep["password_hash"] = hash_password(password)
+    stored_rep["must_change_password"] = False
     current = request.cookies.get(REP_SESSION_COOKIE)
     for token, value in list(REP_SESSIONS.items()):
         if value[0] == rep["id"] and token != current:
@@ -2198,6 +2199,13 @@ async def pompnet_login_asset():
 
 
 # ── HTML Views ────────────────────────────────────────────────────────────────
+@app.get("/demo")
+async def demo_entry():
+    if os.environ.get("POMP_DEMO_MODE", "").strip().lower() in {"1", "true", "yes"}:
+        return RedirectResponse(url="/login", status_code=307)
+    raise HTTPException(status_code=404, detail="Demo mode is disabled")
+
+
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
     if await is_valid_session(request.cookies.get(SESSION_COOKIE)):
