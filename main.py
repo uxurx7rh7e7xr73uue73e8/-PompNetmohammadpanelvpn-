@@ -514,7 +514,7 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    global http_client, _SINGBOX_RETRY_TASK
+    global http_client, _SINGBOX_RETRY_TASK, _XRAY_STATS_TASK
     if _SINGBOX_RETRY_TASK:
         _SINGBOX_RETRY_TASK.cancel()
         try:
