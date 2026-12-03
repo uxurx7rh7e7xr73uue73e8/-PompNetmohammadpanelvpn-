@@ -1200,7 +1200,15 @@ async def get_captcha():
         if LOGIN_CAPTCHAS[k][1] < now:
             LOGIN_CAPTCHAS.pop(k, None)
 
-    return {"captcha_id": cid, "captcha_code": code}
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="58" viewBox="0 0 180 58">'
+        '<rect width="180" height="58" rx="10" fill="#171020"/>'
+        '<path d="M5 45L175 12M0 20L160 55" stroke="#8b35ff" stroke-width="2" opacity=".35"/>'
+        f'<text x="90" y="39" text-anchor="middle" font-family="monospace" font-size="27" font-weight="bold" letter-spacing="5" fill="#e9d8ff">{code}</text>'
+        '</svg>'
+    )
+    image = "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    return {"captcha_id": cid, "captcha_image": image}
 
 
 @app.post("/api/login")
@@ -2147,7 +2155,7 @@ async def login_page(request: Request):
     code = "".join(secrets.choice(alphabet) for _ in range(5))
     LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
 
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_CODE__", code)
+    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "")
     return HTMLResponse(content=html)
 
 
