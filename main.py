@@ -351,6 +351,28 @@ async def require_auth(request: Request):
 
 
 # ── Startup & Shutdown ────────────────────────────────────────────────────────
+def sync_native_engines() -> dict:
+    """Apply the current user state to the installed native VPN engines."""
+    results = {}
+    try:
+        import xray_core
+        results["xray"] = xray_core.sync_xray(LINKS)
+        if not results["xray"].get("running") and results["xray"].get("error"):
+            logger.warning("Xray engine is not active: %s", results["xray"]["error"])
+    except Exception as exc:
+        results["xray"] = {"running": False, "error": str(exc)}
+        logger.exception("Could not synchronize Xray configuration")
+    try:
+        import singbox_core
+        results["singbox"] = singbox_core.sync_singbox(LINKS)
+        if not results["singbox"].get("running") and results["singbox"].get("error"):
+            logger.info("sing-box is waiting for runtime prerequisites: %s", results["singbox"]["error"])
+    except Exception as exc:
+        results["singbox"] = {"running": False, "error": str(exc)}
+        logger.exception("Could not synchronize sing-box configuration")
+    return results
+
+
 @app.on_event("startup")
 async def startup():
     global http_client
@@ -359,15 +381,10 @@ async def startup():
     await ensure_default_link()
 
     # Start the real native engines from persisted users before serving traffic.
-    try:
-        import xray_core
-        import singbox_core
-        xray_result = xray_core.sync_xray(LINKS)
-        singbox_result = singbox_core.sync_singbox(LINKS)
-        logger.info("Native startup: Xray running=%s; sing-box running=%s",
-                    xray_result.get("running"), singbox_result.get("running"))
-    except Exception as e:
-        logger.exception("Native engine startup failed: %s", e)
+    engine_status = sync_native_engines()
+    logger.info("Native startup: Xray running=%s; sing-box running=%s",
+                engine_status.get("xray", {}).get("running"),
+                engine_status.get("singbox", {}).get("running"))
 
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
@@ -634,6 +651,7 @@ async def remove_link(uid: str) -> str | None:
             if uid in sub.get("link_ids", []):
                 sub["link_ids"].remove(uid)
     await save_state()
+    sync_native_engines()
     log_activity("delete", f"کانفیگ «{label}» حذف شد", "warn")
     return label
 
@@ -705,6 +723,7 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
         link["active"] = bool(active)
         result = dict(link)
     await save_state()
+    sync_native_engines()
     log_activity("link", f"وضعیت کانفیگ «{uid[:8]}» به {'فعال' if active else 'غیرفعال'} تغییر یافت", "ok")
     return result
 
@@ -1121,6 +1140,7 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
             BOT_SETTINGS.update(imported_telegram)
 
     await save_state()
+    sync_native_engines()
     log_activity("restore", f"بکاپ بازیابی شد: {len(LINKS)} کانفیگ و {len(SUBS)} گروه", "ok")
     return {"ok": True, "links_restored": len(LINKS), "subs_restored": len(SUBS), "representatives_restored": len(REPRESENTATIVES), "news_restored": False, "support_card_restored": False}
 
@@ -1547,6 +1567,7 @@ async def make_link(
                     link_data["owner_rep_id"] = sub["owner_rep_id"]
 
     await save_state()
+    sync_native_engines()
     log_activity("create", f"کانفیگ «{label}» ({proto}) ساخته شد", "ok")
     return uid, link_data
 
@@ -1558,6 +1579,7 @@ async def reset_link_usage_helper(uid: str):
             return None
         link["used_bytes"] = 0
     await save_state()
+    sync_native_engines()
     log_activity("reset", f"مصرف کانفیگ «{link.get('label', uid[:8])}» صفر شد", "info")
     return link
 
@@ -1581,6 +1603,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
         if reset_usage:
             link["used_bytes"] = 0
     await save_state()
+    sync_native_engines()
     log_activity("renew", f"کانفیگ «{link.get('label', uid[:8])}» برای {int(days)} روز تمدید شد", "ok")
     return link
 
@@ -1684,6 +1707,7 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
             reset_bucket(uid)
 
     await save_state()
+    sync_native_engines()
     log_activity("update", f"کانفیگ «{link.get('label', uid[:8])}» ویرایش شد", "info")
     return {"ok": True, "link": link}
 
