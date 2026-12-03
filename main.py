@@ -997,7 +997,7 @@ async def runtime_capabilities() -> dict:
         "tuic_public_port": tuic_public_port,
         "udp_engine_installed": bool(singbox_status.get("installed")),
         "external_connectivity_verified": False,
-        "handlers": {"vless-ws": True, "trojan-ws": True, "xhttp": True},
+        "handlers": {"vless-ws": True, "vmess": True, "trojan-ws": True, "xhttp": True},
         "xray_core": bool(xray_status.get("running")),
         "extended_protocols": False,
         "xray": xray_status,
@@ -1988,7 +1988,7 @@ async def list_official_news(_=Depends(require_auth)):
 
 @app.post("/api/admin/news")
 async def create_official_news(request: Request, _=Depends(require_auth)):
-    raise HTTPException(status_code=403, detail="آرشیو رسمی فقط‌خواندنی است")
+    raise HTTPException(status_code=403, detail="بخش اخبار قفل است؛ آرشیو رسمی فقط‌خواندنی است")
 
 
 @app.patch("/api/admin/news/{news_id}")
@@ -2231,7 +2231,7 @@ async def login_page(request: Request):
     captcha = await get_captcha()
     cid = captcha["captcha_id"]
     image = captcha["captcha_image"]
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", "hidden" if ADMIN_SETUP_COMPLETED else "")
+    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "")
     return HTMLResponse(content=html)
 
 
