@@ -180,7 +180,7 @@ LINKS_LOCK = asyncio.Lock()
 SUBS: dict = {}
 SUBS_LOCK = asyncio.Lock()
 
-PROTOCOLS = ("vless-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up")
+PROTOCOLS = ("vless-ws", "vmess-ws", "trojan-ws", "xhttp-packet-up", "xhttp-stream-up", "vless-grpc", "vless-reality", "hysteria2", "tuic")
 DEFAULT_PROTOCOL = "vless-ws"
 FINGERPRINTS = ("chrome", "firefox", "safari", "ios", "android", "edge", "360", "qq", "random", "randomized")
 DEFAULT_FINGERPRINT = "chrome"
@@ -190,6 +190,8 @@ DEFAULT_ALPN_BY_PROTOCOL = {
     "trojan-ws": "http/1.1",
     "xhttp-packet-up": "h2,http/1.1",
     "xhttp-stream-up": "h2,http/1.1",
+    "vmess-ws": "http/1.1", "vless-grpc": "h2", "vless-reality": "h2",
+    "hysteria2": "h3", "tuic": "h3",
 }
 DEFAULT_PORT = 443
 MIN_PORT, MAX_PORT = 1, 65535
@@ -438,62 +440,52 @@ def generate_config_link(
     port: int | None = None,
     clean_ip: str | None = None,
 ) -> str:
+    if protocol not in PROTOCOLS:
+        raise ValueError(f"Unsupported protocol: {protocol}")
     fp = (fingerprint or DEFAULT_FINGERPRINT).strip() or DEFAULT_FINGERPRINT
     if fp not in FINGERPRINTS:
         fp = DEFAULT_FINGERPRINT
-    alpn_val = (alpn or "").strip() or DEFAULT_ALPN_BY_PROTOCOL.get(protocol, "http/1.1")
-    port_val = port or DEFAULT_PORT
-    if not (MIN_PORT <= port_val <= MAX_PORT):
-        port_val = DEFAULT_PORT
-
     server_host = (clean_ip or "").strip() or host
-
-    if protocol == "trojan-ws":
-        path = f"/ws/{uuid}"
-        params = {
-            "security": "tls",
-            "type": "ws",
-            "host": host,
-            "path": path,
-            "sni": host,
-            "fp": fp,
-            "alpn": alpn_val,
+    if protocol == "hysteria2":
+        p = _env_int("HYSTERIA2_PUBLIC_PORT", 443)
+        return f"hysteria2://{quote(uuid)}@{server_host}:{p}?sni={quote(host)}#{quote(remark)}"
+    if protocol == "tuic":
+        p = _env_int("TUIC_PUBLIC_PORT", 8445)
+        return f"tuic://{quote(uuid)}:{quote(uuid)}@{server_host}:{p}?sni={quote(host)}&congestion_control=bbr&udp_relay_mode=native#{quote(remark)}"
+    if protocol == "vmess-ws":
+        payload = {
+            "v": "2", "ps": remark, "add": server_host, "port": str(port or DEFAULT_PORT),
+            "id": uuid, "aid": "0", "scy": "auto", "net": "ws", "type": "none",
+            "host": host, "path": "/xray/vmess", "tls": "tls", "sni": host, "fp": fp,
         }
-        query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
-        return f"trojan://{uuid}@{server_host}:{port_val}?{query}#{quote(remark)}"
-
-    elif protocol == "vless-ws":
-        path = f"/ws/{uuid}"
-        params = {
-            "encryption": "none",
-            "security": "tls",
-            "type": "ws",
-            "host": host,
-            "path": path,
-            "sni": host,
-            "fp": fp,
-            "alpn": alpn_val,
-        }
-        query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
-        return f"vless://{uuid}@{server_host}:{port_val}?{query}#{quote(remark)}"
-
+        return "vmess://" + base64.b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode()
+    port_val = int(port or (_env_int("REALITY_PUBLIC_PORT", 8443) if protocol == "vless-reality" else DEFAULT_PORT))
+    if not (MIN_PORT <= port_val <= MAX_PORT):
+        raise ValueError("Invalid port")
+    if protocol == "vless-ws":
+        path, scheme, transport = f"/xray/vless/{uuid}", "vless", "ws"
+    elif protocol == "trojan-ws":
+        path, scheme, transport = f"/xray/trojan/{uuid}", "trojan", "ws"
+    elif protocol == "xhttp-packet-up":
+        path, scheme, transport = "/xhttp-packet-up", "vless", "xhttp"
+    elif protocol == "xhttp-stream-up":
+        path, scheme, transport = "/xhttp-stream-up", "vless", "xhttp"
+    elif protocol == "vless-grpc":
+        path, scheme, transport = "/xray/grpc", "vless", "grpc"
     else:
-        # XHTTP
-        mode = protocol.replace("xhttp-", "")
-        path = f"/xhttp-siz10/{mode}/{uuid}"
-        params = {
-            "encryption": "none",
-            "security": "tls",
-            "type": "xhttp",
-            "mode": mode,
-            "host": host,
-            "path": path,
-            "sni": host,
-            "fp": fp,
-            "alpn": alpn_val,
-        }
-        query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
-        return f"vless://{uuid}@{server_host}:{port_val}?{query}#{quote(remark)}"
+        path, scheme, transport = "/", "vless", "tcp"
+    params = {"security": "reality" if protocol == "vless-reality" else "tls",
+              "type": transport, "host": host, "path": path, "sni": host, "fp": fp}
+    if protocol == "vless-grpc":
+        params["serviceName"] = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc")
+    if protocol == "vless-reality":
+        params.update({"pbk": os.environ.get("REALITY_PUBLIC_KEY", ""),
+                       "sid": os.environ.get("REALITY_SHORT_ID", ""),
+                       "sni": os.environ.get("REALITY_SERVER_NAME", host)})
+    if alpn:
+        params["alpn"] = alpn
+    query = "&".join(f"{k}={quote(str(v))}" for k, v in params.items())
+    return f"{scheme}://{quote(uuid)}@{server_host}:{port_val}?{query}#{quote(remark)}"
 
 
 def vless_link_for_link(link: dict, uid: str, host: str) -> str:
