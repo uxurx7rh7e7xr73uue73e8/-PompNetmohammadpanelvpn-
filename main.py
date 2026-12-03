@@ -895,16 +895,25 @@ async def runtime_capabilities() -> dict:
             "xhttp": any(x.get("transport") == "xhttp" for x in xray_inventory),
             "grpc": any(x.get("transport") == "grpc" for x in xray_inventory),
             "reality": any(x.get("security") == "reality" for x in xray_inventory),
-            "hysteria2": bool(hysteria2),
-            "tuic": bool(tuic),
+            "hysteria2": bool(hysteria2_running),
+            "tuic": bool(tuic_running),
         },
-        "udp_443": bool(hysteria2 and hy2_public_port == 443),
-        "udp_hysteria2_tuic": bool(singbox_running and (hysteria2 or tuic)),
-        "hysteria2_public_port": hy2_public_port,
+        "udp_443": bool(hysteria2_running and hysteria2_public_port == 443),
+        "udp_hysteria2_tuic": bool(singbox_running and (hysteria2_running or tuic_running)),
+        "hysteria2_public_port": hysteria2_public_port,
+        "external_connectivity_verified": False,
         "tuic_public_port": tuic_public_port,
         "udp_engine_installed": bool(singbox_status.get("installed")),
         "xray": xray_status,
         "singbox": singbox_status,
+        "// Protocol modes are exposed separately from protocol families to avoid false positives.
+        "vless-ws": any(x.get("tag") == "pompnet-vless-ws" for x in xray_inventory),
+        "vmess-ws": any(x.get("tag") == "pompnet-vmess-ws" for x in xray_inventory),
+        "trojan-ws": any(x.get("tag") == "pompnet-trojan-ws" for x in xray_inventory),
+        "xhttp-packet-up": any(x.get("tag") == "pompnet-xhttp-packet-up" for x in xray_inventory),
+        "xhttp-stream-up": any(x.get("tag") == "pompnet-xhttp-stream-up" for x in xray_inventory),
+        "vmess": any(x.get("protocol") == "vmess" for x in xray_inventory),
+        "vless-reality": any(x.get("tag") == "pompnet-vless-reality" for x in xray_inventory),
         "xray_inbounds": xray_inventory,
         "singbox_inbounds": [
             {"tag": tag, "managed_by": "sing-box", "enabled": True}
@@ -932,7 +941,7 @@ async def api_inbounds(_=Depends(require_auth)):
 
 
 @app.post("/api/inbounds/sync")
-async def api_sync_inbounds(_=Depends(require_auth)):
+async def api_inbounds_sync(_=Depends(require_auth)):
     import xray_core
     import singbox_core
     xray_result = xray_core.sync_xray(LINKS)
