@@ -1386,6 +1386,30 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 .nav-it.on:after{content:"";position:absolute}
 @media(max-width:600px){.brand-section,.brand-divider{display:none!important}.topbar{border-radius:14px}.brand-topline .tb-title{font-size:12px}.logo{padding:16px 13px}.logo-img{width:42px;height:42px}}
 @media(prefers-reduced-motion:reduce){body:before,.logo-img,.logo:after,.brand-live i,.topbar:after{animation:none!important}.metric,.card,.panel{transition:none!important}}
+
+/* POMP NET MOHAMMAD — animated welcome signature */
+.pomp-welcome{position:relative;isolation:isolate;overflow:hidden;margin:0 0 22px;padding:clamp(22px,3.4vw,36px);min-height:188px;border:1px solid rgba(164,112,255,.34);border-radius:22px;background:radial-gradient(ellipse at 12% 15%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 90%,rgba(108,54,190,.17),transparent 38%),linear-gradient(125deg,#100b19 0%,#09070f 55%,#160d24 100%);box-shadow:0 16px 48px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)}
+.pomp-welcome:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.22;background-image:linear-gradient(rgba(177,139,255,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(177,139,255,.11) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,#000,transparent 85%)}
+.pomp-welcome:after{content:"";position:absolute;z-index:-1;top:-80%;bottom:-80%;left:-35%;width:24%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(207,181,255,.10),transparent);animation:pompWelcomeSweep 7s ease-in-out infinite}
+.pomp-welcome-inner{position:relative;z-index:1;max-width:900px}
+.pomp-welcome-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:13px;color:#c9aaff;font-size:10px;font-weight:800;letter-spacing:.18em}
+.pomp-welcome-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#a66bff;box-shadow:0 0 13px #9b5cff;animation:pompWelcomePulse 1.8s ease-in-out infinite}
+.pomp-welcome-title{margin:0;color:#f5efff;font-size:clamp(23px,3.2vw,37px);line-height:1.65;font-weight:900;letter-spacing:-.04em}
+.pomp-welcome-title .pomp-gradient{display:inline-block;background:linear-gradient(100deg,#fff 0%,#d9c0ff 28%,#a66bff 52%,#eadcff 76%,#fff 100%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:pompWelcomeShimmer 6s linear infinite}
+.pomp-welcome-sub{margin-top:7px;color:#c2b4d7;font-size:clamp(12px,1.35vw,14px);line-height:2;max-width:760px}
+.pomp-welcome-tagline{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:17px;color:#a98bcf;font-size:10px;font-weight:700}
+.pomp-welcome-tagline span{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(166,107,255,.2);border-radius:30px;background:rgba(139,53,255,.08)}
+.pomp-welcome-tagline i{font-size:13px;color:#b58aff}
+.pomp-welcome-orbit{position:absolute;left:5%;top:50%;width:118px;height:118px;transform:translateY(-50%);border:1px solid rgba(176,132,255,.2);border-radius:50%;box-shadow:0 0 45px rgba(139,53,255,.12),inset 0 0 30px rgba(139,53,255,.08);animation:pompWelcomeFloat 6s ease-in-out infinite}
+.pomp-welcome-orbit:before,.pomp-welcome-orbit:after{content:"";position:absolute;border:1px solid rgba(176,132,255,.17);border-radius:50%;inset:14px;transform:rotateX(68deg) rotate(25deg)}
+.pomp-welcome-orbit:after{inset:28px;transform:rotateY(68deg) rotate(-30deg)}
+.pomp-welcome-core{position:absolute;inset:39px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3b2460,#130d20 72%);border:1px solid rgba(194,157,255,.45);color:#e6d5ff;font-size:20px;font-weight:900;box-shadow:0 0 24px rgba(139,53,255,.35)}
+@keyframes pompWelcomeShimmer{to{background-position:220% center}}
+@keyframes pompWelcomeSweep{0%,25%{left:-35%;opacity:0}40%{opacity:1}70%,100%{left:125%;opacity:0}}
+@keyframes pompWelcomePulse{0%,100%{opacity:1;box-shadow:0 0 13px #9b5cff}50%{opacity:.5;box-shadow:0 0 4px #9b5cff}}
+@keyframes pompWelcomeFloat{0%,100%{margin-top:0}50%{margin-top:-9px}}
+@media(max-width:700px){.pomp-welcome{min-height:0;padding:21px 18px;border-radius:17px}.pomp-welcome-orbit{left:-28px;top:auto;bottom:-45px;transform:none;width:100px;height:100px;opacity:.55}.pomp-welcome-core{inset:33px;font-size:17px}.pomp-welcome-inner{max-width:100%}.pomp-welcome-title{font-size:23px;padding-left:2px}.pomp-welcome-sub{max-width:90%}.pomp-welcome-tagline{gap:6px}.pomp-welcome-tagline span{font-size:9px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){.pomp-welcome:after,.pomp-welcome-kicker:before,.pomp-welcome-title .pomp-gradient,.pomp-welcome-orbit{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1545,6 +1569,15 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
       <button class="btn btn-p btn-sm" onclick="refreshAll()"><i class="ti ti-refresh"></i> رفرش</button>
     </div>
   </div>
+  <section class="pomp-welcome" id="pomp-hero-welcome" aria-label="پیام خوش‌آمدگویی POMP NET MOHAMMAD">
+    <div class="pomp-welcome-orbit" aria-hidden="true"><div class="pomp-welcome-core">PN</div></div>
+    <div class="pomp-welcome-inner">
+      <div class="pomp-welcome-kicker">POMP NET MOHAMMAD <span>✦</span> PRIVATE CONTROL CENTER</div>
+      <h1 class="pomp-welcome-title">به پنل اختصاصی <span class="pomp-gradient">پمپ نت محمد</span> خوش آمدید</h1>
+      <p class="pomp-welcome-sub">اینجا مرکز فرماندهی شبکه‌ی شماست؛ با قدرتی برای ساختن، آزادی برای انتخاب و کنترلی که همیشه در دستان شماست.</p>
+      <div class="pomp-welcome-tagline"><span><i class="ti ti-bolt"></i> قدرت ساخت</span><span><i class="ti ti-sparkles"></i> آزادی انتخاب</span><span><i class="ti ti-shield-check"></i> کنترل در دستان تو</span></div>
+    </div>
+  </section>
   <div class="metrics">
     <div class="metric"><div class="m-icon"><i class="ti ti-plug-connected"></i></div><div class="m-label">اتصالات فعال</div><div class="m-val" id="m-conns">—</div><div class="m-sub"><span class="dot dg pulse"></span> WebSocket / XHTTP زنده</div></div>
     <div class="metric"><div class="m-icon"><i class="ti ti-transfer"></i></div><div class="m-label">کل ترافیک</div><div class="m-val" id="m-traffic">—<span class="m-unit">MB</span></div><div class="m-sub">از راه‌اندازی</div></div>
