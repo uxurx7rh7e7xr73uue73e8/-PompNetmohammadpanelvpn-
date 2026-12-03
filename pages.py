@@ -1438,6 +1438,8 @@ body>section[data-pg],body>.pomp-owner-banner{box-sizing:border-box}
   .topbar,.card,.panel,.metric,.pomp-welcome{min-width:0;max-width:100%}
   body>.pomp-owner-banner,body>.pomp-contact-links,body>section[data-pg]{padding:14px!important}
 }
+
+html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,.card,.g2,.g3{min-width:0;max-width:100%}@media(max-width:760px){.main{width:100%;margin-right:0;padding-left:12px!important;padding-right:12px!important}.topbar{flex-wrap:wrap}.tb-right{max-width:100%;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -1579,6 +1581,7 @@ body>section[data-pg],body>.pomp-owner-banner{box-sizing:border-box}
     <div class="nav-it" data-pg="settings"><i class="ti ti-settings"></i> تنظیمات</div>
     <div class="nav-it" data-pg="telegram"><i class="ti ti-brand-telegram"></i> ربات تلگرام</div>
     <div class="nav-it" data-pg="support"><i class="ti ti-headset"></i> پشتیبانی</div>
+    <div class="nav-it" data-pg="news"><i class="ti ti-news"></i> اطلاعیه‌ها و اخبار</div>
   </div>
   <div class="sb-foot">
     <button class="theme-btn" id="lang-btn" onclick="toggleLanguage()">EN</button>
@@ -2040,6 +2043,7 @@ body>section[data-pg],body>.pomp-owner-banner{box-sizing:border-box}
   </div>
   <div class="g2" style="margin-top:18px"><div class="card"><div class="card-title"><i class="ti ti-sparkles"></i> قابلیت‌های ربات</div><div class="sr"><span class="sr-k">ساخت wizard کانفیگ</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">مدیریت لینک و گروه ساب</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">Long Polling مناسب Railway</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div></div><div class="card"><div class="card-title"><i class="ti ti-shield-check"></i> نکته امنیتی</div><p class="tb-sub" style="line-height:2">توکن فقط به ادمین پنل ارسال می‌شود و در رابط کاربری به‌صورت password نمایش داده می‌شود. برای پایداری بیشتر Railway، یک Volume روی /data نگه دارید و دسترسی Admin IDها را محدود کنید.</p></div></div>
 </section>
+<section class="pg" id="pg-news"><div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اطلاعیه‌ها و اخبار رسمی</div><div class="tb-sub">اطلاعیه‌های رسمی POMP NET MOHAMMAD · فقط‌خواندنی</div></div><span class="badge bg-purple"><i class="ti ti-lock"></i> قفل‌شده</span></div><div class="card" style="padding:18px"><div class="card-title"><i class="ti ti-bell-ringing"></i> اطلاعیه‌های رسمی</div><div id="official-news-list" aria-live="polite">در حال دریافت اطلاعیه‌ها…</div><div class="cl amber" style="margin-top:12px"><i class="ti ti-lock"></i><span>این بخش فقط‌خواندنی است و امکان ثبت، ویرایش یا حذف خبر از پنل وجود ندارد.</span></div></div></section>
 <section class="pg" id="pg-support">
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-headset"></i> پشتیبانی</div></div></div>
   <div class="srv-panel">
@@ -2227,6 +2231,7 @@ function navTo(name){
   closeSb();window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-it').forEach(el=>el.addEventListener('click',()=>navTo(el.dataset.pg)));
+const _pompNavTo=navTo;navTo=function(name){_pompNavTo(name);if(name==='news')loadOfficialNews();};
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 let prevTraf=0,ch1,ch2,ch3;
@@ -2839,7 +2844,7 @@ document.getElementById('representative-form')?.addEventListener('submit',async 
   const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))});
   if(r.ok){e.target.reset();loadRepresentatives();}
 });
-async function loadOfficialNews(){try{const r=await authF('/api/admin/news');const data=await r.json();const el=document.getElementById('official-news-list');if(el)el.textContent=(data.news||[]).map(x=>x.title).join(' · ');}catch(e){}}
+async function loadOfficialNews(){const el=document.getElementById('official-news-list');if(!el)return;el.textContent='در حال دریافت اطلاعیه‌ها…';try{const r=await authF('/api/admin/news');if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json(),items=Array.isArray(data.news)?data.news:[];el.replaceChildren();if(!items.length){el.textContent='اطلاعیه‌ای ثبت نشده است.';return;}items.forEach(item=>{const card=document.createElement('article');card.style.cssText='padding:16px;margin:10px 0;border:1px solid var(--card-bh);border-radius:14px;background:linear-gradient(145deg,rgba(139,53,255,.10),var(--card))';const category=document.createElement('div');category.className='tb-sub';category.textContent=item.category||'اطلاعیه رسمی';const title=document.createElement('h3');title.style.cssText='font-size:15px;margin:7px 0 9px;color:var(--t1)';title.textContent=item.title||'اطلاعیه POMP NET';const body=document.createElement('p');body.style.cssText='font-size:12px;line-height:2;color:var(--t2);white-space:pre-wrap';body.textContent=item.content||'';const date=document.createElement('small');date.style.cssText='display:block;margin-top:10px;color:var(--t3)';date.textContent=(item.created_at||'').slice(0,10)+' · فقط‌خواندنی';card.append(category,title,body,date);el.append(card);});}catch(e){el.textContent='دریافت اطلاعیه ناموفق بود: '+String(e.message||e);}}
 
 function toggleFieldPassword(fieldId,button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
 function installPasswordVisibilityControls(){['ns-pw','tg-token','cred-current','cred-new'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.visibilityInstalled){const b=document.createElement('button');b.type='button';b.title='نمایش رمز';b.innerHTML='<i class="ti ti-eye"></i>';b.onclick=()=>toggleFieldPassword(id,b);el.insertAdjacentElement('afterend',b);el.dataset.visibilityInstalled='1';}});}
@@ -2863,31 +2868,6 @@ async function loadOfficialNews(){try{const r=await authF('/api/admin/news');con
     </div>
   </div>
 </div>
-
-
-<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
-  <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</div>
-  <div class="pompnet-contacts"><a href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn" target="_blank" rel="noopener">گروه واتساپ رسمی</a> · <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener">پشتیبانی تلگرام</a></div>
-  <div class="pompnet-protocol-labels"><span>VLESS · WebSocket</span><span>VMess / WS</span><span>Trojan · WebSocket</span><span>XHTTP · packet-up</span><span>XHTTP · stream-up</span></div>
-  <p>Xray Core را داخل کانتینر نصب و مدیریت می‌کند؛ وضعیت واقعی هسته از API گزارش می‌شود.</p>
-  <p>آرشیو رسمی فقط‌خواندنی · شماره کارت قفل‌شده</p>
-</div>
-<section data-pg="telegram" id="pg-telegram" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت ربات تلگرام</h3><input id="tg-token" type="password" placeholder="توکن ربات"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button><div id="telegram-status"></div></section>
-<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled><p id="protocol-counts-live"></p></section>
-<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
-<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
-<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
-<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><pre id="inbounds-list">برای مشاهده وضعیت، هسته Xray را اجرا کنید.</pre></section>
-
-<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
- <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD</div><div>مالک رسمی تیم: آقا محمد</div>
-</div>
-<nav class="pomp-contact-links"><a href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn" target="_blank">WhatsApp</a><a href="https://t.me/NovaTunneli" target="_blank">Telegram</a><a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank">GitHub</a></nav>
-<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ از درگاه پرداخت امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
-<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
-<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
-<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
-<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><p>Xray Core را داخل کانتینر نصب و مدیریت می‌کند</p><div>VLESS · WebSocket | VMess / WS | Trojan · WebSocket | XHTTP · packet-up | XHTTP · stream-up</div><pre id="inbounds-list"></pre></section>
 </body></html>"""
 
 
@@ -2910,9 +2890,9 @@ def get_public_page_html(uuid_key: str) -> str:
 <style>
 *{{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}}
 :root{{
-  --bg:#060a14;--bg2:#0a1020;--bg3:#0d1428;
-  --card:#0c1326;--card-b:rgba(96,148,246,0.12);--card-bh:rgba(96,148,246,0.28);
-  --accent:#3B7CF6;--accent2:#6EA3FF;--accent-d:rgba(59,124,246,0.1);
+  --bg:#050509;--bg2:#090711;--bg3:#100a1a;
+  --card:#0d0a14;--card-b:rgba(139,53,255,0.18);--card-bh:rgba(139,53,255,0.42);
+  --accent:#8B35FF;--accent2:#B68CFF;--accent-d:rgba(139,53,255,0.13);
   --green:#1FB87E;--green-bg:rgba(31,184,126,0.1);--green-t:#3FD79C;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#FB8585;
   --amber:#F2A33D;--amber-bg:rgba(242,163,61,0.1);--amber-t:#F9C988;
@@ -2933,8 +2913,8 @@ def get_public_page_html(uuid_key: str) -> str:
   --shadow:0 12px 36px rgba(20,40,90,0.12);
 }}
 html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:var(--t1);font-size:14px;transition:background .35s,color .35s}}
-.bg-fx{{position:fixed;inset:0;background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(59,124,246,0.13),transparent 62%),var(--bg);z-index:0;pointer-events:none;transition:background .35s}}
-.grid-fx{{position:fixed;inset:0;background-image:linear-gradient(rgba(96,148,246,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(96,148,246,0.025) 1px,transparent 1px);background-size:46px 46px;z-index:0;pointer-events:none}}
+.bg-fx{{position:fixed;inset:0;background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(139,53,255,0.16),transparent 62%),var(--bg);z-index:0;pointer-events:none;transition:background .35s}}
+.grid-fx{{position:fixed;inset:0;background-image:linear-gradient(rgba(139,53,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(139,53,255,0.035) 1px,transparent 1px);background-size:46px 46px;z-index:0;pointer-events:none}}
 .wrap{{position:relative;z-index:10;max-width:800px;margin:0 auto;padding:24px 16px 64px}}
 .top{{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:10px}}
 .brand{{display:flex;align-items:center;gap:11px;min-width:0}}
@@ -2947,7 +2927,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .icon-btn:hover{{background:var(--accent-d);color:var(--accent2);border-color:var(--card-bh)}}
 
 .sub-info{{background:var(--card);border:1px solid var(--card-b);border-radius:22px;padding:24px 24px 22px;margin-bottom:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}}
-.sub-info::before{{content:'';position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle at top right,rgba(59,124,246,.1),transparent 70%);pointer-events:none}}
+.sub-info::before{{content:'';position:absolute;top:0;right:0;width:160px;height:160px;background:radial-gradient(circle at top right,rgba(139,53,255,.12),transparent 70%);pointer-events:none}}
 .sub-eyebrow{{font-size:10px;font-weight:700;color:var(--accent2);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;display:flex;align-items:center;gap:6px}}
 .sub-eyebrow i{{font-size:13px}}
 .sub-name{{font-size:23px;font-weight:800;color:var(--t1);margin-bottom:6px;letter-spacing:-.02em}}
@@ -2963,11 +2943,11 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .stat-val{{font-size:22px;font-weight:800;color:var(--t1);line-height:1;letter-spacing:-.01em}}
 .stat-sub{{font-size:9.5px;color:var(--t3);margin-top:6px}}
 
-.copy-all-bar{{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,var(--accent) 0%,#2952C8 100%);border-radius:18px;padding:16px 19px;margin-bottom:18px;box-shadow:0 10px 30px rgba(59,124,246,.28);flex-wrap:wrap}}
+.copy-all-bar{{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#8B35FF 0%,#4D1B91 100%);border-radius:18px;padding:16px 19px;margin-bottom:18px;box-shadow:0 10px 30px rgba(139,53,255,.30);flex-wrap:wrap}}
 .copy-all-text{{flex:1;min-width:160px}}
 .copy-all-title{{font-size:13.5px;font-weight:800;color:#fff;display:flex;align-items:center;gap:6px}}
 .copy-all-sub{{font-size:10px;color:rgba(255,255,255,.78);margin-top:3px}}
-.copy-all-btn{{background:#fff;color:#1D4ED8;border:none;border-radius:12px;padding:10px 19px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.18s;white-space:nowrap}}
+.copy-all-btn{{background:#fff;color:#5B21B6;border:none;border-radius:12px;padding:10px 19px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.18s;white-space:nowrap}}
 .copy-all-btn:hover{{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.22)}}
 .copy-all-btn:active{{transform:translateY(0) scale(.98)}}
 
@@ -2992,7 +2972,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .cfg-status.ok{{background:var(--green-bg);color:var(--green-t)}}
 .cfg-status.no{{background:var(--red-bg);color:var(--red-t)}}
 .cfg-usage{{margin-bottom:4px}}
-.ubar{{height:6px;border-radius:4px;background:rgba(96,148,246,0.1);overflow:hidden;margin-bottom:5px}}
+.ubar{{height:6px;border-radius:4px;background:rgba(139,53,255,0.12);overflow:hidden;margin-bottom:5px}}
 .ubar-f{{height:100%;border-radius:4px;transition:width .5s ease}}
 .utxt{{font-size:10px;color:var(--t3);display:flex;justify-content:space-between}}
 
@@ -3012,7 +2992,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .cfg-vless-wrap.open{{grid-template-rows:1fr}}
 .cfg-vless-inner{{overflow:hidden}}
 .cfg-vless{{background:rgba(0,0,0,.22);border:1px solid var(--card-b);border-radius:10px;padding:11px 13px;font-size:9.8px;font-family:ui-monospace,monospace;color:var(--accent2);word-break:break-all;line-height:1.7;margin-top:9px;max-height:90px;overflow-y:auto}}
-[data-theme="light"] .cfg-vless{{background:rgba(46,99,214,.05)}}
+[data-theme="light"] .cfg-vless{{background:rgba(109,40,217,.05)}}
 .cfg-actions{{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}}
 .btn{{font-family:inherit;font-size:11.5px;font-weight:700;border-radius:10px;padding:8px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;transition:all .15s;white-space:nowrap}}
 .btn i{{font-size:13px}}
@@ -3029,7 +3009,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 /* ── صفحه‌ی قفل / رمز ── */
 .lock-stage{{display:flex;align-items:center;justify-content:center;min-height:78vh;padding:20px 0}}
 .lock-card{{background:var(--card);border:1px solid var(--card-b);border-radius:26px;padding:0;text-align:center;max-width:380px;width:100%;box-shadow:var(--shadow);overflow:hidden;position:relative}}
-.lock-banner{{background:linear-gradient(150deg,rgba(59,124,246,.16),rgba(59,124,246,.02) 70%);padding:38px 30px 26px;position:relative}}
+.lock-banner{{background:linear-gradient(150deg,rgba(139,53,255,.18),rgba(139,53,255,.03) 70%);padding:38px 30px 26px;position:relative}}
 .lock-shield{{width:64px;height:64px;border-radius:18px;background:var(--accent-d);border:1px solid var(--card-bh);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;position:relative}}
 .lock-shield::after{{content:'';position:absolute;inset:-7px;border-radius:22px;border:1px solid var(--card-b);animation:breathe 2.6s ease-in-out infinite}}
 @keyframes breathe{{0%,100%{{transform:scale(1);opacity:.5}}50%{{transform:scale(1.08);opacity:0}}}}
@@ -3039,7 +3019,7 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .lock-form{{padding:24px 30px 30px}}
 .lock-field{{position:relative;margin-bottom:13px}}
 .lock-inp{{width:100%;padding:13px 44px 13px 44px;border-radius:13px;border:1px solid var(--card-b);background:rgba(0,0,0,.2);color:var(--t1);font-family:inherit;font-size:14px;outline:none;text-align:center;letter-spacing:.14em;transition:.18s}}
-[data-theme="light"] .lock-inp{{background:rgba(46,99,214,.04)}}
+[data-theme="light"] .lock-inp{{background:rgba(109,40,217,.04)}}
 .lock-inp:focus{{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-d)}}
 .lock-eye{{position:absolute;left:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--t3);cursor:pointer;font-size:16px;padding:4px;display:flex}}
 .lock-eye:hover{{color:var(--accent2)}}
@@ -3129,6 +3109,7 @@ body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.24),tr
 @keyframes pompGlow{{0%,100%{{box-shadow:0 0 22px rgba(139,53,255,.12)}}50%{{box-shadow:0 0 38px rgba(139,53,255,.26)}}}}
 .brand,.sub-card{{animation:pompGlow 6s ease-in-out infinite}}
 @media(max-width:520px){{.brand{{padding:15px 14px;border-radius:20px}}.cfg-card{{border-radius:16px!important}}}}
+.live-refresh-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;margin:0 0 16px;border:1px solid var(--card-bh);border-radius:13px;background:linear-gradient(110deg,rgba(139,53,255,.13),var(--card));font-size:10px;color:var(--t2)}.live-refresh-strip .dot{background:var(--green);box-shadow:0 0 12px var(--green)}
 </style>
 </head>
 <body>
@@ -3278,6 +3259,7 @@ function renderContent(d){{
       </div>
     </div>
 
+    <div class="live-refresh-strip"><span><i class="dot"></i> وضعیت زنده اشتراک</span><span id="sub-live-refresh">بروزرسانی خودکار هر ۳۰ ثانیه</span></div>
     <div class="copy-all-bar">
       <div class="copy-all-text">
         <div class="copy-all-title"><i class="ti ti-copy"></i> کپی همه‌ی کانفیگ‌ها</div>
