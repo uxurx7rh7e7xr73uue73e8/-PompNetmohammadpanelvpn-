@@ -566,17 +566,29 @@ def _normalize_public_host(value: str) -> str:
 
 
 def get_host(request: Request | None = None) -> str:
-    configured = os.environ.get("PANEL_DOMAIN", "") or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "")
+    """
+    Resolve the public hostname from the active request first.
+
+    The hostname that actually received the request (Railway domain or
+    connected custom domain) is used for generated subscription links.
+    PANEL_DOMAIN remains an explicit fallback for background jobs.
+    """
+    if request is not None:
+        header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
+        raw_host = request.headers.get(header_name, "").split(",", 1)[0].strip()
+        candidate = _normalize_public_host(raw_host)
+        if candidate and (not ALLOWED_PUBLIC_HOSTS or candidate in ALLOWED_PUBLIC_HOSTS):
+            return candidate
+
+    configured = (
+        os.environ.get("PANEL_DOMAIN", "").strip()
+        or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
+    )
     normalized = _normalize_public_host(configured)
     if normalized:
         return normalized
-    if request is not None:
-        header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
-        candidate = _normalize_public_host(request.headers.get(header_name, "").split(",", 1)[0])
-        if candidate and (not ALLOWED_PUBLIC_HOSTS or candidate in ALLOWED_PUBLIC_HOSTS):
-            return candidate
-    return _normalize_public_host(CONFIG.get("host", "")) or "localhost"
 
+    return _normalize_public_host(CONFIG.get("host", "")) or "localhost"
 
 def generate_config_label() -> str:
     """Create a premium, unique client remark that remains readable in VPN clients."""
