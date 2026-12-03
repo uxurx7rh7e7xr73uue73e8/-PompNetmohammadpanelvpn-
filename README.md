@@ -83,7 +83,17 @@ Railway مقدار `PORT` و دامنه عمومی خود را تزریق می�
 
 ## استقرار کامل روی VPS با Docker Compose و TLS
 
-این روش برای اجرای Caddy، Xray، sing-box و مسیرهای عمومی پروتکل‌هاست. برای فعال شدن Deploy خودکار بعد از هر تغییر در شاخه `main`، در GitHub بخش Settings → Secrets and variables → Actions این Secrets را تعریف کن: `VPS_HOST`، `VPS_USER`، `VPS_SSH_KEY`، `VPS_DEPLOY_PATH` و `PANEL_DOMAIN`؛ در صورت نیاز `VPS_PORT` را هم تعریف کن (پیش‌فرض 22). مسیر `VPS_DEPLOY_PATH` باید روی VPS از قبل شامل Clone همین مخزن و فایل محرمانه `.env` باشد. Workflow نسخه `main` را دریافت، Compose را اعتبارسنجی، سرویس‌ها را Build/Restart و HTTPS `/health` را بررسی می‌کند. اگر Secrets ناقص باشند، Deploy انجام نمی‌شود. این سازوکار VPS را از صفر provision نمی‌کند و DNS/Firewall/دامنه را به‌جای مالک تنظیم نمی‌کند.
+این روش برای اجرای Caddy، Xray، sing-box و مسیرهای عمومی پروتکل‌هاست. برای نصب اولیه روی Ubuntu 22.04/24.04، لازم نیست از قبل Docker یا فایل `.env` بسازی؛ نصب‌کننده رسمی مخزن این کارها را انجام می‌دهد. روی VPS با دسترسی root اجرا کن:
+
+```bash
+apt-get update && apt-get install -y curl
+curl -fsSL https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/main/scripts/install-vps.sh -o /root/pompnet-install.sh
+bash /root/pompnet-install.sh
+```
+
+اسکریپت دامنه را می‌پرسد، Docker و Compose را آماده می‌کند، مخزن را در `/opt/pompnet-mohammad` دریافت می‌کند، `.env` خصوصی می‌سازد (در صورت خالی بودن رمز مدیر، رمز تصادفی ایجاد می‌کند)، کانتینرها را Build/Start می‌کند و Health محلی و HTTPS عمومی را بررسی می‌کند. فایل `.env` و Volume داده را حذف نکن. نصب‌کننده فقط روی Ubuntu 22.04/24.04 اجرا می‌شود؛ دامنه باید پیش از اجرا به IP VPS اشاره کند و ورودی TCP پورت‌های 80 و 443 از اینترنت مجاز باشد. اگر UFW از قبل فعال باشد، اسکریپت پورت‌های لازم را باز می‌کند؛ اگر غیرفعال باشد، آن را خودکار فعال نمی‌کند تا اتصال SSH قطع نشود.
+
+برای فعال شدن Deploy خودکار بعد از هر تغییر در شاخه `main`، در GitHub بخش Settings → Secrets and variables → Actions این Secrets را تعریف کن: `VPS_HOST`، `VPS_USER`، `VPS_SSH_KEY`، `VPS_DEPLOY_PATH` و `PANEL_DOMAIN`؛ در صورت نیاز `VPS_PORT` را هم تعریف کن (پیش‌فرض 22). مسیر `VPS_DEPLOY_PATH` باید روی VPS از قبل شامل Clone همین مخزن و فایل محرمانه `.env` باشد. Workflow نسخه `main` را دریافت، Compose را اعتبارسنجی، سرویس‌ها را Build/Restart و HTTPS `/health` را بررسی می‌کند. اگر Secrets ناقص باشند، Deploy انجام نمی‌شود. این سازوکار VPS را از صفر provision نمی‌کند و DNS/Firewall/دامنه را به‌جای مالک تنظیم نمی‌کند.
 
 1. یک دامنه به IP سرور وصل کن و رکورد DNS آن را آماده کن.
 2. روی سرور پورت‌های TCP 80 و 443 را باز کن. برای پروتکل‌های اختیاری، TCP 8443 و UDP 443 و UDP 8445 را نیز مطابق نیاز باز کن.
