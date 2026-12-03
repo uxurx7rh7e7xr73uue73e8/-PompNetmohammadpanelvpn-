@@ -426,7 +426,13 @@ class PanelSmokeTests(unittest.TestCase):
             self.assertIn("POMP NET MOHAMMAD", portal.text)
             self.assertNotIn("JINX", portal.text.upper())
             self.assertIn("کپی لینک ساب", portal.text)
-            data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
+            import main
+            old_allowed_hosts = set(main.ALLOWED_PUBLIC_HOSTS)
+            main.ALLOWED_PUBLIC_HOSTS = old_allowed_hosts | {"panel.example.com"}
+            try:
+                data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
+            finally:
+                main.ALLOWED_PUBLIC_HOSTS = old_allowed_hosts
             self.assertEqual(data.status_code, 200)
             payload = data.json()
             self.assertTrue(payload.get("is_single"))
