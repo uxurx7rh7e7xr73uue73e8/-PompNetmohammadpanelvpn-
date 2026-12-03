@@ -358,6 +358,17 @@ async def startup():
     await load_state()
     await ensure_default_link()
 
+    # Start the real native engines from persisted users before serving traffic.
+    try:
+        import xray_core
+        import singbox_core
+        xray_result = xray_core.sync_xray(LINKS)
+        singbox_result = singbox_core.sync_singbox(LINKS)
+        logger.info("Native startup: Xray running=%s; sing-box running=%s",
+                    xray_result.get("running"), singbox_result.get("running"))
+    except Exception as e:
+        logger.exception("Native engine startup failed: %s", e)
+
     from xhttp_siz10 import ensure_reaper
     ensure_reaper()
 
