@@ -567,27 +567,26 @@ def _normalize_public_host(value: str) -> str:
 
 def get_host(request: Request | None = None) -> str:
     """
-    Resolve the public hostname from the active request first.
+    Resolve a trusted public hostname for generated subscription links.
 
-    The hostname that actually received the request (Railway domain or
-    connected custom domain) is used for generated subscription links.
-    PANEL_DOMAIN remains an explicit fallback for background jobs.
+    Explicit PANEL_DOMAIN / Railway domain wins over an arbitrary Host header.
+    Additional custom domains are accepted only through ALLOWED_PUBLIC_HOSTS.
     """
-    if request is not None:
-        header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
-        raw_host = request.headers.get(header_name, "").split(",", 1)[0].strip()
-        candidate = _normalize_public_host(raw_host)
-        if candidate and (not ALLOWED_PUBLIC_HOSTS or candidate in ALLOWED_PUBLIC_HOSTS):
-            return candidate
-
     configured = (
         os.environ.get("PANEL_DOMAIN", "").strip()
         or os.environ.get("RAILWAY_PUBLIC_DOMAIN", "").strip()
     )
     normalized = _normalize_public_host(configured)
+
+    if request is not None:
+        header_name = "x-forwarded-host" if TRUST_PROXY_HEADERS else "host"
+        raw_host = request.headers.get(header_name, "").split(",", 1)[0].strip()
+        candidate = _normalize_public_host(raw_host)
+        if candidate and candidate in ALLOWED_PUBLIC_HOSTS:
+            return candidate
+
     if normalized:
         return normalized
-
     return _normalize_public_host(CONFIG.get("host", "")) or "localhost"
 
 def generate_config_label() -> str:
