@@ -566,7 +566,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     function applyTheme(theme) {
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('technamooz_theme', theme);
+      localStorage.setItem('pompnet_theme', theme);
     }
 
     function toggleTheme() {
@@ -575,7 +575,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
     function applyLanguage(lang) {
       currentLang = lang;
-      localStorage.setItem('technamooz_lang', lang);
+      localStorage.setItem('pompnet_lang', lang);
       document.documentElement.lang = lang;
       document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
 
@@ -628,7 +628,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       }
     }
 
-    function toggleFieldPassword(fieldId,button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
+    function toggleFieldPassword(fieldId, button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
     document.getElementById('setup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const bootstrap_password=document.getElementById('bootstrap-password').value;
@@ -1393,7 +1393,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
       </div>
       <div class="modal-v2-field" style="margin-bottom:0">
         <label><i class="ti ti-lock"></i> رمز صفحه پابلیک (اختیاری)</label>
-        <input class="modal-v2-input" id="ns-pw" type="password" placeholder="خالی بگذارید = بدون رمز">
+        <input class="modal-v2-input" id="ns-pw" type="password" placeholder="خالی بگذارید = بدون رمز"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('ns-pw',this)"><i class="ti ti-eye"></i></button>
       </div>
       <div class="cl" style="margin-top:14px"><i class="ti ti-info-circle"></i><span>صفحه پابلیک این گروه با یک لینک منحصر‌به‌فرد در اینترنت در دسترس خواهد بود.</span></div>
       <div class="modal-v2-footer">
@@ -1921,14 +1921,14 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
         <button class="pw-submit" onclick="changePw()"><i class="ti ti-shield-check"></i> ذخیره رمز جدید</button>
       </div>
     </div>
-    <div class="card credential-card"><div class="card-title"><i class="ti ti-user-cog"></i> مشخصات ورود · Login credentials</div><p class="tb-sub" style="line-height:1.8;margin-bottom:14px">نام کاربری و رمز ورود مدیر را تغییر دهید. رمز جدید حداقل ۱۰ کاراکتر باشد.</p><input class="fi" id="cred-username" placeholder="نام کاربری جدید" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-current" type="password" placeholder="رمز فعلی" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-new" type="password" placeholder="رمز جدید (اختیاری)" style="width:100%;margin-bottom:12px"><button class="btn btn-p" onclick="saveCredentials()"><i class="ti ti-shield-check"></i> ذخیره مشخصات</button></div>
+    <div class="card credential-card"><div class="card-title"><i class="ti ti-user-cog"></i> مشخصات ورود · Login credentials</div><p class="tb-sub" style="line-height:1.8;margin-bottom:14px">نام کاربری و رمز ورود مدیر را تغییر دهید. رمز جدید حداقل ۱۰ کاراکتر باشد.</p><input class="fi" id="cred-username" placeholder="نام کاربری جدید" style="width:100%;margin-bottom:10px"><input class="fi" id="cred-current" type="password" placeholder="رمز فعلی" style="width:100%;margin-bottom:10px"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('cred-current',this)"><i class="ti ti-eye"></i></button><input class="fi" id="cred-new" type="password" placeholder="رمز جدید (اختیاری)" style="width:100%;margin-bottom:12px"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('cred-new',this)"><i class="ti ti-eye"></i></button><button class="btn btn-p" onclick="saveCredentials()"><i class="ti ti-shield-check"></i> ذخیره مشخصات</button></div>
   </div>
 </section>
 <section class="pg" id="pg-telegram">
   <div class="topbar"><div><div class="tb-title"><i class="ti ti-brand-telegram"></i> Telegram Bot Center</div><div class="tb-sub">مدیریت، فعال‌سازی و کنترل ربات POMP NET MOHAMMAD از داخل پنل</div></div><div class="tb-right"><span class="badge bg-green" id="tg-status">در حال بررسی...</span></div></div>
   <div class="srv-panel tg-panel">
     <div class="srv-hero"><div class="srv-hero-icon"><i class="ti ti-robot"></i></div><div class="srv-hero-text"><div class="srv-hero-domain">POMP NET MOHAMMAD Telegram Operations</div><div class="srv-hero-sub">ساخت کانفیگ، مدیریت گروه‌های ساب و کنترل کاربران از طریق ربات</div></div></div>
-    <div class="cp-body" style="padding:22px"><div class="cp-row"><div class="cp-block"><div class="cp-block-label"><i class="ti ti-key"></i> Bot Token</div><input class="cp-input-full" id="tg-token" type="password" placeholder="توکن دریافتی از @BotFather"></div><div class="cp-block"><div class="cp-block-label"><i class="ti ti-users"></i> Admin IDs</div><input class="cp-input-full" id="tg-admins" placeholder="مثلاً: 123456789,987654321"><small style="color:var(--muted)">شناسه عددی ادمین‌ها را با کاما جدا کنید.</small></div></div><div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><label class="toggle"><input id="tg-enabled" type="checkbox"><span></span> فعال‌سازی ربات</label><button class="btn btn-p" onclick="saveTelegramSettings()"><i class="ti ti-device-floppy"></i> ذخیره و اعمال</button><span id="tg-runtime" class="tb-sub"></span></div></div>
+    <div class="cp-body" style="padding:22px"><div class="cp-row"><div class="cp-block"><div class="cp-block-label"><i class="ti ti-key"></i> Bot Token</div><input class="cp-input-full" id="tg-token" type="password" placeholder="توکن دریافتی از @BotFather"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button></div><div class="cp-block"><div class="cp-block-label"><i class="ti ti-users"></i> Admin IDs</div><input class="cp-input-full" id="tg-admins" placeholder="مثلاً: 123456789,987654321"><small style="color:var(--muted)">شناسه عددی ادمین‌ها را با کاما جدا کنید.</small></div></div><div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><label class="toggle"><input id="tg-enabled" type="checkbox"><span></span> فعال‌سازی ربات</label><button class="btn btn-p" onclick="saveTelegramSettings()"><i class="ti ti-device-floppy"></i> ذخیره و اعمال</button><span id="tg-runtime" class="tb-sub"></span></div></div>
   </div>
   <div class="g2" style="margin-top:18px"><div class="card"><div class="card-title"><i class="ti ti-sparkles"></i> قابلیت‌های ربات</div><div class="sr"><span class="sr-k">ساخت wizard کانفیگ</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">مدیریت لینک و گروه ساب</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">Long Polling مناسب Railway</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div></div><div class="card"><div class="card-title"><i class="ti ti-shield-check"></i> نکته امنیتی</div><p class="tb-sub" style="line-height:2">توکن فقط به ادمین پنل ارسال می‌شود و در رابط کاربری به‌صورت password نمایش داده می‌شود. برای پایداری بیشتر Railway، یک Volume روی /data نگه دارید و دسترسی Admin IDها را محدود کنید.</p></div></div>
 </section>
@@ -2125,7 +2125,11 @@ let prevTraf=0,ch1,ch2,ch3;
 async function fetchStats(){
   try{
     const r=await authF('/stats'),d=await r.json();
+    const protocolCounts = d.protocol_counts || {};
+    const protocolEntries = Object.entries(protocolCounts);
     document.getElementById('m-conns').textContent=d.active_connections;
+    const protocolChartNode=document.getElementById('protocol-counts-live');
+    if(protocolChartNode) protocolChartNode.textContent=protocolEntries.map(([name,count])=>name+': '+count).join(' · ') || 'هنوز کانفیگی ثبت نشده است';
     document.getElementById('conns-nb').textContent=d.active_connections;
     document.getElementById('m-traffic').innerHTML=d.total_traffic_mb.toFixed(1)+'<span class="m-unit">MB</span>';
     document.getElementById('m-alinks').textContent=d.active_links??'—';
@@ -2579,6 +2583,19 @@ async function changePw(){
     ['cp-cur','cp-new','cp-cf'].forEach(id=>document.getElementById(id).value='');
   }catch(e){toast('✗ '+e.message,'err')}
 }
+function installPasswordVisibilityControls(){
+  document.querySelectorAll('input[type="password"]').forEach(input=>{
+    if(input.closest('.password-reveal-wrap') || input.dataset.revealInstalled==='1') return;
+    input.dataset.revealInstalled='1';
+    const button=document.createElement('button');
+    button.type='button';button.className='pn-password-reveal';
+    button.setAttribute('aria-label','نمایش رمز');button.title='نمایش رمز';
+    button.innerHTML='<i class="ti ti-eye"></i>';
+    button.addEventListener('click',()=>{input.type=input.type==='password'?'text':'password';button.querySelector('i').className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');});
+    input.insertAdjacentElement('afterend',button);
+  });
+}
+document.addEventListener('DOMContentLoaded',installPasswordVisibilityControls);
 function togglePwField(id,btn){
   const inp=document.getElementById(id);
   const icon=btn.querySelector('i');
@@ -2724,7 +2741,7 @@ async function loadOfficialNews(){try{const r=await authF('/api/admin/news');con
     </div>
     <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="admin"></div>
     <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"></div>
-    <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۶ کاراکتر"></div>
+    <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۶ کاراکتر"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('cred-new',this)"><i class="ti ti-eye"></i></button></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
       <button class="btn btn-g" onclick="document.getElementById('cred-modal').style.display='none'" data-i18n="cancel">انصراف</button>
       <button class="btn btn-p" onclick="saveCredentials()" data-i18n="save">ذخیره تغییرات</button>
@@ -2735,9 +2752,13 @@ async function loadOfficialNews(){try{const r=await authF('/api/admin/news');con
 
 <div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
   <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</div>
+  <div class="pompnet-contacts"><a href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn" target="_blank" rel="noopener">گروه واتساپ رسمی</a> · <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener">پشتیبانی تلگرام</a></div>
+  <div class="pompnet-protocol-labels"><span>VLESS · WebSocket</span><span>VMess / WS</span><span>Trojan · WebSocket</span><span>XHTTP · packet-up</span><span>XHTTP · stream-up</span></div>
+  <p>Xray Core را داخل کانتینر نصب و مدیریت می‌کند؛ وضعیت واقعی هسته از API گزارش می‌شود.</p>
+  <p>آرشیو رسمی فقط‌خواندنی · شماره کارت قفل‌شده</p>
 </div>
 <section data-pg="telegram" id="pg-telegram" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت ربات تلگرام</h3><input id="tg-token" type="password" placeholder="توکن ربات"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button><div id="telegram-status"></div></section>
-<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
+<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled><p id="protocol-counts-live"></p></section>
 <section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
 <section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
 <section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
@@ -3115,9 +3136,9 @@ function renderContent(d){{
   const baseSubUrl = d.sub_url || (window.location.protocol + '//' + window.location.host + '/sub-group/' + UUID_KEY);
   const subUrl = baseSubUrl + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : '');
 
-  window._technamoozSubUrl  = subUrl;
-  window._technamoozSubName = d.name;
-  window._technamoozLinks   = d.links.map(l => ({{
+  window._pompnetSubUrl  = subUrl;
+  window._pompnetSubName = d.name;
+  window._pompnetLinks   = d.links.map(l => ({{
     vless : l.vless_link,
     sub   : l.sub_url + (savedPw ? '?pw=' + encodeURIComponent(savedPw) : ''),
     label : l.label,
@@ -3132,11 +3153,11 @@ function renderContent(d){{
       <div class="sub-sub-box">
         <span class="sub-sub-url">${{esc(subUrl)}}</span>
         <button class="btn btn-pur" style="padding:7px 12px;font-size:10.5px"
-          onclick="navigator.clipboard.writeText(window._technamoozSubUrl).then(()=>toast('لینک ساب کپی شد ✓','ok'))">
+          onclick="navigator.clipboard.writeText(window._pompnetSubUrl).then(()=>toast('لینک ساب کپی شد ✓','ok'))">
           <i class="ti ti-copy"></i> کپی لینک ساب
         </button>
         <button class="btn btn-g" style="padding:7px 12px;font-size:10.5px"
-          onclick="showQR(window._technamoozSubName + ' — کل گروه', window._technamoozSubUrl)">
+          onclick="showQR(window._pompnetSubName + ' — کل گروه', window._pompnetSubUrl)">
           <i class="ti ti-qrcode"></i> QR کل
         </button>
       </div>
@@ -3205,11 +3226,11 @@ function renderContent(d){{
               </div>
               <div class="cfg-actions">
                 <button class="btn btn-p"
-                  onclick="navigator.clipboard.writeText(window._technamoozLinks[${{i}}].vless).then(()=>toast('لینک کپی شد ✓','ok'))">
+                  onclick="navigator.clipboard.writeText(window._pompnetLinks[${{i}}].vless).then(()=>toast('لینک کپی شد ✓','ok'))">
                   <i class="ti ti-copy"></i> کپی لینک
                 </button>
                 <button class="btn btn-g"
-                  onclick="showQR(window._technamoozLinks[${{i}}].label, window._technamoozLinks[${{i}}].vless)">
+                  onclick="showQR(window._pompnetLinks[${{i}}].label, window._pompnetLinks[${{i}}].vless)">
                   <i class="ti ti-qrcode"></i> QR
                 </button>
               </div>
@@ -3223,7 +3244,7 @@ function renderContent(d){{
 }}
 
 function copyAllConfigs(){{
-  const links=window._technamoozLinks||[];
+  const links=window._pompnetLinks||[];
   if(!links.length){{toast('کانفیگی برای کپی نیست','');return}}
   const text=links.map(l=>l.vless).join('\\n');
   navigator.clipboard.writeText(text).then(()=>toast('همه‌ی '+toFa(links.length)+' کانفیگ کپی شد ✓','ok'));
