@@ -579,14 +579,19 @@ def get_host(request: Request | None = None) -> str:
 
 
 def generate_config_label() -> str:
-    """Return a readable, collision-resistant label for a new subscription."""
-    prefix = "👑 POMP NET MOHAMMAD • "
+    """Create a premium, unique client remark that remains readable in VPN clients."""
+    crests = ("👑", "🪐", "⚡", "💎", "🛡️", "🔮", "🌌", "🛰️", "🦅", "♛")
+    signatures = ("VIOLET PHANTOM", "ROYAL ORBIT", "NOVA PRIME", "PURPLE SOVEREIGN",
+                  "COSMIC ELITE", "AMETHYST CORE", "NIGHT EMPEROR", "QUANTUM CROWN")
     existing = {str(item.get("label", "")) for item in LINKS.values() if isinstance(item, dict)}
-    for _ in range(32):
-        candidate = prefix + secrets.token_hex(3).upper()
+    for _ in range(64):
+        crest = secrets.choice(crests)
+        signature = secrets.choice(signatures)
+        serial = secrets.token_hex(3).upper()
+        candidate = f"{crest} MOHAMMAD POMP NET • {signature} • {serial}"
         if candidate not in existing:
             return candidate
-    return prefix + secrets.token_urlsafe(9)
+    return f"👑 MOHAMMAD POMP NET • VIOLET PHANTOM • {secrets.token_hex(6).upper()}"
 
 
 def generate_uuid() -> str:
@@ -1642,6 +1647,7 @@ async def make_link(
             raise HTTPException(status_code=404, detail="گروه اشتراک یافت نشد")
         if len(sub_check.get("link_ids", [])) >= MAX_SUB_LINKS:
             raise HTTPException(status_code=400, detail=f"هر گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
+    label = str(label or "").strip() or generate_config_label()
     uid = generate_uuid()
     if limit_bytes is not None:
         final_limit_bytes = max(0, int(limit_bytes))
@@ -1757,7 +1763,7 @@ async def renew_link_helper(uid: str, days: float = 30, reset_usage: bool = Fals
 async def create_link(request: Request, _=Depends(require_auth)):
     body = await request.json()
     uid, link_data = await make_link(
-        label=str(body.get("label", "MOHAMMAD POMP NET ✦ VIOLET PHANTOM")).strip(),
+        label=str(body.get("label", "")).strip(),
         limit_value=float(body.get("limit_value", 0) or 0),
         limit_unit=str(body.get("limit_unit", "GB")),
         expires_days=float(body.get("expires_days", 0) or 0),
@@ -2429,11 +2435,11 @@ async def login_page(request: Request):
     if await is_valid_session(request.cookies.get(SESSION_COOKIE)):
         return RedirectResponse(url="/dashboard")
 
-    from pages import LOGIN_HTML, POMP_LOGO_URI
+    from pages import LOGIN_HTML, POMP_LOGIN_LOGO_URI
     captcha = await get_captcha()
     cid = captcha["captcha_id"]
     image = captcha["captcha_image"]
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "") .replace("__LOGIN_HIDDEN__", " hidden" if not ADMIN_SETUP_COMPLETED else "").replace("__POMP_LOGO_URI__", POMP_LOGO_URI)
+    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "") .replace("__LOGIN_HIDDEN__", " hidden" if not ADMIN_SETUP_COMPLETED else "").replace("__POMP_LOGO_URI__", POMP_LOGIN_LOGO_URI)
     return HTMLResponse(content=html)
 
 
@@ -2441,7 +2447,7 @@ async def login_page(request: Request):
 async def dashboard(request: Request):
     if not await is_valid_session(request.cookies.get(SESSION_COOKIE)):
         return RedirectResponse(url="/login")
-    from pages import DASHBOARD_HTML, POMP_LOGO_URI
+    from pages import DASHBOARD_HTML, POMP_SIDEBAR_LOGO_URI, POMP_MOBILE_LOGO_URI
     x_url = os.environ.get("POMP_X_URL", "").strip()
     x_host = (urlsplit(x_url).hostname or "").lower() if x_url else ""
     if x_host not in {"x.com", "www.x.com", "twitter.com", "www.twitter.com"}:
@@ -2449,7 +2455,8 @@ async def dashboard(request: Request):
     x_label = ("@" + (urlsplit(x_url).path.strip("/").split("/")[0])) if x_url else "هنوز تنظیم نشده"
     domain = get_host(request)
     html = (DASHBOARD_HTML
-            .replace("__POMP_LOGO_URI__", POMP_LOGO_URI)
+            .replace("__POMP_LOGO_URI__", POMP_SIDEBAR_LOGO_URI)
+            .replace("__POMP_MOBILE_MARK_URI__", POMP_MOBILE_LOGO_URI)
             .replace("__POMP_PUBLIC_DOMAIN__", domain)
             .replace("__POMP_X_URL__", x_url or "#")
             .replace("__POMP_X_LABEL__", x_label))
