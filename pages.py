@@ -2108,7 +2108,7 @@ body{min-width:0}
  <div class="card" style="padding:18px"><p>آرشیو رسمی فقط‌خواندنی است و از این صفحه قابل ویرایش نیست.</p><div id="official-news-list">آرشیو رسمی فقط‌خواندنی</div></div>
 </section>
 <section class="pg" id="pg-inbounds" data-pg="inbounds">
- <div class="topbar"><div><div class="tb-title"><i class="ti ti-network"></i> Inboundهای زنده</div><div class="tb-sub">فهرست listenerهای گزارش‌شده توسط هسته‌های واقعی</div></div><button class="btn btn-p" onclick="loadInboundDashboard()"><i class="ti ti-refresh"></i> بروزرسانی</button></div>
+ <div class="topbar"><div><div class="tb-title"><i class="ti ti-network"></i> Inboundهای زنده</div><div class="tb-sub">فهرست listenerهای گزارش‌شده توسط هسته‌های واقعی · Xray Core را داخل کانتینر نصب و مدیریت می‌کند</div></div><button class="btn btn-p" onclick="loadInboundDashboard()"><i class="ti ti-refresh"></i> بروزرسانی</button></div>
  <div class="card" style="padding:18px"><div id="inbounds-live-state">در حال دریافت وضعیت…</div><pre id="inbounds-list" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px"></pre></div>
 </section>
 </main>
