@@ -19,6 +19,15 @@ trap 'echo "[POMP NET] نصب متوقف شد؛ خطای بالا را بررس�
   echo "فقط Ubuntu 22.04 یا 24.04 پشتیبانی می‌شود؛ سیستم فعلی: ${PRETTY_NAME:-unknown}" >&2; exit 1;
 }
 command -v systemctl >/dev/null || { echo "systemd لازم است." >&2; exit 1; }
+if command -v ss >/dev/null 2>&1; then
+  LISTENERS="$(ss -H -ltnp '( sport = :80 or sport = :443 )' 2>/dev/null || true)"
+  if [[ -n "$LISTENERS" ]] && ! grep -qi 'caddy' <<<"$LISTENERS"; then
+    echo "پورت 80 یا 443 هم‌اکنون توسط سرویس دیگری اشغال است:" >&2
+    echo "$LISTENERS" >&2
+    echo "برای جلوگیری از قطع Nginx/سرویس فعلی، نصب‌کننده متوقف شد. ابتدا باید Reverse Proxy موجود با این دامنه یکپارچه شود." >&2
+    exit 1
+  fi
+fi
 
 read -r -p "دامنه‌ای که رکورد A آن به IP همین VPS اشاره می‌کند: " PANEL_DOMAIN
 PANEL_DOMAIN="${PANEL_DOMAIN,,}"
