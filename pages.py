@@ -468,7 +468,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       <section class="pomp-welcome" id="welcome-screen"__WELCOME_HIDDEN__>
         <h2>به POMP NET MOHAMMAD خوش آمدید</h2>
         <p>دسترسی اختصاصی مدیر</p>
-        <button type="button" id="enter-panel-btn" class="submit-btn" onclick="document.getElementById('welcome-screen').hidden=true">ورود به پنل</button>
+        <button type="button" id="enter-panel-btn" class="submit-btn" onclick="document.getElementById('welcome-screen').hidden=true;document.getElementById('login-form').hidden=false">ورود به پنل</button>
         <form id="setup-form">
           <label>رمز راه‌اندازی اولیه</label><input id="bootstrap-password" type="password" autocomplete="off"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('bootstrap-password',this)"><i class="ti ti-eye"></i></button>
           <label>نام کاربری مدیر</label><input id="setup-username" type="text" value="">
