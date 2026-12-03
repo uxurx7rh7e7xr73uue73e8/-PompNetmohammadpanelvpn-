@@ -1,3 +1,8 @@
+from urllib.parse import quote
+
+POMP_LOGO_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"520\" viewBox=\"0 0 1200 520\">\n<defs>\n <linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#030207\"/><stop offset=\".55\" stop-color=\"#100523\"/><stop offset=\"1\" stop-color=\"#030207\"/></linearGradient>\n <radialGradient id=\"glow\"><stop stop-color=\"#8b35ff\" stop-opacity=\".65\"/><stop offset=\"1\" stop-color=\"#8b35ff\" stop-opacity=\"0\"/></radialGradient>\n <linearGradient id=\"metal\" x2=\".8\" y2=\"1\"><stop stop-color=\"#f0d7ff\"/><stop offset=\".25\" stop-color=\"#b66cff\"/><stop offset=\".62\" stop-color=\"#6723bd\"/><stop offset=\"1\" stop-color=\"#1b0936\"/></linearGradient>\n <linearGradient id=\"ring\"><stop stop-color=\"#40116e\" stop-opacity=\"0\"/><stop offset=\".5\" stop-color=\"#c084fc\"/><stop offset=\"1\" stop-color=\"#40116e\" stop-opacity=\"0\"/></linearGradient>\n <filter id=\"blur\"><feGaussianBlur stdDeviation=\"25\"/></filter>\n <filter id=\"shine\"><feGaussianBlur stdDeviation=\"4\" result=\"b\"/><feMerge><feMergeNode in=\"b\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>\n</defs>\n<rect width=\"1200\" height=\"520\" fill=\"url(#bg)\"/>\n<ellipse cx=\"600\" cy=\"260\" rx=\"430\" ry=\"220\" fill=\"url(#glow)\" filter=\"url(#blur)\"/>\n<g opacity=\".18\" stroke=\"#9d4dff\" stroke-width=\"1\">\n <path d=\"M0 80H1200M0 160H1200M0 240H1200M0 320H1200M0 400H1200M0 480H1200\"/>\n <path d=\"M100 0V520M200 0V520M300 0V520M400 0V520M500 0V520M600 0V520M700 0V520M800 0V520M900 0V520M1000 0V520M1100 0V520\"/>\n</g>\n<g fill=\"none\" stroke=\"#8b35ff\" opacity=\".8\" filter=\"url(#shine)\">\n <ellipse cx=\"600\" cy=\"285\" rx=\"365\" ry=\"118\" stroke-width=\"2\"/>\n <ellipse cx=\"600\" cy=\"285\" rx=\"430\" ry=\"148\" stroke-width=\"1.2\" opacity=\".55\"/>\n <ellipse cx=\"600\" cy=\"285\" rx=\"285\" ry=\"82\" stroke-width=\"1.5\" opacity=\".7\"/>\n</g>\n<g transform=\"translate(600 230)\" filter=\"url(#shine)\">\n <path d=\"M-205 15L-142 -74L-75 -5L0 -165L75 -5L142 -74L205 15L174 105Q0 148 -174 105Z\" fill=\"url(#metal)\" stroke=\"#d7a9ff\" stroke-width=\"5\"/>\n <path d=\"M-175 24Q0 95 175 24L158 95Q0 132 -158 95Z\" fill=\"#260b49\" stroke=\"#9c50ff\" stroke-width=\"4\"/>\n <path d=\"M-142 -74L-118 38M-75 -5L-56 53M0 -165V48M75 -5L56 53M142 -74L118 38\" stroke=\"#f2dfff\" stroke-width=\"4\" opacity=\".75\"/>\n <path d=\"M-205 15L-142 -74L-75 -5L0 -165L75 -5L142 -74L205 15\" fill=\"none\" stroke=\"#f2dfff\" stroke-width=\"4\"/>\n <g fill=\"#e9caff\" stroke=\"#6b21a8\" stroke-width=\"3\">\n  <circle cx=\"-142\" cy=\"-74\" r=\"13\"/><circle cx=\"-75\" cy=\"-5\" r=\"12\"/><circle cx=\"0\" cy=\"-165\" r=\"18\"/><circle cx=\"75\" cy=\"-5\" r=\"12\"/><circle cx=\"142\" cy=\"-74\" r=\"13\"/>\n </g>\n <path d=\"M-174 105Q0 145 174 105\" fill=\"none\" stroke=\"#d8b4fe\" stroke-width=\"6\"/>\n</g>\n<g fill=\"#d8b4fe\" filter=\"url(#shine)\">\n <circle cx=\"180\" cy=\"115\" r=\"3\"/><circle cx=\"1020\" cy=\"125\" r=\"3\"/><circle cx=\"260\" cy=\"380\" r=\"2\"/><circle cx=\"940\" cy=\"370\" r=\"2\"/><circle cx=\"420\" cy=\"90\" r=\"2\"/><circle cx=\"790\" cy=\"70\" r=\"2\"/>\n</g>\n<g stroke=\"#7e22ce\" stroke-width=\"2\" opacity=\".65\"><path d=\"M90 420L210 310L250 420M1110 420L990 310L950 420\"/><path d=\"M0 470H1200\"/></g>\n<text x=\"600\" y=\"455\" fill=\"#c084fc\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" font-size=\"25\" font-weight=\"700\" letter-spacing=\"5\" opacity=\".95\">MOHAMMAD POMP NET</text>\n</svg>"
+POMP_LOGO_URI = "data:image/svg+xml," + quote(POMP_LOGO_SVG, safe="")
+
 # pages.py - POMP NET MOHAMMAD v1.0.0.0 stable
 # ══════════════════════════════════════════════════════════════════════════════
 # طراحی گلاسمورفیسم فوق‌حرفه‌ای، دو زبانه (انگلیسی و فارسی)، تم تاریک و روشن
@@ -149,10 +154,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       margin-bottom: 26px;
     }
 
-    .logo-wrapper {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
+     .logo-wrapper {
+      width: 160px;
+      height: 70px;
+      border-radius: 14px;
       overflow: hidden;
       margin-bottom: 14px;
       border: 1px solid var(--card-border-glow);
@@ -165,7 +170,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     .logo-wrapper img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
+      padding: 1px;
     }
 
     .brand-title {
@@ -456,7 +462,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     <div class="glass-card">
       <div class="brand-header">
         <div class="logo-wrapper">
-          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f0ddff%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23bd83ff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%238b35ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c16a8%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%3E%3Cstop%20stop-color%3D%22%239b55ff%22%20stop-opacity%3D%22.48%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23090510%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22%2308050f%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22238%22%20fill%3D%22url(%23glow)%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%2217%22%20width%3D%22478%22%20height%3D%22478%22%20rx%3D%22108%22%20fill%3D%22none%22%20stroke%3D%22%239e62ff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22256%22%20cy%3D%22256%22%20rx%3D%22190%22%20ry%3D%2292%22%20fill%3D%22none%22%20stroke%3D%22%239a54ff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%228%22%20transform%3D%22rotate(-38%20256%20256)%22%2F%3E%3Cpath%20d%3D%22M130%20365V145h117c72%200%20111%2036%20111%2096s-39%2096-111%2096h-51v28zm66-88h48c31%200%2048-12%2048-36s-17-36-48-36h-48z%22%20fill%3D%22url(%23v)%22%2F%3E%3Cpath%20d%3D%22M270%20365V255l55%2056%2056-56v110h-53v-38l-3%203-3-3v38z%22%20fill%3D%22%23f3e8ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M115%20405h282%22%20stroke%3D%22%23a56aff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M386%20106l8%2022%2022%208-22%208-8%2022-8-22-22-8%2022-8z%22%20fill%3D%22%23e4c4ff%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22150%22%20r%3D%227%22%20fill%3D%22%23b984ff%22%2F%3E%3Ccircle%20cx%3D%22405%22%20cy%3D%22354%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD">
+          <img src="__POMP_LOGO_URI__" alt="POMP NET MOHAMMAD">
         </div>
         <h1 class="brand-title">
           <span>POMP NET <b class="brand-login-accent">MOHAMMAD</b></span>
@@ -736,8 +742,8 @@ body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--t1);min
 a{color:inherit;text-decoration:none}
 .sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--bg2);border-left:1px solid var(--card-b);display:flex;flex-direction:column;flex-shrink:0;position:fixed;right:0;top:0;bottom:0;z-index:200;transition:transform .25s cubic-bezier(.4,0,.2,1),background .3s,border-color .3s}
 .logo{display:flex;align-items:center;gap:12px;padding:20px 16px 16px;border-bottom:1px solid var(--card-b)}
-.logo-img{width:38px;height:38px;border-radius:50%;overflow:hidden;border:1px solid var(--card-b);box-shadow:0 0 14px rgba(139,92,246,.3),0 0 8px rgba(59,130,246,.25);flex-shrink:0}
-.logo-img img{width:100%;height:100%;object-fit:cover}
+.logo-img{width:64px;height:28px;border-radius:8px;overflow:hidden;border:1px solid var(--card-b);box-shadow:0 0 14px rgba(139,92,246,.3);flex-shrink:0;background:rgba(0,0,0,.28)}
+.logo-img img{width:100%;height:100%;object-fit:contain;padding:1px}
 .logo-name{font-size:13.5px;font-weight:700;color:var(--t1)}
 .logo-sub{font-size:10px;color:var(--t3);margin-top:1px}
 .sb-close{display:none;position:absolute;left:12px;top:20px;background:var(--accent-d);border:1px solid var(--card-b);color:var(--t2);width:30px;height:30px;border-radius:8px;font-size:16px;align-items:center;justify-content:center;cursor:pointer}
@@ -757,8 +763,8 @@ a{color:inherit;text-decoration:none}
 .logout-btn:hover{background:rgba(239,68,68,0.2)}
 .mob-top{display:none;position:fixed;top:0;right:0;left:0;height:52px;background:var(--bg2);border-bottom:1px solid var(--card-b);z-index:150;align-items:center;justify-content:space-between;padding:0 14px;transition:background .3s}
 .mob-top .ml{display:flex;align-items:center;gap:9px}
-.mob-logo{width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 8px rgba(139,92,246,.35)}
-.mob-logo img{width:100%;height:100%;object-fit:cover}
+.mob-logo{width:60px;height:26px;border-radius:8px;overflow:hidden;box-shadow:0 0 8px rgba(139,92,246,.35);background:rgba(0,0,0,.28)}
+.mob-logo img{width:100%;height:100%;object-fit:contain;padding:1px}
 .mob-title{color:var(--t1);font-size:13px;font-weight:700}
 .mob-right{display:flex;gap:6px}
 .menu-btn,.theme-mob{background:var(--accent-d);border:1px solid var(--card-b);color:var(--t2);width:34px;height:34px;border-radius:8px;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
@@ -1520,7 +1526,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 </div>
 <div class="mob-top">
   <div class="ml">
-    <div class="mob-logo"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
+    <div class="mob-logo"><img src="__POMP_LOGO_URI__" alt="POMP NET MOHAMMAD"></div>
     <span class="mob-title">POMP NET MOHAMMAD</span>
   </div>
   <div class="mob-right">
@@ -1532,7 +1538,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 <aside class="sidebar" id="sb">
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
-    <div class="logo-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22v%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23f0ddff%22%2F%3E%3Cstop%20offset%3D%22.38%22%20stop-color%3D%22%23bd83ff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%238b35ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234c16a8%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%3E%3Cstop%20stop-color%3D%22%239b55ff%22%20stop-opacity%3D%22.48%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23090510%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22120%22%20fill%3D%22%2308050f%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22238%22%20fill%3D%22url(%23glow)%22%2F%3E%3Crect%20x%3D%2217%22%20y%3D%2217%22%20width%3D%22478%22%20height%3D%22478%22%20rx%3D%22108%22%20fill%3D%22none%22%20stroke%3D%22%239e62ff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22256%22%20cy%3D%22256%22%20rx%3D%22190%22%20ry%3D%2292%22%20fill%3D%22none%22%20stroke%3D%22%239a54ff%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%228%22%20transform%3D%22rotate(-38%20256%20256)%22%2F%3E%3Cpath%20d%3D%22M130%20365V145h117c72%200%20111%2036%20111%2096s-39%2096-111%2096h-51v28zm66-88h48c31%200%2048-12%2048-36s-17-36-48-36h-48z%22%20fill%3D%22url(%23v)%22%2F%3E%3Cpath%20d%3D%22M270%20365V255l55%2056%2056-56v110h-53v-38l-3%203-3-3v38z%22%20fill%3D%22%23f3e8ff%22%20opacity%3D%22.92%22%2F%3E%3Cpath%20d%3D%22M115%20405h282%22%20stroke%3D%22%23a56aff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M386%20106l8%2022%2022%208-22%208-8%2022-8-22-22-8%2022-8z%22%20fill%3D%22%23e4c4ff%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22150%22%20r%3D%227%22%20fill%3D%22%23b984ff%22%2F%3E%3Ccircle%20cx%3D%22405%22%20cy%3D%22354%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
+    <div class="logo-img"><img src="__POMP_LOGO_URI__" alt="POMP NET MOHAMMAD"></div>
     <div><div class="logo-name">POMP NET <span class="brand-name-accent">MOHAMMAD</span></div><div class="logo-sub">SIGNATURE CONTROL SYSTEM <span class="brand-live"><i></i> LIVE</span></div></div>
   </div>
   <div class="nav-wrap">
@@ -2910,8 +2916,8 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
 .wrap{{position:relative;z-index:10;max-width:800px;margin:0 auto;padding:24px 16px 64px}}
 .top{{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:10px}}
 .brand{{display:flex;align-items:center;gap:11px;min-width:0}}
-.brand-img{{width:40px;height:40px;border-radius:50%;overflow:hidden;border:1px solid var(--card-b);box-shadow:0 0 14px rgba(139,92,246,.3),0 0 8px rgba(59,130,246,.25);flex-shrink:0}}
-.brand-img img{{width:100%;height:100%;object-fit:cover}}
+.brand-img{{width:64px;height:28px;border-radius:8px;overflow:hidden;border:1px solid var(--card-b);box-shadow:0 0 14px rgba(139,92,246,.3);flex-shrink:0;background:rgba(0,0,0,.28)}}
+.brand-img img{{width:100%;height:100%;object-fit:contain;padding:1px}}
 .brand-name{{font-size:14.5px;font-weight:800;color:var(--t1);letter-spacing:-.01em}}
 .brand-sub{{font-size:9.5px;color:var(--t3);font-weight:500}}
 .top-actions{{display:flex;align-items:center;gap:6px;flex-shrink:0}}
@@ -3117,7 +3123,7 @@ body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.24),tr
   <div class="sub-owner-credit" style="padding:10px 14px;margin:12px 0;border:1px solid rgba(139,53,255,.25);border-radius:12px;color:#c9a8ff">کدنویسی شده توسط تیم POMP NET MOHAMMAD · آقا محمد</div>
   <div class="top">
     <div class="brand">
-      <div class="brand-img"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23b66cff%22%2F%3E%3Cstop%20offset%3D%22.52%22%20stop-color%3D%22%23782bff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%233d0b91%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22r%22%3E%3Cstop%20stop-color%3D%22%23a85cff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2308050f%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22116%22%20fill%3D%22%2307050d%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22220%22%20fill%3D%22url(%23r)%22%2F%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%22476%22%20height%3D%22476%22%20rx%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%23a56aff%22%20stroke-opacity%3D%22.4%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M142%20355V157h112c65%200%20103%2034%20103%2091s-38%2091-103%2091h-48v16zm64-72h45c27%200%2042-12%2042-35s-15-35-42-35h-45z%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M126%20390h260%22%20stroke%3D%22%239c55ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22386%22%20cy%3D%22128%22%20r%3D%2213%22%20fill%3D%22%23c69aff%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22154%22%20r%3D%225%22%20fill%3D%22%238b35ff%22%2F%3E%3C%2Fsvg%3E" alt="POMP NET MOHAMMAD"></div>
+      <div class="brand-img"><img src="{POMP_LOGO_URI}" alt="POMP NET MOHAMMAD"></div>
       <div><div class="brand-name">POMP NET MOHAMMAD</div><div class="brand-sub">POMP NET · PREMIUM EDITION stable</div></div>
     </div>
     <div class="top-actions">
