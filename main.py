@@ -1747,6 +1747,300 @@ async def public_sub_data(uuid_key: str, request: Request):
     }
 
 
+
+# ── First-run setup, read-only archive, support and representative accounts ────
+async def require_rep_auth(request: Request):
+    token = request.cookies.get(REP_SESSION_COOKIE)
+    session = REP_SESSIONS.get(token or "")
+    if not session or session[1] < time.time():
+        if token:
+            REP_SESSIONS.pop(token, None)
+        raise HTTPException(status_code=401, detail="نماینده وارد نشده است")
+    rep = REPRESENTATIVES.get(session[0])
+    if not rep or rep.get("status") != "active":
+        raise HTTPException(status_code=401, detail="حساب نماینده غیرفعال است")
+    return rep
+
+
+def _rep_safe(rep: dict) -> dict:
+    return {k: v for k, v in rep.items() if k != "password_hash"}
+
+
+def _rep_can(rep: dict, permission: str):
+    if permission not in (rep.get("permissions") or []):
+        raise HTTPException(status_code=403, detail="دسترسی لازم برای این عملیات وجود ندارد")
+
+
+@app.get("/api/auth/status")
+async def auth_setup_status():
+    return {"setup_completed": bool(ADMIN_SETUP_COMPLETED), "username_required": True}
+
+
+@app.post("/api/auth/initialize")
+async def initialize_admin(request: Request):
+    global ADMIN_SETUP_COMPLETED
+    if ADMIN_SETUP_COMPLETED:
+        raise HTTPException(status_code=409, detail="راه‌اندازی اولیه قبلاً انجام شده است")
+    body = await request.json()
+    bootstrap = str(body.get("bootstrap_password", ""))
+    if not verify_password(bootstrap, AUTH.get("password_hash", "")):
+        raise HTTPException(status_code=401, detail="رمز راه‌اندازی اولیه نادرست است")
+    username = str(body.get("username", "")).strip()
+    password = str(body.get("new_password", ""))
+    if len(username) < 3 or len(username) > 64 or len(password) < 12:
+        raise HTTPException(status_code=400, detail="نام کاربری نامعتبر یا رمز جدید کوتاه است")
+    AUTH["username"] = username
+    AUTH["password_hash"] = hash_password(password)
+    ADMIN_SETUP_COMPLETED = True
+    INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
+    try:
+        INITIAL_CREDENTIALS_FILE.unlink(missing_ok=True)
+    except Exception:
+        pass
+    await save_state()
+    return {"ok": True, "username": username, "admin_setup_completed": True}
+
+
+@app.get("/api/support-info")
+async def support_info():
+    return {"cardholder": SUPPORT_INFO.get("cardholder", "آقای محمدی"), "card_number": "", "read_only": True}
+
+
+@app.post("/api/admin/support-card")
+async def locked_support_card(request: Request, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="بخش شماره کارت قفل است و فقط از درگاه پرداخت امن پشتیبانی می‌کند")
+
+
+@app.get("/api/admin/news")
+async def list_official_news(_=Depends(require_auth)):
+    return {"news": list(NEWS.values()), "read_only": True}
+
+
+@app.post("/api/admin/news")
+async def create_official_news(request: Request, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="آرشیو رسمی فقط‌خواندنی است")
+
+
+@app.patch("/api/admin/news/{news_id}")
+async def edit_official_news(news_id: str, request: Request, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="آرشیو رسمی فقط‌خواندنی است")
+
+
+@app.delete("/api/admin/news/{news_id}")
+async def delete_official_news(news_id: str, _=Depends(require_auth)):
+    raise HTTPException(status_code=403, detail="آرشیو رسمی فقط‌خواندنی است")
+
+
+@app.post("/api/representatives")
+async def create_representative(request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    rep_id = secrets.token_urlsafe(12)
+    rep = {
+        "id": rep_id, "name": str(body.get("name", "")).strip()[:80],
+        "phone": str(body.get("phone", "")).strip()[:32],
+        "city": str(body.get("city", "")).strip()[:80],
+        "commission": max(0.0, min(100.0, float(body.get("commission", 0) or 0))),
+        "note": str(body.get("note", "")).strip()[:500],
+        "status": "pending", "permissions": ["profile"],
+        "created_at": datetime.now().isoformat(),
+    }
+    if not rep["name"]:
+        raise HTTPException(status_code=400, detail="نام نماینده الزامی است")
+    REPRESENTATIVES[rep_id] = rep
+    await save_state()
+    return {"ok": True, "representative": _rep_safe(rep)}
+
+
+@app.get("/api/representatives")
+async def list_representatives(_=Depends(require_auth)):
+    return {"representatives": [_rep_safe(x) for x in REPRESENTATIVES.values()]}
+
+
+@app.patch("/api/representatives/{rep_id}")
+async def update_representative(rep_id: str, request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    rep = REPRESENTATIVES.get(rep_id)
+    if not rep:
+        raise HTTPException(status_code=404, detail="نماینده پیدا نشد")
+    for key in ("name", "phone", "city", "note", "status", "permissions"):
+        if key in body:
+            rep[key] = body[key]
+    if "commission" in body:
+        rep["commission"] = max(0.0, min(100.0, float(body["commission"])))
+    await save_state()
+    return {"ok": True, "representative": _rep_safe(rep)}
+
+
+@app.delete("/api/representatives/{rep_id}")
+async def delete_representative(rep_id: str, _=Depends(require_auth)):
+    if REPRESENTATIVES.pop(rep_id, None) is None:
+        raise HTTPException(status_code=404, detail="نماینده پیدا نشد")
+    for token, value in list(REP_SESSIONS.items()):
+        if value[0] == rep_id:
+            REP_SESSIONS.pop(token, None)
+    for link in LINKS.values():
+        if link.get("owner_rep_id") == rep_id:
+            link["owner_rep_id"] = None
+    for sub in SUBS.values():
+        if sub.get("owner_rep_id") == rep_id:
+            sub["owner_rep_id"] = None
+    await save_state()
+    return {"ok": True}
+
+
+@app.post("/api/representatives/{rep_id}/credentials")
+async def provision_representative_credentials(rep_id: str, request: Request, _=Depends(require_auth)):
+    body = await request.json()
+    rep = REPRESENTATIVES.get(rep_id)
+    if not rep:
+        raise HTTPException(status_code=404, detail="نماینده پیدا نشد")
+    username = str(body.get("username", "")).strip()
+    if len(username) < 3:
+        raise HTTPException(status_code=400, detail="نام کاربری حداقل سه حرف باشد")
+    temporary_password = secrets.token_urlsafe(15)
+    rep.update({"username": username, "password_hash": hash_password(temporary_password),
+                "status": "active", "must_change_password": True})
+    rep.setdefault("permissions", ["profile", "configs", "subscriptions", "reports"])
+    await save_state()
+    return {"ok": True, "username": username, "temporary_password": temporary_password}
+
+
+@app.post("/api/representative/login")
+async def representative_login(request: Request):
+    body = await request.json()
+    username, password = str(body.get("username", "")).strip(), str(body.get("password", ""))
+    rep = next((r for r in REPRESENTATIVES.values() if r.get("username") == username), None)
+    if not rep or rep.get("status") != "active" or not verify_password(password, rep.get("password_hash", "")):
+        raise HTTPException(status_code=401, detail="نام کاربری یا رمز نماینده نادرست است")
+    token = secrets.token_urlsafe(32)
+    REP_SESSIONS[token] = (rep["id"], time.time() + SESSION_TTL)
+    response = JSONResponse({"ok": True, "representative": _rep_safe(rep)})
+    response.set_cookie(REP_SESSION_COOKIE, token, max_age=SESSION_TTL, httponly=True,
+                        secure=request.url.scheme == "https", samesite="lax", path="/")
+    return response
+
+
+@app.get("/api/representative/me")
+async def representative_me(rep=Depends(require_rep_auth)):
+    return {"representative": _rep_safe(rep)}
+
+
+@app.post("/api/representative/change-password")
+async def representative_change_password(request: Request, rep=Depends(require_rep_auth)):
+    body = await request.json()
+    if not verify_password(str(body.get("current_password", "")), rep.get("password_hash", "")):
+        raise HTTPException(status_code=400, detail="رمز فعلی نادرست است")
+    password = str(body.get("new_password", ""))
+    if len(password) < 12:
+        raise HTTPException(status_code=400, detail="رمز جدید باید حداقل ۱۲ کاراکتر باشد")
+    rep["password_hash"] = hash_password(password)
+    rep["must_change_password"] = False
+    current = request.cookies.get(REP_SESSION_COOKIE)
+    for token, value in list(REP_SESSIONS.items()):
+        if value[0] == rep["id"] and token != current:
+            REP_SESSIONS.pop(token, None)
+    await save_state()
+    return {"ok": True}
+
+
+@app.post("/api/representative/links")
+async def representative_create_link(request: Request, rep=Depends(require_rep_auth)):
+    _rep_can(rep, "configs")
+    body = await request.json()
+    uid, item = await make_link(
+        label=str(body.get("label", "")).strip() or generate_config_label(),
+        limit_value=float(body.get("limit_value", 0) or 0),
+        limit_unit=str(body.get("limit_unit", "GB")),
+        expires_days=float(body.get("expires_days", 0) or 0),
+        protocol=str(body.get("protocol", DEFAULT_PROTOCOL)),
+        port=int(body.get("port", DEFAULT_PORT) or DEFAULT_PORT),
+    )
+    item["owner_rep_id"] = rep["id"]
+    await save_state()
+    return {"ok": True, "uuid": uid, "link": item}
+
+
+@app.get("/api/representative/links")
+async def representative_list_links(rep=Depends(require_rep_auth)):
+    _rep_can(rep, "configs")
+    items = [{"uuid": uid, **item} for uid, item in LINKS.items() if item.get("owner_rep_id") == rep["id"]]
+    return {"count": len(items), "links": items}
+
+
+@app.patch("/api/representative/links/{uid}")
+async def representative_update_link(uid: str, request: Request, rep=Depends(require_rep_auth)):
+    _rep_can(rep, "configs")
+    item = LINKS.get(uid)
+    if not item or item.get("owner_rep_id") != rep["id"]:
+        raise HTTPException(status_code=404, detail="کانفیگ پیدا نشد")
+    body = await request.json()
+    if "active" in body:
+        item["active"] = bool(body["active"])
+    if "label" in body:
+        item["label"] = str(body["label"])[:100]
+    await save_state()
+    return {"ok": True, "link": item}
+
+
+@app.post("/api/representative/subs")
+async def representative_create_sub(request: Request, rep=Depends(require_rep_auth)):
+    _rep_can(rep, "subscriptions")
+    body = await request.json()
+    sid, sub = await create_sub_group(str(body.get("name", "گروه نماینده")), str(body.get("desc", "")))
+    sub["owner_rep_id"] = rep["id"]
+    await save_state()
+    return {"ok": True, "sub_id": sid}
+
+
+@app.get("/api/representative/subs")
+async def representative_list_subs(rep=Depends(require_rep_auth)):
+    _rep_can(rep, "subscriptions")
+    return {"count": sum(1 for x in SUBS.values() if x.get("owner_rep_id") == rep["id"]),
+            "subs": [{"sub_id": sid, **x} for sid, x in SUBS.items() if x.get("owner_rep_id") == rep["id"]]}
+
+
+@app.post("/api/representative/subs/{sub_id}/links")
+async def representative_assign_sub_link(sub_id: str, request: Request, rep=Depends(require_rep_auth)):
+    _rep_can(rep, "subscriptions")
+    sub = SUBS.get(sub_id)
+    if not sub or sub.get("owner_rep_id") != rep["id"]:
+        raise HTTPException(status_code=404, detail="گروه پیدا نشد")
+    body = await request.json()
+    uid = str(body.get("link_id", ""))
+    link = LINKS.get(uid)
+    if not link or link.get("owner_rep_id") != rep["id"]:
+        raise HTTPException(status_code=404, detail="کانفیگ پیدا نشد")
+    await set_link_sub(uid, sub_id if body.get("action", "add") == "add" else None)
+    return {"ok": True}
+
+
+@app.get("/api/representative/reports")
+async def representative_reports(rep=Depends(require_rep_auth)):
+    _rep_can(rep, "reports")
+    owned = [x for x in LINKS.values() if x.get("owner_rep_id") == rep["id"]]
+    return {"links": len(owned), "active": sum(1 for x in owned if is_link_allowed(x)),
+            "traffic_bytes": sum(int(x.get("used_bytes", 0) or 0) for x in owned)}
+
+
+@app.get("/representative/login", response_class=HTMLResponse)
+async def representative_login_page():
+    return HTMLResponse("<!doctype html><html lang='fa' dir='rtl'><meta charset='utf-8'><title>ورود نماینده</title><form id='rep-login-form'><input id='rep-username'><input id='rep-password' type='password'><button>ورود</button></form></html>")
+
+
+@app.get("/representative", response_class=HTMLResponse)
+async def representative_portal(request: Request):
+    token = request.cookies.get(REP_SESSION_COOKIE)
+    session = REP_SESSIONS.get(token or "")
+    if not session or session[1] < time.time():
+        return RedirectResponse("/representative/login", status_code=307)
+    return HTMLResponse("<!doctype html><html lang='fa' dir='rtl'><meta charset='utf-8'><form id='rep-config-form'></form><form id='rep-sub-form'></form><script>fetch('/api/representative/links');fetch('/api/representative/reports');</script></html>")
+
+
+@app.get("/assets/pompnet-login.svg")
+async def pompnet_login_asset():
+    return Response(content='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#08050f"/><path d="M32 96V30h36c20 0 30 12 30 29S88 88 68 88H52v8z" fill="#9b5cff"/></svg>', media_type="image/svg+xml")
+
+
 # ── HTML Views ────────────────────────────────────────────────────────────────
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
