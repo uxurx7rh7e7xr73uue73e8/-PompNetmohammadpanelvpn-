@@ -7,6 +7,8 @@
 
 **قدرت ساخت، آزادی انتخاب، کنترل در دستان تو**
 
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new)
+
 </div>
 
 ---
@@ -58,25 +60,25 @@
 
 ## استقرار روی Railway
 
-این مخزن فایل‌های `Dockerfile` و `railway.json` دارد.
+**شروع استقرار:** روی دکمه Deploy on Railway بالای همین README بزن؛ یا از [صفحه ساخت پروژه Railway](https://railway.com/new) گزینه **Deploy from GitHub repo** را انتخاب و مخزن `uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-` و شاخه `main` را انتخاب کن. Railway باید به GitHub متصل باشد.
 
-1. در Railway از GitHub همین مخزن مقصد را Import کن و شاخه `main` را انتخاب کن.
-2. Builder را روی Dockerfile بگذار؛ Healthcheck مسیر `/health` است.
-3. یک Volume بساز و آن را روی `/data` متصل کن تا کاربران و اشتراک‌ها بعد از Deploy پاک نشوند.
-4. این متغیرها را در بخش Variables/Secrets تنظیم کن:
+این مخزن `Dockerfile` و `railway.json` دارد؛ Builder روی Dockerfile و Healthcheck روی `/health` تنظیم شده‌اند. پس از اتصال مخزن، هر commit جدید روی شاخه متصل‌شده می‌تواند Deploy خودکار را فعال کند.
 
-| متغیر | مقدار |
-|---|---|
-| `ADMIN_USERNAME` | `ADMIN_tanel9990` یا نام دلخواه |
-| `ADMIN_PASSWORD` | رمز قوی و خصوصی خودت |
-| `SECRET_KEY` | رشته تصادفی طولانی و محرمانه |
-| `DATA_DIR` | `/data` |
-| `PANEL_DOMAIN` | دامنه عمومی پنل، در صورت استفاده از دامنه اختصاصی |
-| `POMP_X_URL` | آدرس واقعی پروفایل X با دامنه `x.com` (اختیاری) |
+### تنظیمات اجباری پس از اتصال مخزن
 
-Railway مقدار `PORT` را خودش تزریق می‌کند؛ آن را به‌صورت رشته ثابت مثل `$PORT` تنظیم نکن. بعد از ساخت دامنه، مسیر `/health` باید پاسخ 200 بدهد.
+1. در سرویس Railway بخش **Variables** این موارد را به‌صورت Secret تنظیم کن:
+   - `ADMIN_USERNAME`: نام کاربری مدیر دلخواه و غیرقابل حدس.
+   - `ADMIN_PASSWORD`: رمز قوی و یکتا؛ هرگز آن را در GitHub قرار نده.
+   - `SECRET_KEY`: مقدار تصادفی محرمانه و طولانی.
+   - `DATA_DIR`: مقدار دقیق `/data`.
+2. در بخش **Volumes** یک Volume دائمی بساز و به مسیر `/data` متصل کن. بدون Volume دائمی، ماندگاری کاربران و اشتراک‌ها پس از جایگزینی کانتینر تضمین نمی‌شود.
+3. در **Networking** دامنه عمومی بساز و پورت مقصد سرویس وب را مطابق پورت تزریق‌شده توسط Railway تنظیم کن.
+4. پس از Deploy، آدرس `https://YOUR-DOMAIN/health` باید پاسخ HTTP 200 بدهد؛ سپس ورود مدیر و ایجاد یک کاربر آزمایشی را بررسی کن.
 
-**محدودیت Railway:** این روش سرویس وب و مسیرهای HTTP/WebSocket را Deploy می‌کند؛ فایل Docker Compose و سرویس Caddy جداگانه در این استقرار اجرا نمی‌شوند. بنابراین باز بودن UDP برای Hysteria2/TUIC و دسترسی عمومی به listenerهای مستقیم Xray مثل REALITY را از این روش فرض نکن. برای کل مجموعه پروتکل‌ها از استقرار VPS با Docker Compose استفاده کن.
+Railway مقدار `PORT` را خودش تزریق می‌کند؛ آن را با مقدار ثابت یا رشته `$PORT` در Variables بازنویسی نکن. رمز مدیر و `SECRET_KEY` را در Commit، Issue یا README منتشر نکن.
+
+**محدودیت مهم:** دکمه بالا فقط صفحه شروع Deploy را باز می‌کند؛ خودش بدون تأیید حساب Railway، اتصال GitHub، تنظیم Secrets و ایجاد Volume، Deploy را انجام نمی‌دهد. Railway برای این مخزن فقط سرویس وب HTTP/WebSocket را پوشش می‌دهد؛ پورت‌های UDP مربوط به Hysteria2/TUIC و listenerهای مستقیم Reality را در این استقرار فرض نکن.
+
 
 ## استقرار کامل روی VPS با Docker Compose و TLS
 
