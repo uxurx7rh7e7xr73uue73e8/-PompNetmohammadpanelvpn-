@@ -40,17 +40,17 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     
     [data-theme="light"] {
       --bg: #f8fafc;
-      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(114, 9, 183, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(139, 53, 255, 0.06), transparent 60%);
+      --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(139, 53, 255, 0.08), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(139, 53, 255, 0.06), transparent 60%);
       --card-bg: rgba(255, 255, 255, 0.84);
-      --card-border: rgba(114, 9, 183, 0.14);
-      --card-border-glow: rgba(114, 9, 183, 0.35);
+      --card-border: rgba(139, 53, 255, 0.14);
+      --card-border-glow: rgba(139, 53, 255, 0.35);
       --text-main: #0f172a;
       --text-sub: #475569;
       --text-muted: #94a3b8;
-      --accent: #7209b7;
+      --accent: #8B35FF;
       --accent-hover: #560bad;
-      --accent-soft: rgba(114, 9, 183, 0.1);
-      --accent-glow: 0 0 25px rgba(114, 9, 183, 0.25);
+      --accent-soft: rgba(139, 53, 255, 0.1);
+      --accent-glow: 0 0 25px rgba(139, 53, 255, 0.25);
       --input-bg: rgba(255, 255, 255, 0.9);
       --input-border: rgba(114, 9, 183, 0.2);
       --glass-line: rgba(114, 9, 183, 0.12);
@@ -451,7 +451,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <span>POMP NET MOHAMMAD</span>
           <span class="badge-stable">stable</span>
         </h1>
-        <div class="version-tag">technamooz-version-1.0.0.0</div>
+        <div class="version-tag">POMP NET MOHAMMAD · ULTIMATE</div>
         <p class="brand-desc" id="i18n-sub">Enterprise VPN Config Generator & Traffic Controller</p>
       </div>
 
@@ -461,15 +461,15 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       </div>
 
       <div class="hint-box">
-        <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">POMP NET MOHAMMAD</span>
+        <span class="hint-title" id="i18n-hint">Administrator credentials:</span>
+        <span class="hint-creds"  title="">POMP NET MOHAMMAD</span>
       </div>
 
       <form id="login-form">
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" value="Amirparsa" required autocomplete="username" autofocus>
+            <input type="text" id="username" value="" required autocomplete="username" autofocus>
             <i class="ti ti-user input-icon"></i>
           </div>
         </div>
@@ -477,7 +477,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <div class="field-group">
           <label class="field-label" id="i18n-pass-label">Password</label>
           <div class="input-wrapper">
-            <input type="password" id="password" value="Technamooz" required autocomplete="current-password">
+            <input type="password" id="password" value="" required autocomplete="current-password">
             <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()">
               <i class="ti ti-eye" id="pw-eye-icon"></i>
             </button>
@@ -509,8 +509,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           Developed by <strong>POMP NET MOHAMMAD</strong>
         </div>
         <div class="social-links">
-          <a href="https://youtube.com/@technamooz" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
-          <a href="https://t.me/technamooz" target="_blank" class="social-link" title="Telegram Channel"><i class="ti ti-brand-telegram"></i></a>
+          <a href="https://youtube.com/@NovaTunneli" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
+          <a href="https://t.me/NovaTunneli" target="_blank" class="social-link" title="Telegram Channel"><i class="ti ti-brand-telegram"></i></a>
           <a href="https://instagram.com/technamooz" target="_blank" class="social-link" title="Instagram"><i class="ti ti-brand-instagram"></i></a>
           <a href="https://twitter.com/technamooz" target="_blank" class="social-link" title="Twitter / X"><i class="ti ti-brand-x"></i></a>
           <a href="https://github.com/technamooz" target="_blank" class="social-link" title="GitHub"><i class="ti ti-brand-github"></i></a>
@@ -528,7 +528,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       en: {
         title: "POMP NET MOHAMMAD · ورود",
         sub: "Enterprise VPN Config Generator & Traffic Controller",
-        hint: "Initial Defaults:",
+        hint: "Administrator credentials:",
         userLabel: "Username",
         passLabel: "Password",
         captchaLabel: "Security Code",
@@ -596,8 +596,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     }
 
     function fillDefaults() {
-      document.getElementById('username').value = 'Amirparsa';
-      document.getElementById('password').value = 'Technamooz';
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
     }
 
     async function refreshCaptcha() {
@@ -1247,26 +1247,26 @@ a{color:inherit;text-decoration:none}
 /* Panel Technamooz v1.0.0.0 stable — premium dark red / black visual system */
 :root{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#e11d48;--accent-2:#fb3b62;--accent-dark:#9f1239;
+  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
+  --accent:#8B35FF;--accent-2:#B58AFF;--accent-dark:#5420A8;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
-  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
+  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(139,53,255,.18)
 }
 html,body{background:var(--bg)!important;color:var(--text)!important}
-body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(225,29,72,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(159,18,57,.10),transparent 30%)!important}
+body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(139,53,255,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(84,32,168,.10),transparent 30%)!important}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 75%);opacity:.3}
 .card,.srv-panel,.modal,.panel,.stat-card,.box{background:linear-gradient(145deg,rgba(25,25,32,.96),rgba(13,13,17,.96))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:18px!important}
 .card:hover,.srv-tile:hover,.stat-card:hover{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.2s ease}
-.sidebar{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(225,29,72,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}
+.sidebar{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(139,53,255,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}
 .logo-name,.brand-name,.mob-title{color:#fff!important;letter-spacing:-.03em}
 .logo-sub,.brand-sub{color:var(--accent-2)!important;font-weight:700!important}
-.logo-img,.brand-img{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(225,29,72,.25)!important}
+.logo-img,.brand-img{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(139,53,255,.25)!important}
 .nav-it{color:#a1a1aa!important;border-radius:12px!important;margin:3px 10px!important}
-.nav-it:hover,.nav-it.active{background:linear-gradient(90deg,rgba(225,29,72,.22),rgba(225,29,72,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}
+.nav-it:hover,.nav-it.active{background:linear-gradient(90deg,rgba(139,53,255,.22),rgba(139,53,255,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}
 .nav-it i,.card-title i,.tb-title i{color:var(--accent-2)!important}
 .topbar{border-bottom:1px solid var(--border)!important;margin-bottom:18px!important}
 .tb-title{font-weight:900!important;color:#fff!important}.tb-sub{color:var(--muted)!important}
-.btn-p,.btn-primary,.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(225,29,72,.22)!important}
+.btn-p,.btn-primary,.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(139,53,255,.22)!important}
 .btn-p:hover,.btn-primary:hover,.btn-main:hover{background:linear-gradient(135deg,var(--accent-2),var(--accent))!important;transform:translateY(-1px)}
 .btn-s,.btn-secondary{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}
 input,select,textarea,.form-control{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}
@@ -1280,7 +1280,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
 .login-card,.wrap .card{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}
 .hint{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}.hint-label{color:var(--muted)!important}.hint-val{color:#fb7185!important}
 .login-card h1,.wrap h1{color:#fff!important}.login-card .sub,.wrap .sub{color:var(--muted)!important}
-@media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
+@media(max-width:900px){.sidebar{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.18)!important}.content{padding:18px!important}.card{border-radius:15px!important}}
 
 
 
@@ -1443,7 +1443,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   <button class="sb-close" id="close-sb"><i class="ti ti-x"></i></button>
   <div class="logo">
     <div class="logo-img"><img src="data:image/png;base64,__LOGO_B64__" alt="POMP NET MOHAMMAD"></div>
-    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">technamooz-version-1.0.0.0 <span class="badge-stable">stable</span></div></div>
+    <div><div class="logo-name">POMP NET MOHAMMAD</div><div class="logo-sub">قدرت ساخت، آزادی انتخاب، کنترل در دستان تو</div></div>
   </div>
   <div class="nav-wrap">
     <div class="nav-sec">پنل</div>
@@ -1522,9 +1522,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     </div>
   </div>
   <div class="dash-footer">
-    <span class="df-text">Panel Technamooz v1.0.0.0 stable · technamooz-version-1.0.0.0 stable · Developed by Technamooz Team (Managed by amirparsa)</span>
-    <span class="df-text">توسط تیم Technamooz · مدیریت amirparsa</span>
-    <a class="df-link" href="https://t.me/technamooz_support" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
+    <span class="df-text">POMP NET MOHAMMAD · پنل مدیریت اختصاصی</span>
+    <span class="df-text">قدرت ساخت، آزادی انتخاب، کنترل در دستان تو</span>
+    <a class="df-link" href="https://t.me/NovaTunneli" target="_blank"><i class="ti ti-headset"></i> پشتیبانی</a>
   </div>
 </section>
 <section class="pg" id="pg-links">
@@ -1906,9 +1906,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
   </div>
 </section>
 <section class="pg" id="pg-telegram">
-  <div class="topbar"><div><div class="tb-title"><i class="ti ti-brand-telegram"></i> Telegram Bot Center</div><div class="tb-sub">مدیریت، فعال‌سازی و کنترل ربات Technamooz از داخل پنل</div></div><div class="tb-right"><span class="badge bg-green" id="tg-status">در حال بررسی...</span></div></div>
+  <div class="topbar"><div><div class="tb-title"><i class="ti ti-brand-telegram"></i> Telegram Bot Center</div><div class="tb-sub">مدیریت، فعال‌سازی و کنترل ربات POMP NET MOHAMMAD از داخل پنل</div></div><div class="tb-right"><span class="badge bg-green" id="tg-status">در حال بررسی...</span></div></div>
   <div class="srv-panel tg-panel">
-    <div class="srv-hero"><div class="srv-hero-icon"><i class="ti ti-robot"></i></div><div class="srv-hero-text"><div class="srv-hero-domain">Technamooz Telegram Operations</div><div class="srv-hero-sub">ساخت کانفیگ، مدیریت گروه‌های ساب و کنترل کاربران از طریق ربات</div></div></div>
+    <div class="srv-hero"><div class="srv-hero-icon"><i class="ti ti-robot"></i></div><div class="srv-hero-text"><div class="srv-hero-domain">POMP NET MOHAMMAD · Telegram Operations</div><div class="srv-hero-sub">ساخت کانفیگ، مدیریت گروه‌های ساب و کنترل کاربران از طریق ربات</div></div></div>
     <div class="cp-body" style="padding:22px"><div class="cp-row"><div class="cp-block"><div class="cp-block-label"><i class="ti ti-key"></i> Bot Token</div><input class="cp-input-full" id="tg-token" type="password" placeholder="توکن دریافتی از @BotFather"></div><div class="cp-block"><div class="cp-block-label"><i class="ti ti-users"></i> Admin IDs</div><input class="cp-input-full" id="tg-admins" placeholder="مثلاً: 123456789,987654321"><small style="color:var(--muted)">شناسه عددی ادمین‌ها را با کاما جدا کنید.</small></div></div><div style="display:flex;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap"><label class="toggle"><input id="tg-enabled" type="checkbox"><span></span> فعال‌سازی ربات</label><button class="btn btn-p" onclick="saveTelegramSettings()"><i class="ti ti-device-floppy"></i> ذخیره و اعمال</button><span id="tg-runtime" class="tb-sub"></span></div></div>
   </div>
   <div class="g2" style="margin-top:18px"><div class="card"><div class="card-title"><i class="ti ti-sparkles"></i> قابلیت‌های ربات</div><div class="sr"><span class="sr-k">ساخت wizard کانفیگ</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">مدیریت لینک و گروه ساب</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div><div class="sr"><span class="sr-k">Long Polling مناسب Railway</span><span class="sr-v" style="color:var(--green-t)">فعال</span></div></div><div class="card"><div class="card-title"><i class="ti ti-shield-check"></i> نکته امنیتی</div><p class="tb-sub" style="line-height:2">توکن فقط به ادمین پنل ارسال می‌شود و در رابط کاربری به‌صورت password نمایش داده می‌شود. برای پایداری بیشتر Railway، یک Volume روی /data نگه دارید و دسترسی Admin IDها را محدود کنید.</p></div></div>
@@ -1919,26 +1919,26 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
     <div class="srv-hero">
       <div class="srv-hero-icon"><i class="ti ti-headset"></i></div>
       <div class="srv-hero-text">
-        <div class="srv-hero-domain">پشتیبانی Technamooz</div>
-        <div class="srv-hero-sub"><span class="dot dg pulse"></span> راه‌های ارتباطی رسمی Technamooz</div>
+        <div class="srv-hero-domain">پشتیبانی POMP NET MOHAMMAD</div>
+        <div class="srv-hero-sub"><span class="dot dg pulse"></span> راه‌های ارتباطی POMP NET MOHAMMAD</div>
       </div>
     </div>
     <div class="srv-tiles">
-      <a class="srv-tile" href="https://t.me/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-telegram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">تلگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
       <a class="srv-tile" href="https://www.instagram.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-instagram"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">اینستاگرام</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
-      <a class="srv-tile" href="https://www.youtube.com/@technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://www.youtube.com/@NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-youtube"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">یوتیوب</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
       <a class="srv-tile" href="https://x.com/technamooz" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-x"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@technamooz</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">توییتر / X</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
       <a class="srv-tile" href="https://github.com/amirparsa" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-brand-github"></i></div>
@@ -1948,9 +1948,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">وب‌سایت رسمی</div><div class="srv-tile-val">Technamooz.ir</div></div>
       </a>
-      <a class="srv-tile" href="https://t.me/technamooz_support" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
-        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@technamooz_support</div></div>
+        <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli_support</div></div>
       </a>
       <a class="srv-tile" href="mailto:Technamooz@gmail.com" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-mail"></i></div>
@@ -1995,7 +1995,7 @@ function protoBadge(p){
 }
 let currentLang=localStorage.getItem('technamooz-lang')||'en';
 const I18N={
-'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی Technamooz':'Technamooz Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','وب‌سایت رسمی':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
+'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'Technamooz Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','وب‌سایت رسمی':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
 };
 function translatePage(lang){document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0&&el.childNodes.length===1){const raw=el.textContent.trim();if(!el.dataset.i18nOriginal)el.dataset.i18nOriginal=raw;const original=el.dataset.i18nOriginal;el.textContent=lang==='en'?(I18N[original]||original):original;}})}
 function applyLanguage(lang){currentLang=lang;localStorage.setItem('technamooz-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
@@ -2682,7 +2682,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
       <div style="font-size:16px;font-weight:700;color:var(--t1);"><i class="ti ti-lock-cog"></i> <span data-i18n="changeCredentials">تغییر مشخصات ورود مدیر</span></div>
       <button onclick="document.getElementById('cred-modal').style.display='none'" style="background:none;border:none;color:var(--t2);font-size:18px;cursor:pointer;"><i class="ti ti-x"></i></button>
     </div>
-    <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="Amirparsa"></div>
+    <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value=""></div>
     <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"></div>
     <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۶ کاراکتر"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -2707,7 +2707,7 @@ def get_public_page_html(uuid_key: str) -> str:
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Technamooz Subscription</title>
+<title>POMP NET MOHAMMAD · Subscription</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -2715,8 +2715,8 @@ def get_public_page_html(uuid_key: str) -> str:
 *{{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}}
 :root{{
   --bg:#060a14;--bg2:#0a1020;--bg3:#0d1428;
-  --card:#0c1326;--card-b:rgba(96,148,246,0.12);--card-bh:rgba(96,148,246,0.28);
-  --accent:#3B7CF6;--accent2:#6EA3FF;--accent-d:rgba(59,124,246,0.1);
+  --card:#0c1326;--card-b:rgba(139,53,255,0.12);--card-bh:rgba(139,53,255,0.28);
+  --accent:#8B35FF;--accent2:#B58AFF;--accent-d:rgba(139,53,255,0.1);
   --green:#1FB87E;--green-bg:rgba(31,184,126,0.1);--green-t:#3FD79C;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#FB8585;
   --amber:#F2A33D;--amber-bg:rgba(242,163,61,0.1);--amber-t:#F9C988;
@@ -2880,29 +2880,29 @@ html,body{{min-height:100%;background:var(--bg);font-family:var(--serif);color:v
   .lock-form{{padding:20px 22px 26px}}
 }}
 @keyframes spin{{to{{transform:rotate(360deg)}}}}
-/* Technamooz technamooz-version-1.0.0.0 stable — premium dark red / black visual system */
+/* Technamooz POMP NET MOHAMMAD ULTIMATE — premium dark red / black visual system */
 :root{{
   --bg:#09090b;--bg2:#0e0e12;--panel:#121217;--panel2:#17171e;--panel3:#1d1d25;
-  --border:rgba(255,255,255,.075);--border-red:rgba(225,29,72,.35);
-  --accent:#e11d48;--accent-2:#fb3b62;--accent-dark:#9f1239;
+  --border:rgba(255,255,255,.075);--border-red:rgba(139,53,255,.35);
+  --accent:#8B35FF;--accent-2:#B58AFF;--accent-dark:#5420A8;
   --text:#f7f7f8;--muted:#a1a1aa;--dim:#71717a;--green:#22c55e;
-  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(225,29,72,.18)
+  --shadow:0 24px 70px rgba(0,0,0,.45);--glow:0 0 34px rgba(139,53,255,.18)
 }}
 html,body{{background:var(--bg)!important;color:var(--text)!important}}
-body{{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(225,29,72,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(159,18,57,.10),transparent 30%)!important}}
+body{{font-family:Vazirmatn,Tahoma,Arial,sans-serif;background-image:radial-gradient(circle at 15% 0%,rgba(139,53,255,.12),transparent 34%),radial-gradient(circle at 95% 100%,rgba(84,32,168,.10),transparent 30%)!important}}
 body:before{{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(to bottom,black,transparent 75%);opacity:.3}}
 .card,.srv-panel,.modal,.panel,.stat-card,.box{{background:linear-gradient(145deg,rgba(25,25,32,.96),rgba(13,13,17,.96))!important;border:1px solid var(--border)!important;box-shadow:var(--shadow)!important;border-radius:18px!important}}
 .card:hover,.srv-tile:hover,.stat-card:hover{{border-color:var(--border-red)!important;box-shadow:var(--glow)!important;transform:translateY(-2px);transition:.2s ease}}
-.sidebar{{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(225,29,72,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}}
+.sidebar{{background:rgba(10,10,13,.94)!important;border-left:1px solid rgba(139,53,255,.18)!important;box-shadow:-18px 0 60px rgba(0,0,0,.3)}}
 .logo-name,.brand-name,.mob-title{{color:#fff!important;letter-spacing:-.03em}}
 .logo-sub,.brand-sub{{color:var(--accent-2)!important;font-weight:700!important}}
-.logo-img,.brand-img{{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(225,29,72,.25)!important}}
+.logo-img,.brand-img{{border-color:var(--accent)!important;box-shadow:0 0 24px rgba(139,53,255,.25)!important}}
 .nav-it{{color:#a1a1aa!important;border-radius:12px!important;margin:3px 10px!important}}
-.nav-it:hover,.nav-it.active{{background:linear-gradient(90deg,rgba(225,29,72,.22),rgba(225,29,72,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}}
+.nav-it:hover,.nav-it.active{{background:linear-gradient(90deg,rgba(139,53,255,.22),rgba(139,53,255,.06))!important;color:#fff!important;border-right:3px solid var(--accent)!important}}
 .nav-it i,.card-title i,.tb-title i{{color:var(--accent-2)!important}}
 .topbar{{border-bottom:1px solid var(--border)!important;margin-bottom:18px!important}}
 .tb-title{{font-weight:900!important;color:#fff!important}}.tb-sub{{color:var(--muted)!important}}
-.btn-p,.btn-primary,.btn-main{{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(225,29,72,.22)!important}}
+.btn-p,.btn-primary,.btn-main{{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 24px rgba(139,53,255,.22)!important}}
 .btn-p:hover,.btn-primary:hover,.btn-main:hover{{background:linear-gradient(135deg,var(--accent-2),var(--accent))!important;transform:translateY(-1px)}}
 .btn-s,.btn-secondary{{background:#202027!important;border-color:var(--border)!important;color:#f4f4f5!important}}
 input,select,textarea,.form-control{{background:#0d0d11!important;color:#fff!important;border:1px solid #2b2b34!important;border-radius:11px!important}}
@@ -2916,7 +2916,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 .login-card,.wrap .card{{background:linear-gradient(145deg,rgba(24,24,30,.98),rgba(9,9,12,.98))!important;border:1px solid rgba(225,29,72,.26)!important;box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 40px rgba(225,29,72,.09)!important}}
 .hint{{background:rgba(225,29,72,.08)!important;border-color:rgba(225,29,72,.24)!important}}.hint-label{{color:var(--muted)!important}}.hint-val{{color:#fb7185!important}}
 .login-card h1,.wrap h1{{color:#fff!important}}.login-card .sub,.wrap .sub{{color:var(--muted)!important}}
-@media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(225,29,72,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
+@media(max-width:900px){{.sidebar{{border-left:0!important;border-bottom:1px solid rgba(139,53,255,.18)!important}}.content{{padding:18px!important}}.card{{border-radius:15px!important}}}}
 
 
 </style>
@@ -2935,7 +2935,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div class="top">
     <div class="brand">
       <div class="brand-img"><img src="data:image/png;base64,{LOGO_B64}" alt="POMP NET MOHAMMAD"></div>
-      <div><div class="brand-name">Technamooz</div><div class="brand-sub">technamooz-version-1.0.0.0 stable</div></div>
+      <div><div class="brand-name" >POMP NET MOHAMMAD</div><div class="brand-sub">اشتراک اختصاصی POMP NET</div></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="تغییر تم"><i class="ti ti-sun" id="theme-icon"></i></button>
@@ -2945,7 +2945,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/technamooz" target="_blank">@technamooz</a> · Technamooz technamooz-version-1.0.0.0 stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/NovaTunneli" target="_blank">@NovaTunneli</a> · POMP NET MOHAMMAD</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
