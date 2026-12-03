@@ -465,7 +465,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <span class="hint-creds">ورود امن مدیر · اطلاعات ورود را خودتان وارد کنید</span>
       </div>
 
-      <section class="pomp-welcome" id="welcome-screen" __WELCOME_HIDDEN__>
+      <section class="pomp-welcome" id="welcome-screen"__WELCOME_HIDDEN__>
         <h2>به POMP NET MOHAMMAD خوش آمدید</h2>
         <p>دسترسی اختصاصی مدیر</p>
         <button type="button" id="enter-panel-btn" class="submit-btn" onclick="document.getElementById('welcome-screen').hidden=true">ورود به پنل</button>
@@ -1316,7 +1316,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   vertical-align: middle;
   margin-left: 4px;
 }
-.technamooz-social-card {
+.pompnet-social-card {
   background: var(--card);
   border: 1px solid var(--card-b);
   border-radius: 16px;
@@ -1327,7 +1327,7 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
   box-shadow: 0 8px 30px rgba(0,0,0,0.25);
   transition: border-color 0.25s;
 }
-.technamooz-social-card:hover { border-color: var(--accent); }
+.pompnet-social-card:hover { border-color: var(--accent); }
 .tsc-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 .tsc-left { display: flex; align-items: center; gap: 12px; }
 .tsc-logo { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; border: 1px solid var(--card-bh); box-shadow: 0 0 16px var(--accent-d); }
@@ -1988,7 +1988,7 @@ function applyTheme(dark){
   document.getElementById('theme-label').textContent=label;
   const mobI=document.getElementById('theme-mob-icon');if(mobI)mobI.className='ti '+icon;
 }
-function toggleTheme(){isDark=!isDark;localStorage.setItem('technamooz-theme',isDark?'dark':'light');applyTheme(isDark)}
+function toggleTheme(){isDark=!isDark;localStorage.setItem('pompnet-theme',isDark?'dark':'light');applyTheme(isDark)}
 applyTheme(isDark);
 function toast(msg,type=''){
   const t=document.getElementById('toast');
@@ -2012,12 +2012,12 @@ function protoBadge(p){
   const v=m[p]||m['vless-ws'];
   return `<span class="proto-chip ${v[1]}">${v[0]}</span>`;
 }
-let currentLang=localStorage.getItem('technamooz-lang')||'en';
+let currentLang=localStorage.getItem('pompnet-lang')||'en';
 const I18N={
 'داشبورد':'Dashboard','کانفیگ‌ها':'Configurations','گروه‌های ساب':'Subscription Groups','سابسکریپشن':'Subscriptions','ترافیک':'Traffic','اتصالات':'Connections','امنیت':'Security','لاگ فعالیت‌ها':'Activity Logs','خطاها':'Errors','تست WebSocket':'WebSocket Test','تنظیمات':'Settings','پشتیبانی':'Support','ربات تلگرام':'Telegram Bot','ورود به داشبورد':'Sign in to dashboard','ورود به پنل':'Panel Sign In','ساخت کانفیگ جدید':'Create New Configuration','گروه‌های ساب':'Subscription Groups','پشتیبانی POMP NET MOHAMMAD':'POMP NET MOHAMMAD Support','تنظیمات سیستم':'System Settings','تغییر رمز عبور':'Change Password','ذخیره تغییرات':'Save Changes','ذخیره رمز جدید':'Save New Password','انصراف':'Cancel','ذخیره':'Save','بستن':'Close','رفرش':'Refresh','کپی':'Copy','دانلود Backup':'Download Backup','Export لینک‌ها':'Export Links','پشتیبانی مستقیم':'Direct Support','وب‌سایت رسمی':'Official Website','تلگرام':'Telegram','اینستاگرام':'Instagram','یوتیوب':'YouTube','توییتر / X':'Twitter / X','سازنده':'Creator','فعال':'Active','نامحدود':'Unlimited','در حال بارگذاری...':'Loading...','پیش‌فرض اولیه · Initial defaults':'Initial defaults','نام کاربری':'Username','رمز عبور · Password':'Password','کد امنیتی · Security code':'Security code','کد / code':'Code','در حال ورود...':'Signing in...'
 };
 function translatePage(lang){document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0&&el.childNodes.length===1){const raw=el.textContent.trim();if(!el.dataset.i18nOriginal)el.dataset.i18nOriginal=raw;const original=el.dataset.i18nOriginal;el.textContent=lang==='en'?(I18N[original]||original):original;}})}
-function applyLanguage(lang){currentLang=lang;localStorage.setItem('technamooz-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
+function applyLanguage(lang){currentLang=lang;localStorage.setItem('pompnet-lang',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';const b=document.getElementById('lang-btn');if(b)b.textContent=lang==='fa'?'EN':'فا';translatePage(lang);}
 function toggleLanguage(){applyLanguage(currentLang==='en'?'fa':'en');toast(currentLang==='en'?'English mode enabled':'حالت فارسی فعال شد');}
 applyLanguage(currentLang);
 
@@ -2044,7 +2044,7 @@ async function resetLink(uuid) {
   }
 }
 
-async function loadTelegramSettings(){try{const r=await authF('/api/telegram/status');const d=await r.json();document.getElementById('tg-enabled').checked=d.enabled;document.getElementById('tg-admins').value=d.admin_ids||'';document.getElementById('tg-status').textContent=d.running?'ONLINE':'OFFLINE';document.getElementById('tg-runtime').textContent=d.configured?(d.admins_count+' admin(s) configured'):'Not configured';}catch(e){}}
+async function loadTelegramSettings(){try{const r=await authF('/api/telegram/status');const d=await r.json(); const protocolCounts=d.protocol_counts||{};document.getElementById('tg-enabled').checked=d.enabled;document.getElementById('tg-admins').value=d.admin_ids||'';document.getElementById('tg-status').textContent=d.running?'ONLINE':'OFFLINE';document.getElementById('tg-runtime').textContent=d.configured?(d.admins_count+' admin(s) configured'):'Not configured';}catch(e){}}
 async function saveCredentials(){const username=document.getElementById('cred-username').value.trim(),current_password=document.getElementById('cred-current').value,new_password=document.getElementById('cred-new').value;try{const r=await authF('/api/change-credentials',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,current_password,new_password})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Unable to update credentials');toast('Login credentials updated','ok');document.getElementById('cred-current').value='';document.getElementById('cred-new').value='';}catch(e){toast(e.message,'err')}}
 async function saveTelegramSettings(){const token=document.getElementById('tg-token').value,admins=document.getElementById('tg-admins').value,enabled=document.getElementById('tg-enabled').checked;try{const r=await authF('/api/telegram/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,admin_ids:admins,enabled})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Unable to save');toast('Telegram bot settings applied','ok');document.getElementById('tg-token').value='';loadTelegramSettings();}catch(e){toast(e.message,'err')}}
 async function checkAuth(){try{const r=await fetch('/api/me');const d=await r.json();if(!d.authenticated)location.href='/login';}catch(e){location.href='/login'}}
@@ -2684,7 +2684,7 @@ function wsConn(){const u=document.getElementById('ws-uuid').value.trim();if(!u)
 function wsSend(){const m=document.getElementById('ws-msg').value;if(!m||!ws||ws.readyState!==1)return;ws.send(m);wsLog('sent','ارسال: '+m);document.getElementById('ws-msg').value=''}
 function wsDisc(){if(ws)ws.close()}
 document.addEventListener('DOMContentLoaded',async()=>{
-  await checkAuth();loadTelegramSettings();loadRepresentatives();loadOfficialNews();
+  await checkAuth();loadTelegramSettings();loadRepresentatives();loadOfficialNews();installPasswordVisibilityControls();loadRepresentatives();loadOfficialNews();
   initCharts();
   document.getElementById('set-host').textContent=location.host;
   document.getElementById('sub-all-url')&&(document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all');
@@ -2707,6 +2707,12 @@ document.getElementById('representative-form')?.addEventListener('submit',async 
   const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))});
   if(r.ok){e.target.reset();loadRepresentatives();}
 });
+async function loadOfficialNews(){try{const r=await authF('/api/admin/news');const data=await r.json();const el=document.getElementById('official-news-list');if(el)el.textContent=(data.news||[]).map(x=>x.title).join(' · ');}catch(e){}}
+
+function toggleFieldPassword(fieldId,button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
+function installPasswordVisibilityControls(){['ns-pw','tg-token','cred-current','cred-new'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.visibilityInstalled){const b=document.createElement('button');b.type='button';b.title='نمایش رمز';b.innerHTML='<i class="ti ti-eye"></i>';b.onclick=()=>toggleFieldPassword(id,b);el.insertAdjacentElement('afterend',b);el.dataset.visibilityInstalled='1';}});}
+async function loadRepresentatives(){try{const r=await authF('/api/representatives');const data=await r.json();const el=document.getElementById('representatives-list');if(el)el.textContent=(data.representatives||[]).map(x=>x.name).join(' · ')||'نماینده‌ای ثبت نشده است';}catch(e){}}
+document.getElementById('representative-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=new FormData(e.target);const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))});if(r.ok){e.target.reset();loadRepresentatives();}});
 async function loadOfficialNews(){try{const r=await authF('/api/admin/news');const data=await r.json();const el=document.getElementById('official-news-list');if(el)el.textContent=(data.news||[]).map(x=>x.title).join(' · ');}catch(e){}}
 </script>
 
@@ -2736,6 +2742,16 @@ async function loadOfficialNews(){try{const r=await authF('/api/admin/news');con
 <section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
 <section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
 <section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><pre id="inbounds-list">برای مشاهده وضعیت، هسته Xray را اجرا کنید.</pre></section>
+
+<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
+ <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD</div><div>مالک رسمی تیم: آقا محمد</div>
+</div>
+<nav class="pomp-contact-links"><a href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn" target="_blank">WhatsApp</a><a href="https://t.me/NovaTunneli" target="_blank">Telegram</a><a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank">GitHub</a></nav>
+<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ از درگاه پرداخت امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
+<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
+<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
+<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
+<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><p>Xray Core را داخل کانتینر نصب و مدیریت می‌کند</p><div>VLESS · WebSocket | VMess / WS | Trojan · WebSocket | XHTTP · packet-up | XHTTP · stream-up</div><pre id="inbounds-list"></pre></section>
 </body></html>"""
 
 
