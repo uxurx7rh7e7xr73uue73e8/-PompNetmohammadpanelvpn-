@@ -46,6 +46,7 @@ DATA_FILE = DATA_DIR / "pompnet_mohammad_state.json"
 SECRET_FILE = DATA_DIR / "pompnet_mohammad_secret.key"
 LEGACY_DATA_FILE = DATA_DIR / "technamooz_state.json"
 LEGACY_SECRET_FILE = DATA_DIR / "technamooz_secret.key"
+INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
 SAVE_LOCK = asyncio.Lock()
 
 
@@ -111,6 +112,10 @@ async def load_state():
             BOT_SETTINGS.update(data.get("telegram", {}))
             REPRESENTATIVES.update(data.get("representatives", {}))
             NEWS.update(data.get("news", {}))
+            if isinstance(data.get("support_info"), dict):
+                SUPPORT_INFO.update(data["support_info"])
+            REPRESENTATIVES.update(data.get("representatives", {}))
+            NEWS.update(data.get("news", {}))
             SUPPORT_INFO.update(data.get("support_info", {}))
             ADMIN_SETUP_COMPLETED = bool(data.get("admin_setup_completed", ADMIN_SETUP_COMPLETED))
 
@@ -143,6 +148,10 @@ async def save_state():
                 "news": dict(NEWS),
                 "support_info": {"cardholder": SUPPORT_INFO.get("cardholder", "آقای محمدی"), "card_number": ""},
                 "telegram": {**dict(BOT_SETTINGS), "token": ""},
+                "representatives": dict(REPRESENTATIVES),
+                "news": dict(NEWS),
+                "support_info": {**dict(SUPPORT_INFO), "card_number": ""},
+                "admin_setup_completed": bool(ADMIN_SETUP_COMPLETED),
                 "saved_at": datetime.now().isoformat(),
             }
             tmp = DATA_FILE.with_suffix(".tmp")
@@ -269,6 +278,10 @@ REPRESENTATIVES: dict[str, dict] = {}
 REP_SESSIONS: dict[str, tuple[str, float]] = {}
 REP_SESSION_COOKIE = "pompnet_rep_session"
 TELEGRAM_TOKEN_FILE = DATA_DIR / "telegram_bot_token.txt"
+
+def _get_support_card_number() -> str:
+    # Card details are deliberately never exposed or exported by this build.
+    return ""
 
 LOGIN_CAPTCHAS: dict[str, tuple[str, float]] = {}
 BOT_SETTINGS = {
@@ -1022,7 +1035,10 @@ async def download_backup(_=Depends(require_auth)):
             "exported_at": datetime.now().isoformat(),
             "links": dict(LINKS),
             "subs": dict(SUBS),
-            "telegram": dict(BOT_SETTINGS),
+            "telegram": {**dict(BOT_SETTINGS), "token": ""},
+            "representatives": dict(REPRESENTATIVES),
+            "news": dict(NEWS),
+            "support_info": {**dict(SUPPORT_INFO), "card_number": ""},
             "author": "POMP NET MOHAMMAD",
         }
     content = json.dumps(data, ensure_ascii=False, indent=2)
@@ -1039,6 +1055,8 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
     body = await request.json()
     new_links = body.get("links", {})
     new_subs = body.get("subs", {})
+    new_representatives = body.get("representatives", {})
+    new_news = body.get("news", {})
     if not isinstance(new_links, dict):
         raise HTTPException(status_code=400, detail="فرمت فایل بکاپ نامعتبر است")
 
@@ -1047,6 +1065,12 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
         LINKS.update(new_links)
         SUBS.clear()
         SUBS.update(new_subs)
+        REPRESENTATIVES.clear()
+        if isinstance(new_representatives, dict):
+            REPRESENTATIVES.update(new_representatives)
+        NEWS.clear()
+        if isinstance(new_news, dict):
+            NEWS.update(new_news)
         if "telegram" in body and isinstance(body["telegram"], dict):
             imported_telegram = dict(body["telegram"])
             imported_telegram.pop("token", None)
@@ -1054,7 +1078,7 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
 
     await save_state()
     log_activity("restore", f"بکاپ بازیابی شد: {len(LINKS)} کانفیگ و {len(SUBS)} گروه", "ok")
-    return {"ok": True, "links_restored": len(LINKS), "subs_restored": len(SUBS)}
+    return {"ok": True, "links_restored": len(LINKS), "subs_restored": len(SUBS), "representatives_restored": len(REPRESENTATIVES), "news_restored": False, "support_card_restored": False}
 
 
 # ── Subscriptions ─────────────────────────────────────────────────────────────
@@ -1273,7 +1297,14 @@ async def telegram_settings(request: Request, _=Depends(require_auth)):
     body = await request.json()
     token = str(body.get("token", "")).strip()
     admin_ids = str(body.get("admin_ids", "")).strip()
-    BOT_SETTINGS["token"] = token
+    if token:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        TELEGRAM_TOKEN_FILE.write_text(token, encoding="utf-8")
+        os.chmod(TELEGRAM_TOKEN_FILE, 0o600)
+        BOT_SETTINGS["token"] = token
+    else:
+        token = TELEGRAM_TOKEN_FILE.read_text(encoding="utf-8").strip() if TELEGRAM_TOKEN_FILE.exists() else BOT_SETTINGS.get("token", "")
+        BOT_SETTINGS["token"] = token
     BOT_SETTINGS["admin_ids"] = admin_ids
     BOT_SETTINGS["enabled"] = bool(token)
     await save_state()
@@ -1389,7 +1420,11 @@ async def make_link(
     else:
         final_speed_bytes = parse_speed_to_bytes(speed_limit_value, speed_limit_unit) if speed_limit_value > 0 else 0
 
-    proto = protocol if protocol in PROTOCOLS else DEFAULT_PROTOCOL
+    if protocol not in PROTOCOLS:
+        raise HTTPException(status_code=400, detail="پروتکل پیاده‌سازی نشده است")
+    proto = protocol
+    if port is not None and not (MIN_PORT <= int(port) <= MAX_PORT):
+        raise HTTPException(status_code=400, detail="پورت باید بین 1 و 65535 باشد")
     fp = (fingerprint or DEFAULT_FINGERPRINT).strip()
     if fp not in FINGERPRINTS:
         fp = DEFAULT_FINGERPRINT
@@ -1403,6 +1438,7 @@ async def make_link(
         "expires_at": final_expires_at,
         "note": note,
         "sub_id": sub_id,
+        "owner_rep_id": (SUBS.get(sub_id, {}).get("owner_rep_id") if sub_id else None),
         "protocol": proto,
         "fingerprint": fp,
         "alpn": (alpn or "").strip(),
@@ -1534,9 +1570,10 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
             days = float(body["expires_days"] or 0)
             link["expires_at"] = (now_ir() + timedelta(days=days)).isoformat() if days > 0 else None
         if "protocol" in body:
-            proto = body["protocol"]
-            if proto in PROTOCOLS:
-                link["protocol"] = proto
+            proto = str(body["protocol"])
+            if proto not in PROTOCOLS:
+                raise HTTPException(status_code=400, detail="پروتکل پیاده‌سازی نشده است")
+            link["protocol"] = proto
         if "fingerprint" in body:
             fp = str(body["fingerprint"]).strip()
             if fp in FINGERPRINTS:
@@ -1544,7 +1581,10 @@ async def update_link(uid: str, request: Request, _=Depends(require_auth)):
         if "alpn" in body:
             link["alpn"] = str(body["alpn"]).strip()
         if "port" in body:
-            link["port"] = int(body["port"] or DEFAULT_PORT)
+            new_port = int(body["port"] or DEFAULT_PORT)
+            if not (MIN_PORT <= new_port <= MAX_PORT):
+                raise HTTPException(status_code=400, detail="پورت نامعتبر است")
+            link["port"] = new_port
         if "ip_limit" in body:
             link["ip_limit"] = max(0, int(body["ip_limit"] or 0))
         if "speed_limit_value" in body:
@@ -1811,7 +1851,6 @@ async def initialize_admin(request: Request):
     AUTH["username"] = username
     AUTH["password_hash"] = hash_password(password)
     ADMIN_SETUP_COMPLETED = True
-    INITIAL_CREDENTIALS_FILE = DATA_DIR / "INITIAL_ADMIN_CREDENTIALS.txt"
     try:
         INITIAL_CREDENTIALS_FILE.unlink(missing_ok=True)
     except Exception:
