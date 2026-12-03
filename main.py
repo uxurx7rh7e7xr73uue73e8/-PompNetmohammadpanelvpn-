@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 
@@ -2173,11 +2173,11 @@ app.add_api_websocket_route("/ws/{uuid}", websocket_tunnel)
 app.add_api_websocket_route("/trojan/{uuid}", websocket_tunnel)
 
 
-async def _xray_vless_bridge(ws: Request, uid: str):
+async def _xray_vless_bridge(ws: WebSocket, uid: str):
     return await websocket_tunnel(ws, uid)
 
 
-async def _xray_trojan_bridge(ws: Request, uid: str):
+async def _xray_trojan_bridge(ws: WebSocket, uid: str):
     return await websocket_tunnel(ws, uid)
 
 
