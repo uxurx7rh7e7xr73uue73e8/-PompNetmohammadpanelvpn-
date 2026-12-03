@@ -961,6 +961,9 @@ async def runtime_capabilities() -> dict:
         "tuic_public_port": tuic_public_port,
         "udp_engine_installed": bool(singbox_status.get("installed")),
         "external_connectivity_verified": False,
+        "handlers": {"vless-ws": True, "trojan-ws": True, "xhttp": True},
+        "xray_core": bool(xray_status.get("running")),
+        "extended_protocols": False,
         "xray": xray_status,
         "singbox": singbox_status,
         "vless-ws": any(x.get("tag") == "pompnet-vless-ws" for x in xray_inventory),
@@ -1078,6 +1081,12 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
 @app.get("/sub/{uuid}/clash")
 @app.get("/sub/{uuid}/singbox")
 async def subscription_single(uuid: str, request: Request):
+    if "text/html" in request.headers.get("accept", "").lower() and not request.url.path.endswith(("/clash", "/singbox")):
+        async with LINKS_LOCK:
+            exists = uuid in LINKS
+        if not exists:
+            raise HTTPException(status_code=404, detail="Config not found")
+        return RedirectResponse(url=f"/portal/{uuid}", status_code=307)
     async with LINKS_LOCK:
         link = LINKS.get(uuid)
     if not link or not is_link_allowed(link):
@@ -1111,6 +1120,7 @@ async def subscription_single(uuid: str, request: Request):
         "profile-update-interval": "12",
         "Subscription-UserInfo": f"upload={used}; download=0; total={total}; expire={exp_ts}",
     }
+    headers.update({"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0", "Pragma": "no-cache", "Expires": "0"})
     return Response(content=b64, media_type="text/plain", headers=headers)
 
 
@@ -1738,6 +1748,15 @@ async def assign_link_to_sub(sub_id: str, request: Request, _=Depends(require_au
 
 
 # ── Subscriber Public Page (/p/{uuid_key}) ────────────────────────────────────
+@app.get("/portal/{uuid}", response_class=HTMLResponse)
+async def single_public_portal(uuid: str):
+    async with LINKS_LOCK:
+        if uuid not in LINKS:
+            raise HTTPException(status_code=404, detail="اشتراک یافت نشد")
+    from pages import get_public_page_html
+    return HTMLResponse(content=get_public_page_html(uuid))
+
+
 @app.get("/p/{uuid_key}", response_class=HTMLResponse)
 async def public_sub_page(uuid_key: str, request: Request):
     from pages import get_public_page_html
@@ -1747,6 +1766,29 @@ async def public_sub_page(uuid_key: str, request: Request):
 @app.get("/api/public/sub/{uuid_key}")
 async def public_sub_data(uuid_key: str, request: Request):
     pw = request.query_params.get("p", request.query_params.get("pw", ""))
+    async with LINKS_LOCK:
+        single_link = LINKS.get(uuid_key)
+    if single_link:
+        host = get_host(request)
+        used = int(single_link.get("used_bytes", 0) or 0)
+        limit = int(single_link.get("limit_bytes", 0) or 0)
+        expired = is_link_expired(single_link)
+        active = bool(single_link.get("active", True)) and not expired
+        item = {
+            "label": single_link.get("label", "POMP NET MOHAMMAD"),
+            "protocol": single_link.get("protocol", DEFAULT_PROTOCOL),
+            "vless_link": vless_link_for_link(single_link, uuid_key, host) if active else "",
+            "sub_url": f"https://{host}:443/sub/{uuid_key}",
+            "active": active, "expired": expired, "used_bytes": used,
+            "limit_bytes": limit, "used_fmt": fmt_bytes(used),
+            "connections": sum(1 for x in connections.values() if x.get("uuid") == uuid_key),
+        }
+        return {
+            "locked": False, "is_single": True, "name": item["label"],
+            "desc": "", "links": [item], "total_used": used, "total_limit": limit,
+            "total_used_fmt": fmt_bytes(used), "active_connections": item["connections"],
+            "sub_url": item["sub_url"],
+        }
     async with SUBS_LOCK:
         sub = next((s for s in SUBS.values() if s.get("uuid_key") == uuid_key), None)
     if not sub:
