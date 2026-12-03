@@ -470,10 +470,10 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <p>دسترسی اختصاصی مدیر</p>
         <button type="button" id="enter-panel-btn" class="submit-btn" onclick="document.getElementById('welcome-screen').hidden=true">ورود به پنل</button>
         <form id="setup-form">
-          <label>رمز راه‌اندازی اولیه</label><input id="bootstrap-password" type="password" autocomplete="off">
+          <label>رمز راه‌اندازی اولیه</label><input id="bootstrap-password" type="password" autocomplete="off"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('bootstrap-password',this)"><i class="ti ti-eye"></i></button>
           <label>نام کاربری مدیر</label><input id="setup-username" type="text" value="">
-          <label>رمز جدید</label><input id="setup-password" type="password">
-          <label>تکرار رمز جدید</label><input id="setup-password-confirm" type="password">
+          <label>رمز جدید</label><input id="setup-password" type="password"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('setup-password',this)"><i class="ti ti-eye"></i></button>
+          <label>تکرار رمز جدید</label><input id="setup-password-confirm" type="password"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('setup-password-confirm',this)"><i class="ti ti-eye"></i></button>
           <button type="submit">تکمیل راه‌اندازی امن</button>
         </form>
       </section>
@@ -490,7 +490,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <label class="field-label" id="i18n-pass-label">Password</label>
           <div class="input-wrapper">
             <input type="password" id="password" value="" required autocomplete="current-password">
-            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()">
+            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" title="نمایش رمز">
               <i class="ti ti-eye" id="pw-eye-icon"></i>
             </button>
           </div>
@@ -628,6 +628,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       }
     }
 
+    function toggleFieldPassword(fieldId,button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
     document.getElementById('setup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const bootstrap_password=document.getElementById('bootstrap-password').value;
@@ -2429,7 +2430,13 @@ function toggleLrow(uuid,el){
   updateLmodalCount();
 }
 function lmodalSelectAll(state){
-  lmodalLinks.forEach(l=>{if(state)lmodalInSub.add(l.uuid);else lmodalInSub.delete(l.uuid)});
+  if(state){
+    const remaining = Math.max(0, 500 - lmodalInSub.size);
+    const additions = lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid)).slice(0,remaining);
+    additions.forEach(l=>lmodalInSub.add(l.uuid));
+  }else{
+    lmodalLinks.forEach(l=>lmodalInSub.delete(l.uuid));
+  }
   renderLmodalList(lmodalLinks);
 }
 function updateLmodalCount(){
@@ -3205,5 +3212,15 @@ async function init(){{
 
 init();
 </script>
+
+<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
+  <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</div>
+</div>
+<section data-pg="telegram" id="pg-telegram" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت ربات تلگرام</h3><input id="tg-token" type="password" placeholder="توکن ربات"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button><div id="telegram-status"></div></section>
+<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
+<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
+<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
+<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
+<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><pre id="inbounds-list">برای مشاهده وضعیت، هسته Xray را اجرا کنید.</pre></section>
 </body></html>"""
 
