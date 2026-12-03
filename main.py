@@ -2428,11 +2428,11 @@ async def login_page(request: Request):
     if await is_valid_session(request.cookies.get(SESSION_COOKIE)):
         return RedirectResponse(url="/dashboard")
 
-    from pages import LOGIN_HTML
+    from pages import LOGIN_HTML, POMP_LOGO_URI
     captcha = await get_captcha()
     cid = captcha["captcha_id"]
     image = captcha["captcha_image"]
-    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "").replace("__LOGIN_HIDDEN__", " hidden" if not ADMIN_SETUP_COMPLETED else "")
+    html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", " hidden" if ADMIN_SETUP_COMPLETED else "") .replace("__LOGIN_HIDDEN__", " hidden" if not ADMIN_SETUP_COMPLETED else "").replace("__POMP_LOGO_URI__", POMP_LOGO_URI)
     return HTMLResponse(content=html)
 
 
@@ -2440,8 +2440,8 @@ async def login_page(request: Request):
 async def dashboard(request: Request):
     if not await is_valid_session(request.cookies.get(SESSION_COOKIE)):
         return RedirectResponse(url="/login")
-    from pages import DASHBOARD_HTML
-    return HTMLResponse(content=DASHBOARD_HTML)
+    from pages import DASHBOARD_HTML, POMP_LOGO_URI
+    return HTMLResponse(content=DASHBOARD_HTML.replace("__POMP_LOGO_URI__", POMP_LOGO_URI))
 
 
 # ── WebSocket & XHTTP Route Mounting ──────────────────────────────────────────
