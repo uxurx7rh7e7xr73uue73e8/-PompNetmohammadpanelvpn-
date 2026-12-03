@@ -493,7 +493,7 @@ async def _handle_message(msg: dict):
                     await _send(
                         chat_id,
                         f"✅ <b>احراز هویت موفقیت‌آمیز بود!</b>\n"
-                        f"شما به عنوان ادمین مجاز پنل Technamooz ثبت شدید.\n"
+                        f"شما به عنوان ادمین مجاز پنل POMP NET MOHAMMAD ثبت شدید.\n"
                         f"🆔 شناسه شما: <code>{chat_id}</code>\n\n"
                         f"از منوی زیر برای مدیریت سرور استفاده کنید:",
                         _main_menu_kb(),
@@ -513,7 +513,7 @@ async def _handle_message(msg: dict):
 
         await _send(
             chat_id,
-            f"⛔ <b>عدم دسترسی به پنل Technamooz</b>\n\n"
+            f"⛔ <b>عدم دسترسی به پنل POMP NET MOHAMMAD</b>\n\n"
             f"🆔 شناسه تلگرام شما:\n<code>{chat_id}</code>\n\n"
             f"🔑 <b>اتصال سریع:</b>\n"
             f"برای دسترسی فوری، دستور زیر را به همراه رمز ورود به پنل ارسال کنید:\n"
@@ -524,7 +524,7 @@ async def _handle_message(msg: dict):
 
     if text in ("/start", "/menu"):
         _pending.pop(chat_id, None)
-        await _send(chat_id, "👋 به ربات مدیریت Technamooz Panel خوش اومدی.\nاز دکمه‌های زیر برای مدیریت کانفیگ‌ها استفاده کن:", _main_menu_kb())
+        await _send(chat_id, "👋 به ربات مدیریت POMP NET MOHAMMAD خوش اومدی.\nاز دکمه‌های زیر برای مدیریت کانفیگ‌ها استفاده کن:", _main_menu_kb())
         return
 
     if text == "/cancel":
@@ -637,7 +637,7 @@ async def _format_system_status():
     active_conns = len(connections)
 
     txt = (
-        "📊 <b>وضعیت زنده سرور و سیستم Technamooz</b>\n\n"
+        "📊 <b>وضعیت زنده سرور و سیستم POMP NET MOHAMMAD</b>\n\n"
         f"⏱ <b>مدت زمان روشن بودن سرور (Uptime):</b> <code>{uptime()}</code>\n"
         f"👥 <b>اتصالات آنلاین هم‌زمان:</b> <code>{active_conns}</code> اتصال\n"
         f"📦 <b>کل ترافیک مصرف‌شده سرور:</b> <code>{fmt_bytes(server_total_bytes)}</code>\n"
@@ -666,7 +666,7 @@ async def _handle_callback(cb: dict):
 
     if data == "menu":
         _pending.pop(chat_id, None)
-        await _edit(chat_id, message_id, "منوی مدیریت Technamooz Panel:", _main_menu_kb())
+        await _edit(chat_id, message_id, "منوی مدیریت POMP NET MOHAMMAD:", _main_menu_kb())
         return
 
     if data == "sysstatus":
@@ -815,7 +815,7 @@ async def _handle_callback(cb: dict):
         wdata = pending["data"]
 
         if data == "w:skip:label" and step == "label":
-            wdata["label"] = f"کانفیگ Technamooz {len(LINKS)+1}"
+            wdata["label"] = f"کانفیگ POMP NET MOHAMMAD {len(LINKS)+1}"
             pending["step"] = "protocol"
             await _edit(chat_id, message_id, _wizard_prompt("protocol", wdata), _wizard_protocol_kb())
             return
@@ -911,7 +911,7 @@ async def _handle_callback(cb: dict):
             try:
                 expires_days = float(wdata.get("expires_days", 0) or 0)
                 expires_at = (datetime.now() + timedelta(days=expires_days)).isoformat() if expires_days > 0 else None
-                label_val = (wdata.get("label") or f"کانفیگ Technamooz {len(LINKS)+1}").strip()
+                label_val = (wdata.get("label") or f"کانفیگ POMP NET MOHAMMAD {len(LINKS)+1}").strip()
                 uid, link = await make_link(
                     label=label_val,
                     limit_bytes=int(wdata.get("limit_bytes", 0) or 0),
