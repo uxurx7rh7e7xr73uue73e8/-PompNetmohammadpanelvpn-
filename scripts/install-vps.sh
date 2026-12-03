@@ -8,6 +8,8 @@ ENV_DIR="/etc/pompnet-technamooz"
 ENV_FILE="$ENV_DIR/panel.env"
 DATA_DIR="/var/lib/pompnet-technamooz"
 SERVICE="pompnet-technamooz"
+CREDENTIALS_FILE="/root/POMP_NET_TECHNAMOOZ_ADMIN.txt"
+NEW_CREDENTIALS=false
 trap 'echo "[POMP NET] نصب متوقف شد؛ خطای بالا را بررسی کن." >&2' ERR
 
 [[ "$EUID" -eq 0 ]] || { echo "با root اجرا کن." >&2; exit 1; }
@@ -68,6 +70,7 @@ install -d -m 0750 "$ENV_DIR"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   ADMIN_PASSWORD="$(openssl rand -hex 24)"
+  NEW_CREDENTIALS=true
   cat > "$ENV_FILE" <<EOF
 ADMIN_USERNAME=$ADMIN_USERNAME
 ADMIN_PASSWORD=$ADMIN_PASSWORD
@@ -77,6 +80,8 @@ TRUST_PROXY_HEADERS=true
 ALLOWED_PUBLIC_HOSTS=$PANEL_DOMAIN
 EOF
   chmod 600 "$ENV_FILE"
+  printf "Panel URL: https://%s/login\\nUsername: %s\\nPassword: %s\\n" "$PANEL_DOMAIN" "$ADMIN_USERNAME" "$ADMIN_PASSWORD" > "$CREDENTIALS_FILE"
+  chmod 600 "$CREDENTIALS_FILE"
 else
   chmod 600 "$ENV_FILE"
   echo "فایل تنظیمات موجود حفظ شد؛ مقادیر ورود/رمز موجود بازنویسی نمی‌شوند."
@@ -117,12 +122,37 @@ ReadWritePaths=$DATA_DIR
 WantedBy=multi-user.target
 EOF
 
-cat > /etc/caddy/Caddyfile <<EOF
+CADDYFILE="/etc/caddy/Caddyfile"
+CADDY_BACKUP=""
+if [[ -s "$CADDYFILE" ]]; then
+  if grep -Fq "$PANEL_DOMAIN" "$CADDYFILE"; then
+    echo "دامنه $PANEL_DOMAIN از قبل در Caddyfile تعریف شده؛ برای جلوگیری از تداخل، نصب متوقف شد." >&2
+    exit 1
+  fi
+  CADDY_BACKUP="$CADDYFILE.pompnet-backup.$(date +%Y%m%d%H%M%S)"
+  cp -a "$CADDYFILE" "$CADDY_BACKUP"
+  cat >> "$CADDYFILE" <<EOF
+
+# POMP NET upstream Technamooz panel
 $PANEL_DOMAIN {
   encode zstd gzip
   reverse_proxy 127.0.0.1:8000
 }
 EOF
+else
+  cat > "$CADDYFILE" <<EOF
+$PANEL_DOMAIN {
+  encode zstd gzip
+  reverse_proxy 127.0.0.1:8000
+}
+EOF
+fi
+
+if ! caddy validate --config "$CADDYFILE"; then
+  [[ -n "$CADDY_BACKUP" ]] && cp -a "$CADDY_BACKUP" "$CADDYFILE"
+  echo "اعتبارسنجی Caddy ناموفق بود؛ پیکربندی قبلی حفظ/بازیابی شد." >&2
+  exit 1
+fi
 
 systemctl daemon-reload
 systemctl enable --now "$SERVICE"
@@ -155,6 +185,11 @@ echo "پنل: https://$PANEL_DOMAIN/login"
 echo "Health محلی: http://127.0.0.1:8000/health"
 echo "داده‌های ماندگار: $DATA_DIR"
 echo "تنظیمات و رمز مدیر: $ENV_FILE (فقط root)"
+if [[ "$NEW_CREDENTIALS" == true ]]; then
+  echo "اطلاعات ورود اولیه در $CREDENTIALS_FILE ذخیره شد (فقط root؛ آن را امن نگه دار)."
+else
+  echo "اطلاعات ورود قبلی حفظ شده؛ رمز جدید ساخته نشده است."
+fi
 echo "وضعیت HTTPS عمومی را پس از صدور گواهی با این دستور بررسی کن:"
 echo "curl -fsS https://$PANEL_DOMAIN/health"
 echo "وضعیت سرویس: systemctl status $SERVICE caddy"
