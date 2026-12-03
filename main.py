@@ -700,37 +700,39 @@ async def set_link_active(uid: str, active: bool) -> dict | None:
 def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, profile_name: str = "POMP NET MOHAMMAD") -> str:
     proxies_yaml, proxy_names = [], []
     for uid, link in links_list:
-        proto = link.get("protocol", DEFAULT_PROTOCOL)
+        proto = link.get("protocol", "vless-ws")
         name = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         proxy_names.append(name)
         server = (link.get("clean_ip") or "").strip() or host
-        port = int(link.get("port") or DEFAULT_PORT)
         fp = link.get("fingerprint") or "chrome"
         if proto == "hysteria2":
-            block = f'''  - name: "{name}"
+            port = _env_int("HYSTERIA2_PUBLIC_PORT", 443)
+            proxies_yaml.append(f'''  - name: "{name}"
     type: hysteria2
     server: {server}
-    port: {_env_int("HYSTERIA2_PUBLIC_PORT", 443)}
+    port: {port}
     password: "{uid}"
     sni: {host}
-    skip-cert-verify: false'''
+    alpn: [h3]
+    skip-cert-verify: false''')
         elif proto == "tuic":
-            block = f'''  - name: "{name}"
+            port = _env_int("TUIC_PUBLIC_PORT", 8445)
+            proxies_yaml.append(f'''  - name: "{name}"
     type: tuic
     server: {server}
-    port: {_env_int("TUIC_PUBLIC_PORT", 8445)}
+    port: {port}
     uuid: "{uid}"
     password: "{uid}"
-    sni: {host}
     congestion-controller: bbr
     udp-relay-mode: native
-    alpn:
-      - h3'''
+    sni: {host}
+    alpn: [h3]
+    skip-cert-verify: false''')
         elif proto == "trojan-ws":
-            block = f'''  - name: "{name}"
+            proxies_yaml.append(f'''  - name: "{name}"
     type: trojan
     server: {server}
-    port: {port}
+    port: {link.get("port") or 443}
     password: "{uid}"
     udp: true
     sni: {host}
@@ -739,12 +741,12 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     ws-opts:
       path: "/xray/trojan/{uid}"
       headers:
-        Host: {host}'''
+        Host: {host}''')
         elif proto == "vmess-ws":
-            block = f'''  - name: "{name}"
+            proxies_yaml.append(f'''  - name: "{name}"
     type: vmess
     server: {server}
-    port: {port}
+    port: {link.get("port") or 443}
     uuid: "{uid}"
     alterId: 0
     cipher: auto
@@ -754,50 +756,54 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     ws-opts:
       path: "/xray/vmess"
       headers:
-        Host: {host}'''
+        Host: {host}''')
         elif proto == "vless-grpc":
-            block = f'''  - name: "{name}"
+            service = os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc")
+            proxies_yaml.append(f'''  - name: "{name}"
     type: vless
     server: {server}
-    port: {port}
+    port: {link.get("port") or 443}
     uuid: "{uid}"
     tls: true
     servername: {host}
     network: grpc
     grpc-opts:
-      grpc-service-name: {os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc")}'''
+      grpc-service-name: {service}''')
         elif proto == "vless-reality":
-            block = f'''  - name: "{name}"
-    type: vless
-    server: {server}
-    port: {_env_int("REALITY_PUBLIC_PORT", 8443)}
-    uuid: "{uid}"
-    tls: true
-    servername: {os.environ.get("REALITY_SERVER_NAME", host)}
-    client-fingerprint: {fp}
-    flow: xtls-rprx-vision
-    reality-opts:
-      public-key: {os.environ.get("REALITY_PUBLIC_KEY", "")}
-      short-id: {os.environ.get("REALITY_SHORT_ID", "")}'''
-        elif proto in ("xhttp-packet-up", "xhttp-stream-up"):
-            mode = proto.replace("xhttp-", "")
-            block = f'''  - name: "{name}"
+            pub = os.environ.get("REALITY_PUBLIC_KEY", "").strip()
+            sid = os.environ.get("REALITY_SHORT_ID", "").strip()
+            sni = os.environ.get("REALITY_SERVER_NAME", host).strip()
+            port = _env_int("REALITY_PUBLIC_PORT", 8443)
+            proxies_yaml.append(f'''  - name: "{name}"
     type: vless
     server: {server}
     port: {port}
+    uuid: "{uid}"
+    network: tcp
+    tls: true
+    servername: {sni}
+    reality-opts:
+      public-key: "{pub}"
+      short-id: "{sid}"''')
+        elif proto in {"xhttp-packet-up", "xhttp-stream-up"}:
+            mode = proto.replace("xhttp-", "")
+            proxies_yaml.append(f'''  - name: "{name}"
+    type: vless
+    server: {server}
+    port: {link.get("port") or 443}
     uuid: "{uid}"
     udp: true
     tls: true
-    servername: {host}
+    sni: {host}
     client-fingerprint: {fp}
     network: xhttp
     xhttp-opts:
-      path: "/xhttp-{mode}"'''
+      path: "/xhttp-{mode}"''')
         else:
-            block = f'''  - name: "{name}"
+            proxies_yaml.append(f'''  - name: "{name}"
     type: vless
     server: {server}
-    port: {port}
+    port: {link.get("port") or 443}
     uuid: "{uid}"
     udp: true
     tls: true
@@ -807,12 +813,10 @@ def generate_clash_meta_yaml(links_list: list[tuple[str, dict]], host: str, prof
     ws-opts:
       path: "/xray/vless/{uid}"
       headers:
-        Host: {host}'''
-        proxies_yaml.append(block)
+        Host: {host}''')
     proxies_str = "\n".join(proxies_yaml) if proxies_yaml else "  []"
-    quoted_names = "\n".join(f'      - "{n}"' for n in proxy_names)
-    return f"""# Generated by POMP NET MOHAMMAD v1.0.0.0 stable
-# Community: https://t.me/NovaTunneli | Website: https://github.com/uxurx7rh7e7xr73uue73e8
+    quoted_names = "\n".join(f"      - \"{n}\"" for n in proxy_names)
+    return f"""# Generated by POMP NET MOHAMMAD
 port: 7890
 socks-port: 7891
 allow-lan: true
@@ -851,55 +855,58 @@ rules:
 def generate_singbox_json(links_list: list[tuple[str, dict]], host: str) -> dict:
     outbounds, tags = [], []
     for uid, link in links_list:
-        proto = link.get("protocol", DEFAULT_PROTOCOL)
+        proto = link.get("protocol", "vless-ws")
         tag = f"POMP NET MOHAMMAD - {link.get('label', 'Node')} ({proto})"
         server = (link.get("clean_ip") or "").strip() or host
-        port = int(link.get("port") or DEFAULT_PORT)
-        fp = link.get("fingerprint") or "chrome"
-        outbound = {"tag": tag, "server": server}
-        if proto == "hysteria2":
-            outbound.update({"type": "hysteria2", "server_port": _env_int("HYSTERIA2_PUBLIC_PORT", 443),
-                             "password": uid, "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]}})
-        elif proto == "tuic":
-            outbound.update({"type": "tuic", "server_port": _env_int("TUIC_PUBLIC_PORT", 8445),
-                             "uuid": uid, "password": uid, "congestion_control": "bbr",
-                             "tls": {"enabled": True, "server_name": host, "alpn": ["h3"]}})
-        elif proto == "trojan-ws":
-            outbound.update({"type": "trojan", "server_port": port, "password": uid,
-                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
-                             "transport": {"type": "ws", "path": f"/xray/trojan/{uid}", "headers": {"Host": host}}})
-        elif proto == "vmess-ws":
-            outbound.update({"type": "vmess", "server_port": port, "uuid": uid, "security": "auto",
-                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
-                             "transport": {"type": "ws", "path": "/xray/vmess", "headers": {"Host": host}}})
-        elif proto == "vless-grpc":
-            outbound.update({"type": "vless", "server_port": port, "uuid": uid,
-                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
-                             "transport": {"type": "grpc", "service_name": os.environ.get("GRPC_SERVICE_NAME", "pompnet-grpc")}})
-        elif proto == "vless-reality":
-            outbound.update({"type": "vless", "server_port": _env_int("REALITY_PUBLIC_PORT", 8443), "uuid": uid,
-                             "flow": "xtls-rprx-vision",
-                             "tls": {"enabled": True, "server_name": os.environ.get("REALITY_SERVER_NAME", host),
-                                     "reality": {"enabled": True, "public_key": os.environ.get("REALITY_PUBLIC_KEY", ""),
-                                                 "short_id": os.environ.get("REALITY_SHORT_ID", "")},
-                                     "utls": {"enabled": True, "fingerprint": fp}}})
-        elif proto in ("xhttp-packet-up", "xhttp-stream-up"):
-            # Omit unsupported XHTTP mapping instead of silently exporting it as another transport.
-            continue
-        else:
-            outbound.update({"type": "vless", "server_port": port, "uuid": uid,
-                             "tls": {"enabled": True, "server_name": host, "utls": {"enabled": True, "fingerprint": fp}},
-                             "transport": {"type": "ws", "path": f"/xray/vless/{uid}", "headers": {"Host": host}}})
-        outbounds.append(outbound)
         tags.append(tag)
-    return {
-        "version": 1,
-        "outbounds": [{"type": "selector", "tag": "select", "outbounds": ["auto"] + tags},
-                      {"type": "urltest", "tag": "auto", "outbounds": tags,
-                       "url": "https://www.gstatic.com/generate_204", "interval": "3m"}]
-                     + outbounds + [{"type": "direct", "tag": "direct"}],
-        "route": {"rules": [{"geoip": ["ir"], "outbound": "direct"}, {"geosite": ["ir"], "outbound": "direct"}]},
-    }
+        port = link.get("port") or 443
+        fp = link.get("fingerprint") or "chrome"
+        if proto == "hysteria2":
+            outbounds.append({"type":"hysteria2","tag":tag,"server":server,
+                "server_port":_env_int("HYSTERIA2_PUBLIC_PORT",443),"password":uid,
+                "tls":{"enabled":True,"server_name":host,"alpn":["h3"]}})
+            continue
+        if proto == "tuic":
+            outbounds.append({"type":"tuic","tag":tag,"server":server,
+                "server_port":_env_int("TUIC_PUBLIC_PORT",8445),"uuid":uid,"password":uid,
+                "congestion_control":"bbr","udp_relay_mode":"native",
+                "tls":{"enabled":True,"server_name":host,"alpn":["h3"]}})
+            continue
+        if proto in {"xhttp-packet-up","xhttp-stream-up"}:
+            continue
+        tls = {"enabled": True, "server_name": host,
+               "utls": {"enabled": True, "fingerprint": fp}}
+        if proto == "vless-reality":
+            tls["server_name"] = os.environ.get("REALITY_SERVER_NAME", host)
+            tls["reality"] = {"enabled": True,
+                "public_key": os.environ.get("REALITY_PUBLIC_KEY", ""),
+                "short_id": os.environ.get("REALITY_SHORT_ID", "")}
+        if proto == "trojan-ws":
+            outbounds.append({"type":"trojan","tag":tag,"server":server,"server_port":port,
+                "password":uid,"tls":tls,"transport":{"type":"ws","path":f"/xray/trojan/{uid}",
+                "headers":{"Host":host}}})
+            continue
+        if proto == "vmess-ws":
+            outbounds.append({"type":"vmess","tag":tag,"server":server,"server_port":port,
+                "uuid":uid,"security":"auto","tls":tls,"transport":{"type":"ws",
+                "path":"/xray/vmess","headers":{"Host":host}}})
+            continue
+        if proto == "vless-grpc":
+            outbounds.append({"type":"vless","tag":tag,"server":server,"server_port":port,
+                "uuid":uid,"tls":tls,"transport":{"type":"grpc",
+                "service_name":os.environ.get("GRPC_SERVICE_NAME","pompnet-grpc")}})
+            continue
+        outbounds.append({"type":"vless","tag":tag,"server":server,"server_port":port,
+            "uuid":uid,"tls":tls,"transport":{"type":"ws","path":f"/xray/vless/{uid}",
+            "headers":{"Host":host}}})
+    if not tags:
+        tags = ["direct"]
+    return {"version":1,"outbounds":[
+        {"type":"selector","tag":"select","outbounds":["auto"]+tags},
+        {"type":"urltest","tag":"auto","outbounds":tags,
+         "url":"https://www.gstatic.com/generate_204","interval":"3m"},
+    ]+outbounds+[{"type":"direct","tag":"direct"}],
+    "route":{"rules":[{"geoip":["ir"],"outbound":"direct"},{"geosite":["ir"],"outbound":"direct"}]}}
 
 
 # ── Basic Endpoints ───────────────────────────────────────────────────────────
