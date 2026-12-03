@@ -2928,7 +2928,7 @@ DASHBOARD_HTML = DASHBOARD_HTML.replace("__LOGO_B64__", LOGO_B64)
 
 def get_public_page_html(uuid_key: str) -> str:
     """صفحه پابلیک ساب v3 — طراحی حرفه‌ای‌تر: لینک کانفیگ پنهان با دکمه نمایش، صفحه‌ی رمز با طراحی ویژه"""
-    return f"""<!DOCTYPE html>
+    page = f"""<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
@@ -3418,6 +3418,45 @@ init();
 </script>
 
 </body></html>"""
+    return _pomp_add_subscription_orbit(page)
+
+# POMP NET MOHAMMAD animated orbital subscription hero; presentation only.
+def _pomp_add_subscription_orbit(page: str) -> str:
+    if not isinstance(page, str) or 'id="pomp-sub-orbit"' in page:
+        return page
+    css = '''<style id="pomp-sub-orbit-css">
+#pomp-sub-orbit{position:relative;isolation:isolate;min-height:320px;margin:4px 0 22px;display:grid;place-items:center;overflow:hidden;border:1px solid rgba(166,112,255,.22);border-radius:26px;background:radial-gradient(ellipse at 50% 48%,rgba(107,48,173,.22),transparent 58%),linear-gradient(145deg,rgba(18,14,27,.92),rgba(7,6,12,.8));box-shadow:0 20px 55px rgba(0,0,0,.3)}
+#pomp-sub-orbit .orbit-stage{position:relative;width:min(78vw,300px);height:min(78vw,300px);display:grid;place-items:center}
+#pomp-sub-orbit .orbit-ring{position:absolute;left:50%;top:50%;width:100%;height:43%;border:1px solid rgba(190,145,255,.48);border-radius:50%;transform:translate(-50%,-50%) rotate(-28deg);animation:pompSubOrbit 18s linear infinite;box-shadow:0 0 18px rgba(139,53,255,.14)}
+#pomp-sub-orbit .orbit-ring.r2{width:88%;height:64%;transform:translate(-50%,-50%) rotate(54deg);border-color:rgba(143,102,220,.35);animation-duration:25s;animation-direction:reverse}
+#pomp-sub-orbit .orbit-ring.r3{width:112%;height:82%;transform:translate(-50%,-50%) rotate(12deg);border-color:rgba(190,145,255,.18);animation-duration:38s}
+#pomp-sub-orbit .orbit-ring:after{content:"";position:absolute;left:8%;top:50%;width:9px;height:9px;border-radius:50%;background:#c9a6ff;box-shadow:0 0 9px 3px rgba(172,113,255,.7)}
+#pomp-sub-orbit .orbit-ring.r2:after{left:88%;top:18%;width:6px;height:6px;background:#fff}
+#pomp-sub-orbit .orbit-globe{position:relative;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#f0e5ff 0,#bd8aff 9%,#8136d8 28%,#35115f 62%,#10091c 100%);box-shadow:inset -17px -13px 25px rgba(0,0,0,.72),inset 6px 5px 13px rgba(255,255,255,.32),0 0 32px rgba(151,76,255,.48);animation:pompGlobeFloat 5s ease-in-out infinite}
+#pomp-sub-orbit .orbit-globe:before{content:"";position:absolute;inset:23px -17px;border:2px solid rgba(222,198,255,.68);border-radius:50%;transform:rotate(-25deg)}
+#pomp-sub-orbit .orbit-globe:after{content:"P";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:38px;font-weight:900;text-shadow:0 0 18px #fff}
+#pomp-sub-orbit .orbit-pills{position:absolute;top:15px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;direction:rtl}
+#pomp-sub-orbit .orbit-pill{font-size:10px;padding:7px 10px;border:1px solid rgba(177,130,255,.22);border-radius:30px;background:rgba(8,6,13,.8);color:var(--t2)}
+#pomp-sub-orbit .orbit-pill strong{color:var(--t1)}
+#pomp-sub-orbit .orbit-caption{position:absolute;bottom:17px;text-align:center;left:10px;right:10px}
+#pomp-sub-orbit .orbit-brand{font-size:10px;letter-spacing:.18em;color:#d9c2ff;font-weight:900}
+#pomp-sub-orbit .orbit-state{margin-top:7px;font-size:11px;color:var(--t2)}#pomp-sub-orbit .orbit-state b{color:var(--green-t)}
+@keyframes pompSubOrbit{to{transform:translate(-50%,-50%) rotate(332deg)}}@keyframes pompGlobeFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@media(max-width:520px){#pomp-sub-orbit{min-height:285px}#pomp-sub-orbit .orbit-stage{width:245px;height:245px}#pomp-sub-orbit .orbit-globe{width:94px;height:94px}}
+@media(prefers-reduced-motion:reduce){#pomp-sub-orbit .orbit-ring,#pomp-sub-orbit .orbit-globe{animation:none!important}}
+</style>'''
+    hero = '''<section id="pomp-sub-orbit" aria-label="نمایش فضایی وضعیت اشتراک">
+      <div class="orbit-pills"><span class="orbit-pill">کانفیگ فعال <strong>${toFa(activeCount)}</strong></span><span class="orbit-pill">اتصال ثبت‌شده <strong>${toFa(d.active_connections||0)}</strong></span></div>
+      <div class="orbit-stage"><i class="orbit-ring r3"></i><i class="orbit-ring r2"></i><i class="orbit-ring"></i><div class="orbit-globe"></div></div>
+      <div class="orbit-caption"><div class="orbit-brand">P O M P&nbsp; N E T&nbsp; M O H A M M A D</div><div class="orbit-state">وضعیت سرویس: <b>${activeCount>0?'فعال':'بدون کانفیگ فعال'}</b> · مصرف ثبت‌شده: <b>${esc(d.total_used_fmt||'0 B')}</b></div></div>
+    </section>
+'''
+    anchor = "document.getElementById('root').innerHTML=`\n    <div class=\"sub-info\">"
+    insert = "document.getElementById('root').innerHTML=`\n" + hero + "    <div class=\"sub-info\">"
+    if anchor not in page:
+        return page
+    page = page.replace('</head>', css + '</head>', 1)
+    return page.replace(anchor, insert, 1)
 
 
 # ── POMP NET COSMIC ORBIT THEME ─────────────────────────────────────────────
