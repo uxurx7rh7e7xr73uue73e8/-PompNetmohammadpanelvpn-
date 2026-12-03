@@ -41,6 +41,8 @@ class DockerEntrypointTests(unittest.TestCase):
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         railway = json.loads((ROOT / "railway.json").read_text(encoding="utf-8"))
         self.assertIn('ENTRYPOINT ["/app/docker-entrypoint.sh"]', dockerfile)
+        self.assertIn("RUN chmod 0755 /app/docker-entrypoint.sh", dockerfile)
+        self.assertNotIn("cat > /app/docker-entrypoint.sh", dockerfile)
         self.assertEqual(railway["deploy"]["startCommand"], "sh ./docker-entrypoint.sh")
         self.assertEqual(railway["deploy"]["healthcheckPath"], "/health")
         self.assertIn("EXPOSE 8080", dockerfile)
