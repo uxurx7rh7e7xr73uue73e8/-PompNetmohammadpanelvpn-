@@ -1,8 +1,8 @@
 # speed_limit.py
 # ══════════════════════════════════════════════════════════════════════════════
-# Panel POMP NET MOHAMMAD v1.0.0.0 stable
+# Panel Technamooz v1.0.0.0 stable
 # ماژول کنترل پهنای باند و ردیابی آی‌پی‌های فعال با الگوریتم Token Bucket و Sliding TTL
-# توسعه‌یافته توسط تیم POMP NET MOHAMMAD با مدیریت POMP NET MOHAMMAD
+# توسعه‌یافته توسط تیم Technamooz با مدیریت amirparsa
 # ══════════════════════════════════════════════════════════════════════════════
 
 import asyncio
