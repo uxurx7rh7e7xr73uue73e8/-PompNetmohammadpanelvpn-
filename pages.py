@@ -490,7 +490,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
           <label class="field-label" id="i18n-pass-label">Password</label>
           <div class="input-wrapper">
             <input type="password" id="password" value="" required autocomplete="current-password">
-            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" title="نمایش رمز">
+            <button type="button" class="toggle-pw-btn" onclick="togglePasswordVisibility()" title="نمایش رمز" aria-label="نمایش رمز">
               <i class="ti ti-eye" id="pw-eye-icon"></i>
             </button>
           </div>
@@ -2127,6 +2127,11 @@ async function fetchStats(){
     const r=await authF('/stats'),d=await r.json();
     const protocolCounts = d.protocol_counts || {};
     const protocolEntries = Object.entries(protocolCounts);
+    if(ch2){
+      ch2.data.labels = protocolEntries.map(([name])=>name);
+      ch2.data.datasets[0].data = protocolEntries.map(([,count])=>Number(count)||0);
+      ch2.update();
+    }
     document.getElementById('m-conns').textContent=d.active_connections;
     const protocolChartNode=document.getElementById('protocol-counts-live');
     if(protocolChartNode) protocolChartNode.textContent=protocolEntries.map(([name,count])=>name+': '+count).join(' · ') || 'هنوز کانفیگی ثبت نشده است';
@@ -2435,8 +2440,9 @@ function toggleLrow(uuid,el){
 }
 function lmodalSelectAll(state){
   if(state){
-    const available = lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid));
-    const remaining = Math.max(0, (500-available.length) + available.length - lmodalInSub.size);
+    // available.length is the number of already allocated group slots.
+    const available = Array.from(lmodalInSub);
+    const remaining = Math.max(0,500-available.length);
     const additions = lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid)).slice(0,remaining);
     additions.forEach(l=>lmodalInSub.add(l.uuid));
   }else{
@@ -2681,8 +2687,8 @@ function initCharts(){
 
   ch2=new Chart(document.getElementById('ch2'),{
     type:'doughnut',
-    data:{labels:['VLESS/WS','XHTTP Ultra','HTTP Proxy'],datasets:[{
-      data:[55,35,10],
+    data:{labels:[],datasets:[{
+      data:[],
       backgroundColor:['#3B82F6','#10B981','#8B5CF6'],
       borderColor:getComputedStyle(document.documentElement).getPropertyValue('--card')||'#0d1b2e',
       borderWidth:4,hoverOffset:10,borderRadius:6,spacing:3
