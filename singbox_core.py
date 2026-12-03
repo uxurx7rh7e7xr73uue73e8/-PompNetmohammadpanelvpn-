@@ -39,9 +39,12 @@ def _eligible(link: dict[str, Any]) -> bool:
         return False
     try:
         limit = int(link.get("limit_bytes") or 0)
-        # sing-box traffic counters are not yet wired into panel quota accounting.
-        # Fail closed for every capped Hysteria2/TUIC profile, not only exhausted ones.
-        if limit > 0:
+        ip_limit = int(link.get("ip_limit") or 0)
+        speed_limit = int(link.get("speed_limit_bytes") or 0)
+        # Per-user volume, concurrent-IP and speed accounting are not yet wired
+        # to sing-box. Never activate a profile whose requested controls would
+        # silently be ignored; unlimited users with expiry remain supported.
+        if limit > 0 or ip_limit > 0 or speed_limit > 0:
             return False
     except (TypeError, ValueError):
         return False
