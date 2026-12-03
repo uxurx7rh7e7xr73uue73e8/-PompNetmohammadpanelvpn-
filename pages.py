@@ -1709,7 +1709,7 @@ html,body{max-width:100%;overflow-x:hidden}.main{min-width:0;max-width:100%}.pg,
       <div class="cp-row">
         <div class="cp-block">
           <div class="cp-block-label"><i class="ti ti-id-badge-2"></i> شناسه کانفیگ</div>
-          <input class="cp-input-full" id="nl-label" placeholder="مثلاً: POMP NET ✦ VIOLET PHANTOM">
+          <input class="cp-input-full" id="nl-label" placeholder="مثلاً: MOHAMMAD POMP NET ✦ VIOLET PHANTOM">
           <div class="cp-mini-row">
             <input class="cp-input-full" id="nl-note" placeholder="یادداشت (اختیاری)">
           </div>
@@ -2403,7 +2403,7 @@ async function loadLinks(){
   }catch(e){console.error(e)}
 }
 async function createLink(){
-  const label=document.getElementById('nl-label').value.trim()||'POMP NET ✦ VIOLET PHANTOM';
+  const label=document.getElementById('nl-label').value.trim()||'MOHAMMAD POMP NET ✦ VIOLET PHANTOM';
   const val=document.getElementById('nl-val').value;
   const unit=document.getElementById('nl-unit').value;
   const exp=document.getElementById('nl-exp').value;
