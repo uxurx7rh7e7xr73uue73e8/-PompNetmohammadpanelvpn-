@@ -1417,22 +1417,27 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 @media(max-width:700px){.pomp-welcome{min-height:0;padding:21px 18px;border-radius:17px}.pomp-welcome-orbit{left:-28px;top:auto;bottom:-45px;transform:none;width:100px;height:100px;opacity:.55}.pomp-welcome-core{inset:33px;font-size:17px}.pomp-welcome-inner{max-width:100%}.pomp-welcome-title{font-size:23px;padding-left:2px}.pomp-welcome-sub{max-width:90%}.pomp-welcome-tagline{gap:6px}.pomp-welcome-tagline span{font-size:9px;padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){.pomp-welcome:after,.pomp-welcome-kicker:before,.pomp-welcome-title .pomp-gradient,.pomp-welcome-orbit{animation:none!important}}
 
-/* POMP NET mobile dashboard hardening */
-html,body{width:100%;max-width:100%;overflow-x:hidden}
-body{min-width:0}
-.main{min-width:0;width:calc(100% - var(--sidebar-w));max-width:100%;}
-.pg,.card,.metric,.pomp-welcome,.vless-box{min-width:0;max-width:100%}
-.live-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
-.live-tile{min-width:0;padding:14px 15px;border:1px solid var(--card-b);border-radius:15px;background:linear-gradient(145deg,var(--bg3),var(--card));overflow:hidden}
-.live-tile-label{font-size:10px;color:var(--t3);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px}
-.live-tile-value{font-size:19px;font-weight:800;color:var(--t1);overflow-wrap:anywhere}
-.live-tile-sub{font-size:10px;color:var(--t3);margin-top:5px;overflow-wrap:anywhere}
-.live-state-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px currentColor}
-.live-state-dot.ok{background:var(--green)}.live-state-dot.bad{background:var(--red)}
-.live-error-line{grid-column:1/-1;border:1px solid var(--card-b);background:var(--card);border-radius:12px;padding:10px 13px;font-size:11px;color:var(--t2);overflow-wrap:anywhere}
-@media(max-width:1050px){.main{width:100%;margin-right:0}}
-@media(max-width:700px){.live-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.live-tile{padding:12px}.live-tile-value{font-size:17px}.main{padding-left:12px!important;padding-right:12px!important}.topbar{align-items:flex-start}.tb-right{width:100%}}
-@media(max-width:380px){.live-overview{grid-template-columns:1fr 1fr}.live-tile-value{font-size:15px}.main{padding-left:9px!important;padding-right:9px!important}}
+/* POMP NET responsive layout repair: keep injected modules below the main dashboard */
+html,body{max-width:100%;overflow-x:hidden}
+.main{min-width:0;max-width:100%}
+body>.pomp-owner-banner,body>.pomp-contact-links,body>section[data-pg]{
+  flex:0 0 calc(100% - var(--sidebar-w));
+  width:calc(100% - var(--sidebar-w));
+  max-width:calc(100% - var(--sidebar-w));
+  min-width:0;margin-right:var(--sidebar-w)!important;
+  overflow-wrap:anywhere;
+}
+body>section[data-pg],body>.pomp-owner-banner{box-sizing:border-box}
+@media(max-width:900px){
+  body>.pomp-owner-banner,body>.pomp-contact-links,body>section[data-pg]{
+    flex-basis:100%;width:100%;max-width:100%;margin-right:0!important;
+  }
+}
+@media(max-width:600px){
+  .main{padding:16px 12px 48px;min-width:0;width:100%}
+  .topbar,.card,.panel,.metric,.pomp-welcome{min-width:0;max-width:100%}
+  body>.pomp-owner-banner,body>.pomp-contact-links,body>section[data-pg]{padding:14px!important}
+}
 </style>
 </head>
 <body>
@@ -1574,10 +1579,6 @@ body{min-width:0}
     <div class="nav-it" data-pg="settings"><i class="ti ti-settings"></i> تنظیمات</div>
     <div class="nav-it" data-pg="telegram"><i class="ti ti-brand-telegram"></i> ربات تلگرام</div>
     <div class="nav-it" data-pg="support"><i class="ti ti-headset"></i> پشتیبانی</div>
-    <div class="nav-it" data-pg="support-project"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div>
-    <div class="nav-it" data-pg="representatives"><i class="ti ti-users"></i> نمایندگان</div>
-    <div class="nav-it" data-pg="news"><i class="ti ti-news"></i> اخبار رسمی</div>
-    <div class="nav-it" data-pg="inbounds"><i class="ti ti-network"></i> Inboundها</div>
   </div>
   <div class="sb-foot">
     <button class="theme-btn" id="lang-btn" onclick="toggleLanguage()">EN</button>
@@ -1605,14 +1606,6 @@ body{min-width:0}
       <div class="pomp-welcome-tagline"><span><i class="ti ti-bolt"></i> قدرت ساخت</span><span><i class="ti ti-sparkles"></i> آزادی انتخاب</span><span><i class="ti ti-shield-check"></i> کنترل در دستان تو</span></div>
     </div>
   </section>
-  <section class="live-overview" id="pomp-live-overview" aria-label="وضعیت زنده سرویس‌ها">
-    <article class="live-tile"><div class="live-tile-label"><span class="live-state-dot" id="live-app-dot"></span> وضعیت پنل</div><div class="live-tile-value" id="live-app-state">در حال بررسی</div><div class="live-tile-sub" id="live-uptime">زمان فعالیت: —</div></article>
-    <article class="live-tile"><div class="live-tile-label"><span class="live-state-dot" id="live-xray-dot"></span> هسته Xray</div><div class="live-tile-value" id="live-xray-state">در حال بررسی</div><div class="live-tile-sub" id="live-xray-info">وضعیت از API واقعی</div></article>
-    <article class="live-tile"><div class="live-tile-label"><span class="live-state-dot" id="live-sb-dot"></span> هسته sing-box</div><div class="live-tile-value" id="live-sb-state">در حال بررسی</div><div class="live-tile-sub" id="live-sb-info">وضعیت از API واقعی</div></article>
-    <article class="live-tile"><div class="live-tile-label"><i class="ti ti-cpu"></i> مصرف منابع</div><div class="live-tile-value" id="live-resource-state">CPU — · RAM —</div><div class="live-tile-sub" id="live-resource-info">خواندن زنده از سیستم‌عامل</div></article>
-    <div class="live-error-line" id="live-error-summary">خطاهای ثبت‌شده: در حال دریافت اطلاعات…</div>
-  </section>
-
   <div class="metrics">
     <div class="metric"><div class="m-icon"><i class="ti ti-plug-connected"></i></div><div class="m-label">اتصالات فعال</div><div class="m-val" id="m-conns">—</div><div class="m-sub"><span class="dot dg pulse"></span> WebSocket / XHTTP زنده</div></div>
     <div class="metric"><div class="m-icon"><i class="ti ti-transfer"></i></div><div class="m-label">کل ترافیک</div><div class="m-val" id="m-traffic">—<span class="m-unit">MB</span></div><div class="m-sub">از راه‌اندازی</div></div>
@@ -2093,24 +2086,6 @@ body{min-width:0}
     </div>
   </div>
 </section>
-
-<section class="pg" id="pg-support-project" data-pg="support-project">
- <div class="topbar"><div><div class="tb-title"><i class="ti ti-heart-handshake"></i> حمایت از پروژه</div><div class="tb-sub">حمایت امن از توسعه POMP NET MOHAMMAD</div></div></div>
- <div class="card" style="padding:20px"><h3>POMP NET MOHAMMAD</h3><p>شماره کارت هنوز تنظیم نشده و این بخش قفل است. برای پرداخت فقط از درگاه امن رسمی استفاده کنید.</p><input id="support-card-number" type="text" value="" disabled aria-label="شماره کارت قفل‌شده"><div>شماره کارت قفل‌شده · آرشیو رسمی فقط‌خواندنی</div></div>
- <div class="pomp-owner-banner" style="margin-top:18px;padding:20px;border:1px solid var(--card-bh);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)"><strong>POMP NET MOHAMMAD</strong><p>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</p><p><a href="https://chat.whatsapp.com/fj15hgxzpjc4mvmde3fkbn" target="_blank" rel="noopener">گروه واتساپ رسمی</a> · <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener">پشتیبانی تلگرام</a></p><p>VLESS · WebSocket | VMess / WS | Trojan · WebSocket | XHTTP packet-up / stream-up</p></div>
-</section>
-<section class="pg" id="pg-representatives" data-pg="representatives">
- <div class="topbar"><div><div class="tb-title"><i class="ti ti-users"></i> مدیریت نمایندگان</div><div class="tb-sub">اطلاعات از API واقعی پنل دریافت می‌شود</div></div></div>
- <div class="card" style="padding:18px"><form id="representative-form" class="form-grid"><input class="f-input" name="name" required placeholder="نام نماینده"><input class="f-input" name="phone" placeholder="شماره تماس"><input class="f-input" name="city" placeholder="شهر"><input class="f-input" name="commission" type="number" min="0" max="100" step="0.1" placeholder="درصد کمیسیون"><input class="f-input" name="note" placeholder="یادداشت"><button class="btn btn-p" type="submit">ثبت نماینده</button></form><div id="representatives-list" style="margin-top:14px"></div></div>
-</section>
-<section class="pg" id="pg-news" data-pg="news">
- <div class="topbar"><div><div class="tb-title"><i class="ti ti-news"></i> اخبار رسمی</div><div class="tb-sub">آرشیو رسمی فقط‌خواندنی</div></div></div>
- <div class="card" style="padding:18px"><p>آرشیو رسمی فقط‌خواندنی است و از این صفحه قابل ویرایش نیست.</p><div id="official-news-list">آرشیو رسمی فقط‌خواندنی</div></div>
-</section>
-<section class="pg" id="pg-inbounds" data-pg="inbounds">
- <div class="topbar"><div><div class="tb-title"><i class="ti ti-network"></i> Inboundهای زنده</div><div class="tb-sub">فهرست listenerهای گزارش‌شده توسط هسته‌های واقعی · Xray Core را داخل کانتینر نصب و مدیریت می‌کند</div></div><button class="btn btn-p" onclick="loadInboundDashboard()"><i class="ti ti-refresh"></i> بروزرسانی</button></div>
- <div class="card" style="padding:18px"><div id="inbounds-live-state">در حال دریافت وضعیت…</div><pre id="inbounds-list" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px"></pre></div>
-</section>
 </main>
 <script>
 let isDark=localStorage.getItem('pompnet-theme')!=='light';
@@ -2252,43 +2227,9 @@ function navTo(name){
   closeSb();window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-it').forEach(el=>el.addEventListener('click',()=>navTo(el.dataset.pg)));
-const _navTo=navTo;navTo=function(page){_navTo(page);if(page==='inbounds')loadInboundDashboard();if(page==='representatives')loadRepresentatives();if(page==='news')loadOfficialNews();};
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
 let prevTraf=0,ch1,ch2,ch3;
-
-async function refreshLiveOverview(){
-  const setState=(id,dotId,ok,label,sub)=>{
-    const node=document.getElementById(id),dot=document.getElementById(dotId);
-    if(node)node.textContent=label;
-    if(dot)dot.className='live-state-dot '+(ok?'ok':'bad');
-    const info=document.getElementById(sub.id);if(info)info.textContent=sub.text;
-  };
-  try{
-    const responses=await Promise.all([
-      authF('/api/system'),authF('/api/runtime/capabilities'),authF('/stats')
-    ]);
-    if(responses.some(r=>!r.ok))throw new Error('API status '+responses.map(r=>r.status).join('/'));
-    const [system,runtime,statsData]=await Promise.all(responses.map(r=>r.json()));
-    setState('live-app-state','live-app-dot',true,'آنلاین',{id:'live-uptime',text:'زمان فعالیت: '+(system.uptime||statsData.uptime||'—')});
-    const xr=runtime.xray||{},sb=runtime.singbox||{};
-    const xrOk=!!(xr.running||runtime.xray_core);
-    const sbOk=!!sb.running;
-    setState('live-xray-state','live-xray-dot',xrOk,xrOk?'در حال اجرا':'متوقف / آماده‌نشده',{id:'live-xray-info',text:xr.version?'نسخه '+xr.version:(xr.error||'گزارش مستقیم هسته')});
-    setState('live-sb-state','live-sb-dot',sbOk,sbOk?'در حال اجرا':'فعال نیست',{id:'live-sb-info',text:sb.version?'نسخه '+sb.version:(sb.error||'گزارش مستقیم هسته')});
-    const cpu=Number(system.cpu),ram=Number(system.ram);
-    document.getElementById('live-resource-state').textContent='CPU '+(Number.isFinite(cpu)?cpu.toFixed(1)+'%':'—')+' · RAM '+(Number.isFinite(ram)?ram.toFixed(1)+'%':'—');
-    document.getElementById('live-resource-info').textContent=(system.total_links??'—')+' کانفیگ · '+(system.total_subs??'—')+' گروه اشتراک';
-    const errors=Number(statsData.total_errors)||0;
-    const recent=Array.isArray(statsData.recent_errors)?statsData.recent_errors:[];
-    const latest=recent.length?String(recent[recent.length-1].message||recent[recent.length-1].error||recent[recent.length-1]).slice(0,220):'خطای اخیر ثبت نشده است';
-    document.getElementById('live-error-summary').textContent='خطاهای ثبت‌شده: '+errors+' · آخرین مورد: '+latest+' · بروزرسانی '+new Date().toLocaleTimeString('fa-IR');
-  }catch(err){
-    const node=document.getElementById('live-app-state');if(node)node.textContent='عدم دسترسی به API';
-    const dot=document.getElementById('live-app-dot');if(dot)dot.className='live-state-dot bad';
-    const error=document.getElementById('live-error-summary');if(error)error.textContent='دریافت وضعیت زنده ناموفق بود: '+String(err.message||err);
-  }
-}
 async function fetchStats(){
   try{
     const r=await authF('/stats'),d=await r.json();
@@ -2879,8 +2820,8 @@ document.addEventListener('DOMContentLoaded',async()=>{
   initCharts();
   document.getElementById('set-host').textContent=location.host;
   document.getElementById('sub-all-url')&&(document.getElementById('sub-all-url').textContent=location.protocol+'//'+location.host+'/sub-all');
-  fetchStats();refreshLiveOverview();fetchDefaultVless();loadLinks();loadSubs();
-  setInterval(fetchStats,4000);setInterval(refreshLiveOverview,7000);
+  fetchStats();fetchDefaultVless();loadLinks();loadSubs();
+  setInterval(fetchStats,4000);
   setInterval(()=>{
     if(document.getElementById('pg-links').classList.contains('on'))loadLinks();
     if(document.getElementById('pg-subgroups').classList.contains('on'))loadSubs();
@@ -2890,7 +2831,6 @@ document.addEventListener('DOMContentLoaded',async()=>{
   },5000);
 });
 
-async function loadInboundDashboard(){const box=document.getElementById('inbounds-list'),state=document.getElementById('inbounds-live-state');if(!box||!state)return;state.textContent='در حال دریافت وضعیت زنده…';try{const r=await authF('/api/inbounds');if(!r.ok)throw new Error('HTTP '+r.status);const data=await r.json();const rows=data.inbounds||[];box.textContent=rows.length?rows.map(x=>[x.tag||x.name||'Inbound',x.protocol||x.transport||x.managed_by||'—',x.port||'',x.enabled===false?'غیرفعال':'گزارش‌شده'].filter(Boolean).join(' · ')).join('\n'):'هیچ inbound فعالی توسط هسته گزارش نشده است.';state.textContent='Xray: '+(data.xray?.running?'فعال':'غیرفعال')+' · sing-box: '+(data.singbox?.running?'فعال':'غیرفعال')+' · تعداد: '+rows.length;}catch(e){state.textContent='دریافت inbound ناموفق: '+String(e.message||e);box.textContent='';}}
 async function loadRepresentatives(){
   try{const r=await authF('/api/representatives');const data=await r.json();const el=document.getElementById('representatives-list');if(el)el.textContent=(data.representatives||[]).map(x=>x.name).join(' · ')||'نماینده‌ای ثبت نشده است';}catch(e){}
 }
@@ -2899,7 +2839,6 @@ document.getElementById('representative-form')?.addEventListener('submit',async 
   const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))});
   if(r.ok){e.target.reset();loadRepresentatives();}
 });
-document.getElementById('representative-form')?.addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,body=Object.fromEntries(new FormData(form).entries());body.commission=Number(body.commission||0);try{const r=await authF('/api/representatives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);form.reset();loadRepresentatives();toast('نماینده ثبت شد','ok');}catch(err){toast('ثبت نماینده ناموفق بود','err');}});
 async function loadOfficialNews(){try{const r=await authF('/api/admin/news');const data=await r.json();const el=document.getElementById('official-news-list');if(el)el.textContent=(data.news||[]).map(x=>x.title).join(' · ');}catch(e){}}
 
 function toggleFieldPassword(fieldId,button){const input=document.getElementById(fieldId);if(!input)return;input.type=input.type==='password'?'text':'password';const icon=button&&button.querySelector('i');if(icon)icon.className='ti '+(input.type==='text'?'ti-eye-off':'ti-eye');}
@@ -2926,6 +2865,29 @@ async function loadOfficialNews(){try{const r=await authF('/api/admin/news');con
 </div>
 
 
+<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
+  <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD · مالک رسمی تیم: آقا محمد</div>
+  <div class="pompnet-contacts"><a href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn" target="_blank" rel="noopener">گروه واتساپ رسمی</a> · <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener">پشتیبانی تلگرام</a></div>
+  <div class="pompnet-protocol-labels"><span>VLESS · WebSocket</span><span>VMess / WS</span><span>Trojan · WebSocket</span><span>XHTTP · packet-up</span><span>XHTTP · stream-up</span></div>
+  <p>Xray Core را داخل کانتینر نصب و مدیریت می‌کند؛ وضعیت واقعی هسته از API گزارش می‌شود.</p>
+  <p>آرشیو رسمی فقط‌خواندنی · شماره کارت قفل‌شده</p>
+</div>
+<section data-pg="telegram" id="pg-telegram" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت ربات تلگرام</h3><input id="tg-token" type="password" placeholder="توکن ربات"><button type="button" title="نمایش رمز" onclick="toggleFieldPassword('tg-token',this)"><i class="ti ti-eye"></i></button><div id="telegram-status"></div></section>
+<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ برای پرداخت از درگاه امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled><p id="protocol-counts-live"></p></section>
+<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
+<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
+<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
+<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><pre id="inbounds-list">برای مشاهده وضعیت، هسته Xray را اجرا کنید.</pre></section>
+
+<div class="pomp-owner-banner" style="margin:22px 0;padding:18px;border:1px solid rgba(139,53,255,.35);border-radius:16px;background:linear-gradient(120deg,#171020,#09070e)">
+ <strong>POMP NET MOHAMMAD</strong><div>کدنویسی شده توسط تیم POMP NET MOHAMMAD</div><div>مالک رسمی تیم: آقا محمد</div>
+</div>
+<nav class="pomp-contact-links"><a href="https://chat.whatsapp.com/Fj15hGxZPjc4mvMdE3Fkbn" target="_blank">WhatsApp</a><a href="https://t.me/NovaTunneli" target="_blank">Telegram</a><a href="https://github.com/uxurx7rh7e7xr73uue73e8" target="_blank">GitHub</a></nav>
+<section data-pg="support-project" id="pg-support-project" class="card" style="padding:18px;margin:14px 0"><h3>حمایت از پروژه</h3><p>شماره کارت هنوز تنظیم نشده؛ از درگاه پرداخت امن استفاده کنید.</p><span>شماره کارت قفل‌شده</span><input id="support-card-number" type="text" value="" disabled></section>
+<section data-pg="representatives" id="pg-representatives" class="card" style="padding:18px;margin:14px 0"><h3>مدیریت نمایندگان</h3><form id="representative-form"><input name="name" placeholder="نام نماینده"><input name="phone" placeholder="شماره تماس"><button type="submit">ثبت نماینده</button></form><div id="representatives-list"></div></section>
+<section data-pg="news" id="pg-news" class="card" style="padding:18px;margin:14px 0"><h3>اخبار رسمی</h3><p>آرشیو رسمی فقط‌خواندنی</p><div id="official-news-list"></div></section>
+<section data-pg="support" id="pg-support" class="card" style="padding:18px;margin:14px 0"><h3>پشتیبانی</h3><p>پشتیبانی رسمی POMP NET MOHAMMAD</p></section>
+<section data-pg="inbounds" id="pg-inbounds" class="card" style="padding:18px;margin:14px 0"><h3>Inboundهای واقعی</h3><p>Xray Core را داخل کانتینر نصب و مدیریت می‌کند</p><div>VLESS · WebSocket | VMess / WS | Trojan · WebSocket | XHTTP · packet-up | XHTTP · stream-up</div><pre id="inbounds-list"></pre></section>
 </body></html>"""
 
 
