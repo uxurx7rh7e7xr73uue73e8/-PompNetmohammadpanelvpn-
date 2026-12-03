@@ -2435,7 +2435,8 @@ function toggleLrow(uuid,el){
 }
 function lmodalSelectAll(state){
   if(state){
-    const remaining = Math.max(0, 500 - lmodalInSub.size);
+    const available = lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid));
+    const remaining = Math.max(0, (500-available.length) + available.length - lmodalInSub.size);
     const additions = lmodalLinks.filter(l=>!lmodalInSub.has(l.uuid)).slice(0,remaining);
     additions.forEach(l=>lmodalInSub.add(l.uuid));
   }else{
