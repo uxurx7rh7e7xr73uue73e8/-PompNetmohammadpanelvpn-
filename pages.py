@@ -3409,3 +3409,51 @@ init();
 
 </body></html>"""
 
+
+# ── POMP NET COSMIC ORBIT THEME ─────────────────────────────────────────────
+# Decorative-only layer: no changes to authentication, APIs, forms or stored data.
+_POMP_COSMIC_CSS = r"""<style id="pomp-cosmic-theme">
+#pomp-cosmos{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.76;background:radial-gradient(ellipse at 18% 22%,rgba(83,31,145,.13),transparent 42%),radial-gradient(ellipse at 82% 76%,rgba(92,35,160,.12),transparent 40%)}
+#pomp-cosmos .cosmos-stars,#pomp-cosmos .cosmos-stars:before,#pomp-cosmos .cosmos-stars:after{position:absolute;inset:-30%;content:"";background-repeat:repeat;background-image:radial-gradient(1px 1px at 18px 22px,rgba(232,213,255,.82) 98%,transparent),radial-gradient(1px 1px at 94px 138px,rgba(192,132,252,.72) 98%,transparent),radial-gradient(2px 2px at 174px 68px,rgba(255,255,255,.56) 98%,transparent);background-size:220px 190px;animation:pompStarDrift 95s linear infinite}
+#pomp-cosmos .cosmos-stars:before,#pomp-cosmos .cosmos-stars:after{inset:0}
+#pomp-cosmos .cosmos-stars:before{opacity:.5;transform:scale(1.35);animation-duration:145s}
+#pomp-cosmos .cosmos-stars:after{opacity:.28;transform:scale(1.8);animation-duration:190s}
+#pomp-cosmos .cosmos-nebula{position:absolute;width:55vw;height:55vw;min-width:340px;min-height:340px;border-radius:50%;filter:blur(55px);opacity:.16;background:radial-gradient(circle,#8b35ff 0,rgba(91,33,182,.3) 34%,transparent 70%);left:50%;top:46%;transform:translate(-50%,-50%);animation:pompNebula 18s ease-in-out infinite alternate}
+#pomp-cosmos .cosmos-orbit{position:absolute;left:50%;top:48%;border:1px solid rgba(168,115,255,.16);border-radius:50%;transform:translate(-50%,-50%) rotate(-24deg);box-shadow:0 0 24px rgba(139,53,255,.045)}
+#pomp-cosmos .orbit-one{width:min(78vw,900px);height:min(27vw,310px);min-height:170px;animation:pompOrbitTilt 34s linear infinite}
+#pomp-cosmos .orbit-two{width:min(62vw,720px);height:min(21vw,240px);min-height:130px;transform:translate(-50%,-50%) rotate(32deg);animation:pompOrbitTiltTwo 48s linear infinite}
+#pomp-cosmos .orbit-three{width:min(94vw,1100px);height:min(38vw,420px);min-height:230px;border-color:rgba(139,53,255,.09)}
+#pomp-cosmos .cosmos-planet{position:absolute;display:block;border-radius:50%;top:50%;left:0;transform:translate(-50%,-50%);box-shadow:inset -9px -7px 15px rgba(0,0,0,.62),inset 4px 3px 8px rgba(255,255,255,.3),0 0 22px rgba(139,53,255,.38)}
+#pomp-cosmos .planet-main{width:46px;height:46px;background:radial-gradient(circle at 30% 26%,#f1ddff 0,#b477ff 18%,#6422a9 55%,#18052d 100%)}
+#pomp-cosmos .planet-main:after{content:"";position:absolute;inset:8px -13px;border:2px solid rgba(214,180,255,.65);border-radius:50%;transform:rotate(-25deg);box-shadow:0 0 12px rgba(168,115,255,.45)}
+#pomp-cosmos .planet-moon{width:20px;height:20px;background:radial-gradient(circle at 30% 25%,#fff 0,#c9a5ff 22%,#54228d 72%)}
+#pomp-cosmos .planet-dwarf{width:12px;height:12px;background:radial-gradient(circle at 30% 25%,#eadbff,#7c3aed 62%,#24103e)}
+#pomp-cosmos .orbit-one .planet-main{left:50%;top:0}
+#pomp-cosmos .orbit-two .planet-moon{left:100%;top:50%}
+#pomp-cosmos .orbit-three .planet-dwarf{left:16%;top:50%}
+#pomp-cosmos .cosmos-spark{position:absolute;width:3px;height:3px;border-radius:50%;background:#e9d5ff;box-shadow:0 0 10px 3px rgba(168,115,255,.55);animation:pompSpark 3.8s ease-in-out infinite alternate}
+#pomp-cosmos .spark-a{left:17%;top:26%}#pomp-cosmos .spark-b{left:78%;top:18%;animation-delay:1.2s}#pomp-cosmos .spark-c{left:84%;top:72%;animation-delay:2s}#pomp-cosmos .spark-d{left:28%;top:81%;animation-delay:.7s}
+@keyframes pompStarDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-90px,55px,0)}}
+@keyframes pompNebula{from{opacity:.1;transform:translate(-54%,-48%) scale(.9)}to{opacity:.22;transform:translate(-46%,-52%) scale(1.12)}}
+@keyframes pompOrbitTilt{from{transform:translate(-50%,-50%) rotate(-24deg)}to{transform:translate(-50%,-50%) rotate(336deg)}}
+@keyframes pompOrbitTiltTwo{from{transform:translate(-50%,-50%) rotate(32deg)}to{transform:translate(-50%,-50%) rotate(392deg)}}
+@keyframes pompSpark{from{opacity:.22;transform:scale(.7)}to{opacity:1;transform:scale(1.45)}}
+@media(max-width:700px){#pomp-cosmos{opacity:.48}#pomp-cosmos .orbit-one{width:112vw;height:38vw}#pomp-cosmos .orbit-two{width:88vw;height:31vw}#pomp-cosmos .orbit-three{width:130vw;height:52vw}#pomp-cosmos .planet-main{width:30px;height:30px}#pomp-cosmos .planet-main:after{inset:6px -9px}}
+@media(prefers-reduced-motion:reduce){#pomp-cosmos *,#pomp-cosmos *:before,#pomp-cosmos *:after{animation:none!important}}
+</style>"""
+_POMP_COSMIC_HTML = """<div id="pomp-cosmos" aria-hidden="true">
+<div class="cosmos-stars"></div><div class="cosmos-nebula"></div>
+<div class="cosmos-orbit orbit-three"></div>
+<div class="cosmos-orbit orbit-one"><i class="cosmos-planet planet-main"></i></div>
+<div class="cosmos-orbit orbit-two"><i class="cosmos-planet planet-moon"></i></div>
+<i class="cosmos-planet planet-dwarf" style="position:absolute;left:16%;top:50%"></i>
+<i class="cosmos-spark spark-a"></i><i class="cosmos-spark spark-b"></i><i class="cosmos-spark spark-c"></i><i class="cosmos-spark spark-d"></i>
+</div>"""
+def _pomp_add_cosmic_scene(page: str) -> str:
+    if not isinstance(page, str) or 'id="pomp-cosmos"' in page:
+        return page
+    page = page.replace("</head>", _POMP_COSMIC_CSS + '<style id="pomp-cosmos-layer">body{isolation:isolate}body>*:not(#pomp-cosmos){z-index:1}</style></head>', 1)
+    import re as _pomp_re
+    return _pomp_re.sub(r"(<body\b[^>]*>)", r"\1" + _POMP_COSMIC_HTML, page, count=1, flags=_pomp_re.I)
+LOGIN_HTML = _pomp_add_cosmic_scene(LOGIN_HTML)
+DASHBOARD_HTML = _pomp_add_cosmic_scene(DASHBOARD_HTML)
