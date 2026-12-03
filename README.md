@@ -81,38 +81,34 @@ Railway مقدار `PORT` و دامنه عمومی خود را تزریق می�
 
 **محدودیت مهم:** دکمه بالا فقط صفحه شروع Deploy را باز می‌کند؛ خودش بدون تأیید حساب Railway، اتصال GitHub، تنظیم Secrets و ایجاد Volume، Deploy را انجام نمی‌دهد. Railway برای این مخزن فقط سرویس وب HTTP/WebSocket را پوشش می‌دهد؛ پورت‌های UDP مربوط به Hysteria2/TUIC و listenerهای مستقیم Reality را در این استقرار فرض نکن.
 
-## استقرار کامل روی VPS با Docker Compose و TLS
+## نصب مستقیم سورس اصلی Technamooz روی VPS
 
-این روش برای اجرای Caddy، Xray، sing-box و مسیرهای عمومی پروتکل‌هاست. برای نصب اولیه روی Ubuntu 22.04/24.04، لازم نیست از قبل Docker یا فایل `.env` بسازی؛ نصب‌کننده رسمی مخزن این کارها را انجام می‌دهد. روی VPS با دسترسی root اجرا کن:
+این نصب‌کننده عمداً **مخزن اصلی** `technamooz/Panel_Technamooz_VPN` را Clone و اجرا می‌کند؛ از کد اجرایی Fork پمپ‌نت یا Docker Compose این مخزن استفاده نمی‌کند. فایل‌های اصلی برنامه از جمله `main.py`، `pages.py`، `relay_vless.py`، `speed_limit.py` و `xhttp_siz10.py` متعلق به upstream باقی می‌مانند.
+
+روی Ubuntu 22.04 یا 24.04 با دسترسی root اجرا کن:
 
 ```bash
 apt-get update && apt-get install -y curl
-curl -fsSL https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/main/scripts/install-vps.sh -o /root/pompnet-install.sh
+curl -fsSL https://raw.githubusercontent.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-/feat/one-command-vps-bootstrap/scripts/install-vps.sh -o /root/pompnet-install.sh
 bash /root/pompnet-install.sh
 ```
 
-اسکریپت دامنه را می‌پرسد، Docker و Compose را آماده می‌کند، مخزن را در `/opt/pompnet-mohammad` دریافت می‌کند، `.env` خصوصی می‌سازد (در صورت خالی بودن رمز مدیر، رمز تصادفی ایجاد می‌کند)، کانتینرها را Build/Start می‌کند و Health محلی و HTTPS عمومی را بررسی می‌کند. فایل `.env` و Volume داده را حذف نکن. نصب‌کننده فقط روی Ubuntu 22.04/24.04 اجرا می‌شود؛ دامنه باید پیش از اجرا به IP VPS اشاره کند و ورودی TCP پورت‌های 80 و 443 از اینترنت مجاز باشد. اگر UFW از قبل فعال باشد، اسکریپت پورت‌های لازم را باز می‌کند؛ اگر غیرفعال باشد، آن را خودکار فعال نمی‌کند تا اتصال SSH قطع نشود.
+نصب‌کننده دامنه و نام کاربری مدیر را می‌پرسد، سورس اصلی را در `/opt/pompnet-technamooz` می‌گیرد، وابستگی‌های واقعی `requirements.txt` را در Python venv نصب می‌کند، سرویس systemd می‌سازد و Caddy را برای HTTPS خودکار روی پورت 443 و WebSocket reverse proxy تنظیم می‌کند. برنامه فقط روی `127.0.0.1:8000` گوش می‌دهد؛ دسترسی عمومی پنل و مسیرهای WS از دامنه و TLS روی 443 است.
 
-برای فعال شدن Deploy خودکار بعد از هر تغییر در شاخه `main`، در GitHub بخش Settings → Secrets and variables → Actions این Secrets را تعریف کن: `VPS_HOST`، `VPS_USER`، `VPS_SSH_KEY`، `VPS_DEPLOY_PATH` و `PANEL_DOMAIN`؛ در صورت نیاز `VPS_PORT` را هم تعریف کن (پیش‌فرض 22). مسیر `VPS_DEPLOY_PATH` باید روی VPS از قبل شامل Clone همین مخزن و فایل محرمانه `.env` باشد. Workflow نسخه `main` را دریافت، Compose را اعتبارسنجی، سرویس‌ها را Build/Restart و HTTPS `/health` را بررسی می‌کند. اگر Secrets ناقص باشند، Deploy انجام نمی‌شود. این سازوکار VPS را از صفر provision نمی‌کند و DNS/Firewall/دامنه را به‌جای مالک تنظیم نمی‌کند.
+پیش‌نیازها: رکورد DNS دامنه باید به IP همین VPS اشاره کند و پورت‌های TCP 80 و 443 از اینترنت قابل دسترس باشند. داده‌ها و وضعیت حساب‌ها در `/data` می‌مانند؛ رمز مدیر در `/etc/pompnet-technamooz/panel.env` با دسترسی root ذخیره می‌شود. فایل‌ها و داده‌های موجود را حذف نکن.
 
-1. یک دامنه به IP سرور وصل کن و رکورد DNS آن را آماده کن.
-2. روی سرور پورت‌های TCP 80 و 443 را باز کن. برای پروتکل‌های اختیاری، TCP 8443 و UDP 443 و UDP 8445 را نیز مطابق نیاز باز کن.
-3. فایل نمونه را کپی و مقادیرش را تنظیم کن:
+فرمان‌های بررسی:
 
 ```bash
-cp .env.example .env
+systemctl status pompnet-technamooz caddy
+journalctl -u pompnet-technamooz -n 100 --no-pager
+curl -fsS http://127.0.0.1:8000/health
+curl -fsS https://YOUR_DOMAIN/health
 ```
 
-4. در `.env` مقدار واقعی `PANEL_DOMAIN`، نام ایمیل و رمزهای محرمانه را قرار بده. رمز مدیر و `SECRET_KEY` را هرگز در GitHub Commit نکن.
-5. اجرا:
+**محدودیت صادقانه:** Health محلی فقط اجرای برنامه را تأیید می‌کند. HTTPS عمومی پس از صدور گواهی باید جداگانه بررسی شود و اتصال واقعی V2RayNG/کلاینت، عبور ترافیک و محاسبه حجم/سرعت تا انجام تست از اینترنت تأییدشده نیستند. upstream در حال حاضر VLESS-WS، Trojan-WS و دو حالت XHTTP را فهرست می‌کند؛ این نصب‌کننده Hysteria2، TUIC یا VLESS Reality را اضافه یا ادعا نمی‌کند.
 
-```bash
-docker compose up -d --build
-docker compose ps
-docker compose logs -f app
-```
-
-Caddy گواهی TLS دامنه را دریافت می‌کند. پنل از مسیر `https://YOUR_DOMAIN/login` در دسترس است. پورت مستقیم 8080 را در Firewall فقط برای IP مدیر باز بگذار یا دسترسی عمومی آن را ببند؛ دسترسی عمومی امن را از HTTPS روی 443 انجام بده.
+Deploy خودکار موجود در Workflow قدیمی Docker/Compose این مخزن، نصب‌کننده upstream بالا نیست و تا زمان تطبیق جداگانه نباید برای این روش VPS فعال فرض شود.
 
 ## دامنه عمومی پنل و لینک‌های اشتراک
 
