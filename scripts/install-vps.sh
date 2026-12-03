@@ -74,6 +74,23 @@ fi
   echo "فایل‌های اصلی upstream پیدا نشدند؛ نصب متوقف شد." >&2; exit 1;
 }
 
+# Upstream currently registers a dedicated /trojan/{uuid} WebSocket route,
+# while its Trojan URI builder points at /ws/{uuid}. Patch only that route path.
+python3 - "$INSTALL_DIR/main.py" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+source = path.read_text(encoding="utf-8")
+wrong = 'if protocol == "trojan-ws":\n        path = f"/ws/{uuid}"'
+correct = 'if protocol == "trojan-ws":\n        path = f"/trojan/{uuid}"'
+if wrong in source:
+    source = source.replace(wrong, correct, 1)
+elif correct not in source:
+    raise SystemExit("Trojan route pattern changed upstream; refusing an unsafe automatic patch.")
+path.write_text(source, encoding="utf-8")
+PY
+
 id pompnet >/dev/null 2>&1 || useradd --system --home-dir "$INSTALL_DIR" --shell /usr/sbin/nologin pompnet
 install -d -o pompnet -g pompnet -m 0750 "$DATA_DIR"
 install -d -m 0750 "$ENV_DIR"
