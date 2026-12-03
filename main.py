@@ -974,6 +974,13 @@ async def runtime_capabilities() -> dict:
     hysteria2_public_port = _env_int("HYSTERIA2_PUBLIC_PORT", 443)
     tuic_public_port = _env_int("TUIC_PUBLIC_PORT", _env_int("TUIC_LISTEN_PORT", 8445))
     return {
+        # Handler support means this app can generate/configure the protocol;
+        # live availability remains separately derived from the running engine inventory.
+        "supported_protocol_handlers": {
+            "vless": True, "vmess": True, "trojan": True,
+            "xhttp": True, "grpc": True, "reality": True,
+            "hysteria2": bool(hysteria2_running), "tuic": bool(tuic_running),
+        },
         "protocols": {
             "vless": any(x.get("protocol") == "vless" for x in xray_inventory),
             "vmess": any(x.get("protocol") == "vmess" for x in xray_inventory),
@@ -1089,8 +1096,10 @@ async def restore_backup(request: Request, _=Depends(require_auth)):
         LINKS.update(new_links)
         SUBS.clear()
         SUBS.update(new_subs)
-        REPRESENTATIVES.clear()
-        if isinstance(new_representatives, dict):
+        if "representatives" in body:
+            if not isinstance(new_representatives, dict):
+                raise HTTPException(status_code=400, detail="فرمت نمایندگان در بکاپ نامعتبر است")
+            REPRESENTATIVES.clear()
             REPRESENTATIVES.update(new_representatives)
         # The official news archive is read-only and cannot be overwritten by restore.
         if "telegram" in body and isinstance(body["telegram"], dict):
@@ -2222,8 +2231,6 @@ async def login_page(request: Request):
     captcha = await get_captcha()
     cid = captcha["captcha_id"]
     image = captcha["captcha_image"]
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="58" viewBox="0 0 180 58"><rect width="180" height="58" rx="10" fill="#171020"/><path d="M5 45L175 12M0 20L160 55" stroke="#8b35ff" stroke-width="2" opacity=".35"/>' + f'<text x="90" y="39" text-anchor="middle" font-family="monospace" font-size="27" font-weight="bold" letter-spacing="5" fill="#e9d8ff">{code}</text></svg>')
-    image = "data:image/svg+xml;base64," + base64.b64encode(svg.encode("utf-8")).decode("ascii")
     html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", "hidden" if ADMIN_SETUP_COMPLETED else "")
     return HTMLResponse(content=html)
 
