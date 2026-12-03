@@ -44,7 +44,7 @@ class PremiumBrandingTests(unittest.TestCase):
         }
         self.assertEqual(len(logos), 4)
         self.assertIn("__POMP_MOBILE_MARK_URI__", pages.DASHBOARD_HTML)
-        self.assertIn("{POMP_SUB_LOGO_URI}", pages.get_public_page_html("test-key"))
+        self.assertIn(pages.POMP_SUB_LOGO_URI, pages.get_public_page_html("test-key"))
 
     def test_login_and_dashboard_keep_the_pomp_net_identity(self):
         self.assertIn("POMP NET", pages.LOGIN_HTML)
