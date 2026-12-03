@@ -1,4 +1,12 @@
 {$PANEL_DOMAIN} {
+	# Route per-user VLESS/Trojan WebSocket bridge through authenticated panel handlers.
+	handle /xray/vless/* {
+		reverse_proxy app:8080
+	}
+	handle /xray/trojan/* {
+		reverse_proxy app:8080
+	}
+
 	# VMess WebSocket is proxied directly to its native Xray inbound.
 	handle /xray/vmess* {
 		reverse_proxy app:10004
