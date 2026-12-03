@@ -1,196 +1,161 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPO_URL="https://github.com/uxurx7rh7e7xr73uue73e8/-PompNetmohammadpanelvpn-.git"
-INSTALL_DIR="${POMP_NET_INSTALL_DIR:-/opt/pompnet-mohammad}"
-LOG_PREFIX="[POMP NET VPS]"
-trap 'echo "$LOG_PREFIX نصب متوقف شد؛ خطای بالا را بررسی کن." >&2' ERR
+# Install the actual upstream Technamooz application; do not clone the POMP NET fork.
+REPO_URL="https://github.com/technamooz/Panel_Technamooz_VPN.git"
+INSTALL_DIR="${TECHNAMOOZ_INSTALL_DIR:-/opt/pompnet-technamooz}"
+ENV_DIR="/etc/pompnet-technamooz"
+ENV_FILE="$ENV_DIR/panel.env"
+DATA_DIR="/data"
+SERVICE="pompnet-technamooz"
+trap 'echo "[POMP NET] نصب متوقف شد؛ خطای بالا را بررسی کن." >&2' ERR
 
-if [[ "${EUID}" -ne 0 ]]; then
-  echo "این اسکریپت باید با root اجرا شود: sudo bash scripts/install-vps.sh" >&2
-  exit 1
-fi
-
-if [[ ! -r /etc/os-release ]]; then
-  echo "سیستم‌عامل قابل شناسایی نیست؛ این نصب‌کننده برای Ubuntu 22.04/24.04 طراحی شده است." >&2
-  exit 1
-fi
+[[ "$EUID" -eq 0 ]] || { echo "با root اجرا کن." >&2; exit 1; }
+[[ -r /etc/os-release ]] || { echo "سیستم‌عامل قابل شناسایی نیست." >&2; exit 1; }
 . /etc/os-release
-if [[ "${ID:-}" != "ubuntu" ]]; then
-  echo "سیستم‌عامل پشتیبانی‌شده: Ubuntu 22.04 یا 24.04؛ سیستم فعلی: ${PRETTY_NAME:-unknown}" >&2
-  exit 1
-fi
-case "${VERSION_ID:-}" in
-  22.04|24.04) ;;
-  *) echo "نسخه پشتیبانی‌شده Ubuntu 22.04 یا 24.04 است؛ نسخه فعلی: ${VERSION_ID:-unknown}" >&2; exit 1 ;;
-esac
-
-if ! command -v systemctl >/dev/null 2>&1; then
-  echo "systemd در دسترس نیست؛ نصب متوقف شد." >&2
-  exit 1
-fi
+[[ "${ID:-}" == ubuntu && "${VERSION_ID:-}" =~ ^(22\.04|24\.04)$ ]] || {
+  echo "فقط Ubuntu 22.04 یا 24.04 پشتیبانی می‌شود؛ سیستم فعلی: ${PRETTY_NAME:-unknown}" >&2; exit 1;
+}
+command -v systemctl >/dev/null || { echo "systemd لازم است." >&2; exit 1; }
 
 read -r -p "دامنه‌ای که رکورد A آن به IP همین VPS اشاره می‌کند: " PANEL_DOMAIN
 PANEL_DOMAIN="${PANEL_DOMAIN,,}"
-if [[ ! "$PANEL_DOMAIN" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$ ]]; then
-  echo "دامنه معتبر وارد نشده است." >&2
-  exit 1
-fi
-read -r -p "ایمیل دریافت اعلان گواهی TLS (اختیاری): " ACME_EMAIL
-if [[ -n "$ACME_EMAIL" && ! "$ACME_EMAIL" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]; then
-  echo "قالب ایمیل معتبر نیست." >&2
-  exit 1
-fi
+[[ "$PANEL_DOMAIN" =~ ^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$ ]] || {
+  echo "دامنه معتبر نیست." >&2; exit 1;
+}
+read -r -p "نام کاربری مدیر [pompnet]: " ADMIN_USERNAME
+ADMIN_USERNAME="${ADMIN_USERNAME:-pompnet}"
+[[ "$ADMIN_USERNAME" =~ ^[A-Za-z0-9_.-]{3,64}$ ]] || { echo "نام کاربری نامعتبر است." >&2; exit 1; }
 
-echo "$LOG_PREFIX نصب پیش‌نیازها..."
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl git openssl python3
-systemctl enable --now docker 2>/dev/null || true
+apt-get install -y ca-certificates curl git python3 python3-venv python3-pip gnupg debian-keyring debian-archive-keyring apt-transport-https
 
-if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
-  echo "$LOG_PREFIX نصب Docker Engine و Compose..."
-  curl -fsSL https://get.docker.com | sh
-  systemctl enable --now docker
+# Install Caddy from its official Debian repository for automatic HTTPS and WebSocket proxying.
+if ! command -v caddy >/dev/null 2>&1; then
+  install -d -m 0755 /usr/share/keyrings
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update
+  apt-get install -y caddy
 fi
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
   origin="$(git -C "$INSTALL_DIR" remote get-url origin)"
-  if [[ "$origin" != "$REPO_URL" ]]; then
-    echo "مسیر $INSTALL_DIR متعلق به مخزن دیگری است؛ برای جلوگیری از بازنویسی متوقف شد." >&2
-    exit 1
-  fi
+  case "$origin" in
+    "$REPO_URL"|"https://github.com/technamooz/Panel_Technamooz_VPN") ;;
+    *) echo "مسیر $INSTALL_DIR به مخزن دیگری تعلق دارد؛ برای جلوگیری از آسیب متوقف شد." >&2; exit 1 ;;
+  esac
   git -C "$INSTALL_DIR" fetch origin main
   git -C "$INSTALL_DIR" checkout main
   git -C "$INSTALL_DIR" pull --ff-only origin main
+elif [[ -e "$INSTALL_DIR" ]]; then
+  echo "مسیر $INSTALL_DIR از قبل وجود دارد و مخزن upstream نیست؛ چیزی حذف نمی‌شود." >&2
+  exit 1
 else
-  if [[ -e "$INSTALL_DIR" ]]; then
-    echo "مسیر $INSTALL_DIR از قبل وجود دارد اما مخزن Git نیست؛ آن را حذف یا بازنویسی نمی‌کنم." >&2
-    exit 1
-  fi
   mkdir -p "$(dirname "$INSTALL_DIR")"
   git clone --branch main --depth 1 "$REPO_URL" "$INSTALL_DIR"
 fi
 
-cd "$INSTALL_DIR"
-if [[ ! -f .env ]]; then
-  cp .env.example .env
-  chmod 600 .env
-fi
-
-# Update only deployment keys; keep all existing secrets and user data intact.
-PANEL_DOMAIN="$PANEL_DOMAIN" ACME_EMAIL="$ACME_EMAIL" python3 - <<'PY'
-import os
-from pathlib import Path
-p = Path(".env")
-lines = p.read_text(encoding="utf-8").splitlines()
-updates = {
-    "PANEL_DOMAIN": os.environ["PANEL_DOMAIN"],
-    "ACME_EMAIL": os.environ.get("ACME_EMAIL", ""),
-    "DATA_DIR": "/data",
-    "PORT": "8080",
-    "PANEL_HTTP_PORT": "8080",
+[[ -f "$INSTALL_DIR/main.py" && -f "$INSTALL_DIR/requirements.txt" && -f "$INSTALL_DIR/relay_vless.py" ]] || {
+  echo "فایل‌های اصلی upstream پیدا نشدند؛ نصب متوقف شد." >&2; exit 1;
 }
-seen = set()
-out = []
-for line in lines:
-    if "=" in line and not line.lstrip().startswith("#"):
-        key = line.split("=", 1)[0].strip()
-        if key in updates:
-            out.append(f"{key}={updates[key]}")
-            seen.add(key)
-            continue
-    out.append(line)
-for key, value in updates.items():
-    if key not in seen:
-        out.append(f"{key}={value}")
-p.write_text("\n".join(out) + "\n", encoding="utf-8")
-p.chmod(0o600)
-PY
 
-if ! grep -Eq '^ADMIN_PASSWORD=.{12,}$' .env; then
+id pompnet >/dev/null 2>&1 || useradd --system --home-dir "$INSTALL_DIR" --shell /usr/sbin/nologin pompnet
+install -d -o pompnet -g pompnet -m 0750 "$DATA_DIR"
+install -d -m 0750 "$ENV_DIR"
+
+if [[ ! -f "$ENV_FILE" ]]; then
   ADMIN_PASSWORD="$(openssl rand -hex 24)"
-  if grep -q '^ADMIN_PASSWORD=' .env; then
-    sed -i "s|^ADMIN_PASSWORD=.*|ADMIN_PASSWORD=$ADMIN_PASSWORD|" .env
-  else
-    printf '\nADMIN_PASSWORD=%s\n' "$ADMIN_PASSWORD" >> .env
-  fi
-  chmod 600 .env
-  echo "$LOG_PREFIX رمز مدیر جدید در فایل خصوصی .env ذخیره شد."
+  cat > "$ENV_FILE" <<EOF
+ADMIN_USERNAME=$ADMIN_USERNAME
+ADMIN_PASSWORD=$ADMIN_PASSWORD
+DATA_DIR=$DATA_DIR
+PORT=8000
+TRUST_PROXY_HEADERS=true
+ALLOWED_PUBLIC_HOSTS=$PANEL_DOMAIN
+EOF
+  chmod 600 "$ENV_FILE"
 else
-  echo "$LOG_PREFIX رمز مدیر موجود حفظ شد."
+  chmod 600 "$ENV_FILE"
+  echo "فایل تنظیمات موجود حفظ شد؛ مقادیر ورود/رمز موجود بازنویسی نمی‌شوند."
+  if ! grep -q '^ADMIN_PASSWORD=.' "$ENV_FILE"; then
+    echo "ADMIN_PASSWORD در $ENV_FILE تنظیم نشده؛ برای امنیت نصب متوقف شد." >&2
+    exit 1
+  fi
 fi
 
-ADMIN_USERNAME_VALUE="$(grep -m1 '^ADMIN_USERNAME=' .env | cut -d= -f2-)"
-ADMIN_PASSWORD_VALUE="$(grep -m1 '^ADMIN_PASSWORD=' .env | cut -d= -f2-)"
-CREDENTIALS_FILE="/root/POMP_NET_MOHAMMAD_ADMIN.txt"
-umask 077
-{
-  printf 'POMP NET MOHAMMAD admin credentials\\n'
-  printf 'Username: %s\\n' "${ADMIN_USERNAME_VALUE:-ADMIN_tanel9990}"
-  printf 'Password: %s\\n' "$ADMIN_PASSWORD_VALUE"
-  printf 'Panel: https://%s/login\\n' "$PANEL_DOMAIN"
-} > "$CREDENTIALS_FILE"
-chmod 600 "$CREDENTIALS_FILE"
+python3 -m venv "$INSTALL_DIR/venv"
+"$INSTALL_DIR/venv/bin/pip" install --upgrade pip
+"$INSTALL_DIR/venv/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
+chown -R root:pompnet "$INSTALL_DIR"
+chmod -R u=rwX,g=rX,o= "$INSTALL_DIR"
+chown -R pompnet:pompnet "$DATA_DIR"
 
-# If UFW is already enabled, open only the ports used by this Compose stack.
+cat > "/etc/systemd/system/$SERVICE.service" <<EOF
+[Unit]
+Description=POMP NET - upstream Technamooz Panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pompnet
+Group=pompnet
+WorkingDirectory=$INSTALL_DIR
+EnvironmentFile=$ENV_FILE
+ExecStart=$INSTALL_DIR/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ReadWritePaths=$DATA_DIR
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /etc/caddy/Caddyfile <<EOF
+$PANEL_DOMAIN {
+  encode zstd gzip
+  reverse_proxy 127.0.0.1:8000
+}
+EOF
+
+systemctl daemon-reload
+systemctl enable --now "$SERVICE"
+systemctl enable --now caddy
+systemctl restart "$SERVICE"
+systemctl reload caddy
+
 if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
   SSH_PORT="$(sshd -T 2>/dev/null | awk '$1=="port"{print $2; exit}')"
-  SSH_PORT="${SSH_PORT:-22}"
-  ufw allow "$SSH_PORT/tcp"
+  ufw allow "${SSH_PORT:-22}/tcp"
   ufw allow 80/tcp
   ufw allow 443/tcp
-  ufw allow 8080/tcp
-  ufw allow 8443/tcp
-  ufw allow 443/udp
-  ufw allow 8445/udp
 fi
 
-echo "$LOG_PREFIX بررسی تنظیمات Docker Compose..."
-docker compose --env-file .env config --quiet
-
-echo "$LOG_PREFIX ساخت و اجرای سرویس‌ها؛ این مرحله ممکن است چند دقیقه طول بکشد..."
-docker compose --env-file .env up -d --build
-
-echo "$LOG_PREFIX انتظار برای سلامت برنامه..."
 healthy=false
-for attempt in $(seq 1 60); do
-  if curl --fail --silent --show-error --connect-timeout 3 http://127.0.0.1:8080/health >/tmp/pompnet-health.json 2>/dev/null; then
-    healthy=true
-    break
-  fi
-  sleep 5
+for attempt in $(seq 1 30); do
+  if curl --fail --silent http://127.0.0.1:8000/health >/dev/null; then healthy=true; break; fi
+  sleep 2
 done
-if [[ "$healthy" != true ]]; then
-  docker compose ps
-  docker compose logs --tail=100 app caddy
-  echo "برنامه روی پورت محلی 8080 هنوز سالم نشده است." >&2
-  exit 1
-fi
-
-echo "$LOG_PREFIX بررسی HTTPS عمومی..."
-https_ok=false
-for attempt in $(seq 1 90); do
-  if curl --fail --silent --show-error --connect-timeout 5 "https://$PANEL_DOMAIN/health" >/tmp/pompnet-https-health.json 2>/dev/null; then
-    https_ok=true
-    break
-  fi
-  sleep 5
-done
+[[ "$healthy" == true ]] || {
+  systemctl --no-pager --full status "$SERVICE" || true
+  journalctl -u "$SERVICE" -n 80 --no-pager || true
+  echo "Health محلی ناموفق است." >&2; exit 1;
+}
 
 echo
-echo "================ POMP NET MOHAMMAD ================"
-echo "نصب کانتینرها و Health محلی: موفق"
+echo "برنامه اجرا شده از سورس upstream: $REPO_URL"
+echo "مسیر نصب: $INSTALL_DIR"
 echo "پنل: https://$PANEL_DOMAIN/login"
-echo "Health محلی: http://127.0.0.1:8080/health"
-echo "مسیر داده دائمی: Docker volume pompnet_data"
-echo "فایل محرمانه تنظیمات: $INSTALL_DIR/.env"\necho "مشخصات ورود مدیر (فقط root): $CREDENTIALS_FILE"
-if [[ "$https_ok" == true ]]; then
-  echo "Health عمومی HTTPS: موفق"
-else
-  echo "Health عمومی HTTPS: هنوز تأیید نشد."
-  echo "DNS دامنه، ورودی TCP پورت‌های 80 و 443 و لاگ Caddy را بررسی کن."
-fi
-echo "برای مشاهده وضعیت: cd $INSTALL_DIR && docker compose ps"
-echo "برای لاگ: cd $INSTALL_DIR && docker compose logs -f app caddy"
-echo "===================================================="
+echo "Health محلی: http://127.0.0.1:8000/health"
+echo "داده‌های ماندگار: $DATA_DIR"
+echo "تنظیمات و رمز مدیر: $ENV_FILE (فقط root)"
+echo "وضعیت HTTPS عمومی را پس از صدور گواهی با این دستور بررسی کن:"
+echo "curl -fsS https://$PANEL_DOMAIN/health"
+echo "وضعیت سرویس: systemctl status $SERVICE caddy"
+echo "نکته: نصب و Health محلی تأیید می‌شود؛ اتصال واقعی کلاینت VPN تا تست از اینترنت و V2RayNG تأییدشده محسوب نمی‌شود."
