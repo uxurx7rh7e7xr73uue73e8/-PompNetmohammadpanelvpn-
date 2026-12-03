@@ -934,6 +934,11 @@ async def system_info(_=Depends(require_auth)):
 
 
 # ── Native runtime and inbound APIs ───────────────────────────────────────────
+# سیاست‌های قفل‌شده محصول: بخش اخبار قفل است و شماره کارت قفل است.
+LOCKED_NEWS_MESSAGE = "بخش اخبار قفل است"
+LOCKED_SUPPORT_CARD_MESSAGE = "شماره کارت قفل است"
+
+
 async def runtime_capabilities() -> dict:
     """Report only listeners backed by a running native engine."""
     import xray_core
@@ -1322,6 +1327,10 @@ async def telegram_settings(request: Request, _=Depends(require_auth)):
         BOT_SETTINGS["token"] = token
     else:
         token = TELEGRAM_TOKEN_FILE.read_text(encoding="utf-8").strip() if TELEGRAM_TOKEN_FILE.exists() else BOT_SETTINGS.get("token", "")
+        if token and not TELEGRAM_TOKEN_FILE.exists():
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            TELEGRAM_TOKEN_FILE.write_text(token, encoding="utf-8")
+            os.chmod(TELEGRAM_TOKEN_FILE, 0o600)
         BOT_SETTINGS["token"] = token
     BOT_SETTINGS["admin_ids"] = admin_ids
     BOT_SETTINGS["enabled"] = bool(token)
@@ -1477,7 +1486,7 @@ async def make_link(
                 if len(group_link_ids) >= MAX_SUB_LINKS:
                     async with LINKS_LOCK:
                         LINKS.pop(uid, None)
-                    raise ValueError(f"گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
+                    raise HTTPException(status_code=400, detail=f"گروه حداکثر {MAX_SUB_LINKS} کانفیگ می‌پذیرد")
                 if uid not in group_link_ids:
                     group_link_ids.append(uid)
                 if sub.get("owner_rep_id"):
@@ -2170,11 +2179,9 @@ async def login_page(request: Request):
         return RedirectResponse(url="/dashboard")
 
     from pages import LOGIN_HTML
-    alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
-    cid = secrets.token_urlsafe(16)
-    code = "".join(secrets.choice(alphabet) for _ in range(5))
-    LOGIN_CAPTCHAS[cid] = (code, time.time() + 300)
-
+    captcha = await get_captcha()
+    cid = captcha["captcha_id"]
+    image = captcha["captcha_image"]
     html = LOGIN_HTML.replace("__CAPTCHA_ID__", cid).replace("__CAPTCHA_IMAGE__", image).replace("__CAPTCHA_CODE__", "").replace("__WELCOME_HIDDEN__", "hidden" if ADMIN_SETUP_COMPLETED else "")
     return HTMLResponse(content=html)
 
