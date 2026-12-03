@@ -462,14 +462,26 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="hint-box">
         <span class="hint-title" id="i18n-hint">Initial Defaults:</span>
-        <span class="hint-creds" onclick="fillDefaults()" title="Click to fill">ADMIN_tanel9990 / رمز تعریف‌شده در Secrets</span>
+        <span class="hint-creds">ورود امن مدیر · اطلاعات ورود را خودتان وارد کنید</span>
       </div>
 
+      <section class="pomp-welcome" id="welcome-screen" __WELCOME_HIDDEN__>
+        <h2>به POMP NET MOHAMMAD خوش آمدید</h2>
+        <p>دسترسی اختصاصی مدیر</p>
+        <button type="button" id="enter-panel-btn" class="submit-btn" onclick="document.getElementById('welcome-screen').hidden=true">ورود به پنل</button>
+        <form id="setup-form">
+          <label>رمز راه‌اندازی اولیه</label><input id="bootstrap-password" type="password" autocomplete="off">
+          <label>نام کاربری مدیر</label><input id="setup-username" type="text" value="">
+          <label>رمز جدید</label><input id="setup-password" type="password">
+          <label>تکرار رمز جدید</label><input id="setup-password-confirm" type="password">
+          <button type="submit">تکمیل راه‌اندازی امن</button>
+        </form>
+      </section>
       <form id="login-form">
         <div class="field-group">
           <label class="field-label" id="i18n-user-label">Username</label>
           <div class="input-wrapper">
-            <input type="text" id="username" value="ADMIN_tanel9990" required autocomplete="username" autofocus>
+            <input type="text" id="username" value="" required autocomplete="username" autofocus>
             <i class="ti ti-user input-icon"></i>
           </div>
         </div>
@@ -487,7 +499,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
         <div class="field-group">
           <label class="field-label" id="i18n-captcha-label">Security Code</label>
           <div class="captcha-row">
-            <div class="captcha-badge" id="captcha-display">__CAPTCHA_CODE__</div>
+            <img class="captcha-badge" id="captcha-image" src="__CAPTCHA_IMAGE__" alt="کد امنیتی" width="180" height="58">
             <button type="button" class="reload-captcha-btn" onclick="refreshCaptcha()" title="Reload Captcha">
               <i class="ti ti-reload" id="captcha-reload-icon"></i>
             </button>
@@ -506,7 +518,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
 
       <div class="login-footer">
         <div class="login-footer-text" id="i18n-dev-by">
-          Developed by <strong>POMP NET MOHAMMAD Team</strong> (Managed by POMP NET MOHAMMAD)
+          کدنویسی شده توسط <strong>تیم POMP NET MOHAMMAD</strong> · مدیریت: آقا محمد
         </div>
         <div class="social-links">
           <a href="https://youtube.com/@pompnetmohammad_m?si=M0M4RXEhIkfuOTfI" target="_blank" class="social-link" title="YouTube"><i class="ti ti-brand-youtube"></i></a>
@@ -606,7 +618,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       try {
         const res = await fetch('/api/captcha');
         const data = await res.json();
-        document.getElementById('captcha-display').textContent = data.captcha_code;
+        document.getElementById('captcha-image').src = data.captcha_image;
         document.getElementById('captcha-id').value = data.captcha_id;
         document.getElementById('captcha').value = '';
       } catch (e) {
@@ -616,6 +628,15 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       }
     }
 
+    document.getElementById('setup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bootstrap_password=document.getElementById('bootstrap-password').value;
+      const username=document.getElementById('setup-username').value;
+      const new_password=document.getElementById('setup-password').value;
+      if(new_password!==document.getElementById('setup-password-confirm').value){alert('تکرار رمز یکسان نیست');return;}
+      const r=await fetch('/api/auth/initialize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({bootstrap_password,username,new_password})});
+      if(r.ok){location.reload();}else{alert((await r.json()).detail||'خطا در راه‌اندازی');}
+    });
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('err-box');
