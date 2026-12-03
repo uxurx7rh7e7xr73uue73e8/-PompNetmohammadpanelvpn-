@@ -32,10 +32,10 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 if __name__ == "__main__":
     sys.modules.setdefault("main", sys.modules[__name__])
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [Technamooz] %(message)s")
-APP_NAME = "Panel Technamooz"
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [POMP NET MOHAMMAD] %(message)s")
+APP_NAME = "POMP NET MOHAMMAD"
 APP_VERSION = "1.0.0.0"
-logger = logging.getLogger("Technamooz")
+logger = logging.getLogger("POMP_NET_MOHAMMAD")
 IRAN_TZ = ZoneInfo("Asia/Tehran")
 
 app = FastAPI(title=f"{APP_NAME} v{APP_VERSION} stable", docs_url=None, redoc_url=None)
