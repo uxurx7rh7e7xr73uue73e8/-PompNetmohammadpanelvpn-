@@ -41,6 +41,28 @@ class PanelSmokeTests(unittest.TestCase):
         with patch.dict(os.environ, {"PANEL_DOMAIN": "https://panel.pompnet.example:443"}):
             self.assertEqual(get_host(request), "panel.pompnet.example")
 
+    def test_allowlisted_custom_domain_overrides_configured_fallback(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from main import get_host
+
+        request = SimpleNamespace(headers={"host": "sub.pompnet.example:443"})
+        with patch.dict(os.environ, {
+            "PANEL_DOMAIN": "panel.pompnet.example",
+            "ALLOWED_PUBLIC_HOSTS": "panel.pompnet.example,sub.pompnet.example",
+        }):
+            # ALLOWED_PUBLIC_HOSTS is loaded at process startup; verify the
+            # runtime allow-list is honored without trusting arbitrary hosts.
+            import main
+            old_hosts = set(main.ALLOWED_PUBLIC_HOSTS)
+            try:
+                main.ALLOWED_PUBLIC_HOSTS = {"panel.pompnet.example", "sub.pompnet.example"}
+                self.assertEqual(get_host(request), "sub.pompnet.example")
+                attacker = SimpleNamespace(headers={"host": "attacker.invalid"})
+                self.assertEqual(get_host(attacker), "panel.pompnet.example")
+            finally:
+                main.ALLOWED_PUBLIC_HOSTS = old_hosts
+
     def test_public_domain_normalizer_rejects_malformed_hosts(self):
         from main import _normalize_public_host
 
@@ -404,7 +426,13 @@ class PanelSmokeTests(unittest.TestCase):
             self.assertIn("POMP NET MOHAMMAD", portal.text)
             self.assertNotIn("JINX", portal.text.upper())
             self.assertIn("کپی لینک ساب", portal.text)
-            data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
+            import main
+            old_allowed_hosts = set(main.ALLOWED_PUBLIC_HOSTS)
+            main.ALLOWED_PUBLIC_HOSTS = old_allowed_hosts | {"panel.example.com"}
+            try:
+                data = self.client.get(f"/api/public/sub/{uid}", headers={"host": "panel.example.com"})
+            finally:
+                main.ALLOWED_PUBLIC_HOSTS = old_allowed_hosts
             self.assertEqual(data.status_code, 200)
             payload = data.json()
             self.assertTrue(payload.get("is_single"))
