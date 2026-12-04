@@ -93,6 +93,20 @@ class UpstreamCompatibilityTests(unittest.TestCase):
             "Upstream Technamooz routes were removed: " + ", ".join(sorted(missing)),
         )
 
+    def test_docker_build_uses_pinned_upstream_then_pompnet_overlay(self):
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn(
+            "ARG TECHNAMOOZ_BASE_COMMIT=ea66728bc6192579188a1d49993b990f444be2c9",
+            dockerfile,
+        )
+        self.assertIn(
+            "https://github.com/technamooz/Panel_Technamooz_VPN.git",
+            dockerfile,
+        )
+        self.assertIn('git checkout --detach "${TECHNAMOOZ_BASE_COMMIT}"', dockerfile)
+        self.assertIn("COPY . /app", dockerfile)
+        self.assertIn("/usr/share/pompnet/UPSTREAM_LICENSE", dockerfile)
+
     def test_upstream_module_files_remain_in_the_application_root(self):
         required = {
             "main.py", "pages.py", "relay_vless.py", "speed_limit.py",
