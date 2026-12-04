@@ -1,5 +1,10 @@
 FROM python:3.11-slim
 
+# Pin the exact upstream panel revision, then overlay the POMP NET customizations
+# from this repository. This mirrors the build-time base+overlay integration
+# used by the user's earlier Mohammad Amir project.
+ARG TECHNAMOOZ_BASE_COMMIT=ea66728bc6192579188a1d49993b990f444be2c9
+
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -20,6 +25,26 @@ RUN apt-get update \
     && rm -f /tmp/xray.zip \
     && apt-get purge -y --auto-remove curl unzip \
     && rm -rf /var/lib/apt/lists/*
+
+    && rm -rf /var/lib/apt/lists/*
+
+# Fetch the pinned Technamooz application as the build base.
+# The tracked POMP NET source files copied later are the intentional overlay.
+RUN git clone https://github.com/technamooz/Panel_Technamooz_VPN.git /tmp/technamooz-base \
+    && cd /tmp/technamooz-base \
+    && git checkout --detach "${TECHNAMOOZ_BASE_COMMIT}" \
+    && test "$(git rev-parse HEAD)" = "${TECHNAMOOZ_BASE_COMMIT}" \
+    && mkdir -p /usr/share/pompnet \
+    && cp LICENSE /usr/share/pompnet/UPSTREAM_LICENSE \
+    && printf '%s\\n' "${TECHNAMOOZ_BASE_COMMIT}" > /usr/share/pompnet/UPSTREAM_BASE_COMMIT \
+    && cp -a . /app/ \
+    && rm -rf /app/.git /tmp/technamooz-base \
+    && test -f /app/main.py \
+    && test -f /app/pages.py \
+    && test -f /app/relay_vless.py \
+    && test -f /app/speed_limit.py \
+    && test -f /app/telegram_bot.py \
+    && test -f /app/xhttp_siz10.py
 
 RUN cat > /tmp/pompnet-xray-transport-smoke.json <<'JSON'
 {
