@@ -2,6 +2,8 @@ import asyncio
 import unittest
 import uuid
 
+# Import the FastAPI application first; the relay module references main's shared state.
+import main  # noqa: F401
 from relay_vless import parse_vless_header
 
 
