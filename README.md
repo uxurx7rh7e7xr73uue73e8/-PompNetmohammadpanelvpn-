@@ -1,6 +1,6 @@
 # POMP NET MOHAMMAD — SIGNATURE VPN PANEL
 
-Premium-branded build using the upstream Panel Technamooz VPN runtime as its base.
+نسخه اختصاصی POMP NET MOHAMMAD بر پایه هسته اصلی پنل مرجع (با حفظ مجوز MIT و اعلان‌های حقوقی).
 
 - Panel HTTP service: `8080`
 - Generated VPN profile default: `443`
@@ -12,6 +12,6 @@ Premium-branded build using the upstream Panel Technamooz VPN runtime as its bas
 
 `PORT=8080`, `ADMIN_USERNAME=ADMIN_tanel9990`, `ADMIN_PASSWORD=<private password>`, `SECRET_KEY=<long random secret>`, and the actual public domain in the platform's domain setting.
 
-The upstream API, persistence and protocol generation are retained. The POMP NET identity, signature logo, dark-violet glass visual system and exported profile naming are customized.
+هسته API، ذخیره‌سازی و تولید پروتکل‌ها حفظ شده و هویت بصری و برند POMP NET MOHAMMAD روی آن اعمال شده است. The POMP NET identity, signature logo, dark-violet glass visual system and exported profile naming are customized.
 
 **Port 443:** the app's web listener is 8080. Public HTTPS 443 requires a domain, valid TLS certificate, and platform ingress/reverse proxy routing. VPN profiles use 443 by default, but the port must be opened and the matching Xray/TLS transport deployed on the server. A build or generated subscription link alone does not prove a real V2RayNG connection.
