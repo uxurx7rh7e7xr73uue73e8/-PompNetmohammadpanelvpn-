@@ -13,10 +13,7 @@ jobs:
   python-validation:
     runs-on: ubuntu-latest
     env:
-      DATA_DIR: ${{ runner.temp }}/pompnet-ci-data
-      ADMIN_USERNAME: ci-admin
-      ADMIN_PASSWORD: CI-Only-Test-Password-123
-      SECRET_KEY: ci-only-secret-key-never-use-in-production
+      DATA_DIR: /tmp/pompnet-ci-data
     steps:
       - name: Checkout
         uses: actions/checkout@v4
