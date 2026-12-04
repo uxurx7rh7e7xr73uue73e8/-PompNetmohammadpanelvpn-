@@ -1952,7 +1952,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box
         <div class="srv-tile-icon"><i class="ti ti-world-www"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">مخزن رسمی</div><div class="srv-tile-val">POMP NET MOHAMMAD</div></div>
       </a>
-      <a class="srv-tile" href="https://t.me/NovaTunneli_support" target="_blank" style="text-decoration:none;cursor:pointer">
+      <a class="srv-tile" href="https://t.me/NovaTunneli" target="_blank" style="text-decoration:none;cursor:pointer">
         <div class="srv-tile-icon"><i class="ti ti-message-circle"></i></div>
         <div class="srv-tile-text"><div class="srv-tile-label">پشتیبانی مستقیم</div><div class="srv-tile-val">@NovaTunneli</div></div>
       </a>
@@ -2686,7 +2686,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
       <div style="font-size:16px;font-weight:700;color:var(--t1);"><i class="ti ti-lock-cog"></i> <span data-i18n="changeCredentials">تغییر مشخصات ورود مدیر</span></div>
       <button onclick="document.getElementById('cred-modal').style.display='none'" style="background:none;border:none;color:var(--t2);font-size:18px;cursor:pointer;"><i class="ti ti-x"></i></button>
     </div>
-    <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="Amirparsa"></div>
+    <div class="f-group mb12"><label class="f-label" data-i18n="newUsername">نام کاربری جدید</label><input class="f-input" id="cred-username" value="ADMIN_tanel9990"></div>
     <div class="f-group mb12"><label class="f-label" data-i18n="currentPassword">رمز عبور فعلی</label><input class="f-input" type="password" id="cred-current" placeholder="رمز فعلی"></div>
     <div class="f-group mb16"><label class="f-label" data-i18n="newPassword">رمز عبور جدید</label><input class="f-input" type="password" id="cred-new" placeholder="حداقل ۶ کاراکتر"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -2957,7 +2957,7 @@ body{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),tra
   <div id="root">
     <div class="empty-state"><i class="ti ti-loader-2" style="animation:spin 1s linear infinite"></i>در حال بارگذاری...</div>
   </div>
-  <div class="footer">پشتیبانی: <a href="https://t.me/NovaTunneli" target="_blank">@NovaTunneli</a> · POMP NET MOHAMMAD POMP NET · SIGNATURE EDITION stable</div>
+  <div class="footer">پشتیبانی: <a href="https://t.me/NovaTunneli" target="_blank">@NovaTunneli</a> · POMP NET MOHAMMAD · SIGNATURE EDITION</div>
 </div>
 <script>
 const UUID_KEY='{uuid_key}';
