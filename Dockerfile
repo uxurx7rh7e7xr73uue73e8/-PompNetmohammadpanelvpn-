@@ -7,6 +7,24 @@ ENV XRAY_BINARY=/usr/local/bin/xray
 ENV XRAY_ENABLED=true
 ENV SINGBOX_BINARY=/usr/local/bin/sing-box
 
+# Build from the immutable Technamooz upstream base, then overlay this
+# repository's more advanced POMP NET application during the later COPY step.
+ARG TECHNAMOOZ_BASE_COMMIT=ea66728bc6192579188a1d49993b990f444be2c9
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && git clone https://github.com/technamooz/Panel_Technamooz_VPN.git /tmp/technamooz-base \
+    && cd /tmp/technamooz-base \
+    && git checkout --detach "${TECHNAMOOZ_BASE_COMMIT}" \
+    && test "$(git rev-parse HEAD)" = "${TECHNAMOOZ_BASE_COMMIT}" \
+    && mkdir -p /usr/share/pompnet \
+    && cp LICENSE /usr/share/pompnet/UPSTREAM_LICENSE \
+    && printf '%s\\n' "${TECHNAMOOZ_BASE_COMMIT}" > /usr/share/pompnet/UPSTREAM_BASE_COMMIT \
+    && cp -a . /app/ \
+    && rm -rf /app/.git /tmp/technamooz-base \
+    && apt-get purge -y --auto-remove git \
+    && rm -rf /var/lib/apt/lists/*
+
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && arch="$(dpkg --print-architecture)" \
