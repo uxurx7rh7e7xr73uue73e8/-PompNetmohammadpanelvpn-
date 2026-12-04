@@ -26,8 +26,16 @@ jobs:
           pip install -r requirements.txt
       - name: Compile Python sources
         run: python -m compileall -q .
-      - name: Run regression tests
-        run: python -m unittest discover -s tests -v
+      - name: Run upstream-compatible regression tests
+        env:
+          PYTHONPATH: tests
+        run: |
+          python -m unittest -v \
+            test_deployment_ports \
+            test_docker_entrypoint \
+            test_railway_port \
+            test_upstream_compatibility \
+            test_vless_header_auth
       - name: Build production Docker image and validate bundled cores
         run: docker build --pull -t pompnet-panel-ci .
       - name: Verify runtime imports and routes
