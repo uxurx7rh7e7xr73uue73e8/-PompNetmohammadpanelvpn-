@@ -2925,12 +2925,12 @@ input:focus,select:focus,textarea:focus{{border-color:var(--accent)!important;bo
 
 
 /* POMP NET MOHAMMAD — signature violet glass skin */
-:root{--accent:#8b35ff!important;--accent2:#c59bff!important;--accent-2:#bd8cff!important;--bg:#07050d!important;--bg2:#0d0a15!important;--card:#111019!important;--card-b:rgba(139,53,255,.2)!important;--card-bh:rgba(169,105,255,.48)!important}
-body{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.14),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}
-.brand-header,.brand,.sub-card,.cfg-card,.card{border-color:rgba(169,105,255,.2)!important;box-shadow:0 16px 42px rgba(0,0,0,.24),0 0 30px rgba(139,53,255,.08)!important;backdrop-filter:blur(18px)}
-.btn-p,.btn-primary{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.3)!important}
-@keyframes pompGlow{0%,100%{box-shadow:0 0 20px rgba(139,53,255,.1)}50%{box-shadow:0 0 36px rgba(139,53,255,.25)}}
-.brand-header{animation:pompGlow 6s ease-in-out infinite}
+:root{{--accent:#8b35ff!important;--accent2:#c59bff!important;--accent-2:#bd8cff!important;--bg:#07050d!important;--bg2:#0d0a15!important;--card:#111019!important;--card-b:rgba(139,53,255,.2)!important;--card-bh:rgba(169,105,255,.48)!important}}
+body{{background-image:radial-gradient(ellipse at 12% 0%,rgba(139,53,255,.22),transparent 42%),radial-gradient(ellipse at 88% 18%,rgba(96,35,180,.14),transparent 38%),linear-gradient(160deg,#07050d,#0c0914 55%,#08060d)!important;background-attachment:fixed}}
+..brand-header,.brand,.sub-card,.cfg-card,.card{{border-color:rgba(169,105,255,.2)!important;box-shadow:0 16px 42px rgba(0,0,0,.24),0 0 30px rgba(139,53,255,.08)!important;backdrop-filter:blur(18px)}}
+.btn-p,.btn-primary{{background:linear-gradient(115deg,#7025e8,#a45cff 55%,#6f2bd6)!important;box-shadow:0 7px 24px rgba(139,53,255,.3)!important}}
+@keyframes pompGlow{{0%,100%{{box-shadow:0 0 20px rgba(139,53,255,.1)}}50%{{box-shadow:0 0 36px rgba(139,53,255,.25)}}}}
+.brand-header{{animation:pompGlow 6s ease-in-out infinite}}
 </style>
 </head>
 <body>
