@@ -1,0 +1,40 @@
+name: POMP NET validation
+
+on:
+  push:
+    branches: ["main", "pompnet-premium-rebrand"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  python-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile Python sources
+        run: python -m compileall -q .
+      - name: Run regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify runtime imports and routes
+        run: |
+          python - <<'PY'
+          import main
+          import relay_vless
+          import xhttp_siz10
+          assert any(getattr(route, "path", None) == "/health" for route in main.app.routes)
+          assert xhttp_siz10.router.routes
+          print("runtime imports and health route: OK")
+          PY
