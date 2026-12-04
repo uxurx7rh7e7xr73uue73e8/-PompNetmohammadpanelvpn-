@@ -42,16 +42,25 @@ def _ws_client_ip(ws: WebSocket) -> str:
     return ws.client.host if ws.client else "نامشخص"
 
 
-async def parse_vless_header(chunk: bytes):
-    """
-    آنپک کردن هدر استاندارد VLESS
-    """
+async def parse_vless_header(chunk: bytes, expected_uuid: str):
+    """Parse a VLESS request and authenticate its 16-byte UUID before routing."""
     if len(chunk) < 24:
         raise ValueError("chunk too small for VLESS")
-    pos = 1
-    pos += 16  # UUID
+    if chunk[0] != 0:
+        raise ValueError("unsupported VLESS version")
+    try:
+        expected = bytes.fromhex(expected_uuid.replace("-", ""))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("invalid configured VLESS UUID") from exc
+    if len(expected) != 16 or not secrets.compare_digest(chunk[1:17], expected):
+        raise ValueError("VLESS UUID mismatch")
+
+    pos = 17
     addon_len = chunk[pos]
-    pos += 1 + addon_len
+    pos += 1
+    if pos + addon_len + 4 > len(chunk):
+        raise ValueError("truncated VLESS header")
+    pos += addon_len
     command = chunk[pos]
     pos += 1
     port = int.from_bytes(chunk[pos:pos + 2], "big")
@@ -60,20 +69,32 @@ async def parse_vless_header(chunk: bytes):
     pos += 1
 
     if addr_type == 1:  # IPv4
+        if pos + 4 > len(chunk):
+            raise ValueError("truncated IPv4 address")
         address = ".".join(str(b) for b in chunk[pos:pos + 4])
         pos += 4
     elif addr_type == 2:  # Domain
+        if pos >= len(chunk):
+            raise ValueError("truncated domain length")
         dlen = chunk[pos]
         pos += 1
-        address = chunk[pos:pos + dlen].decode("utf-8", errors="ignore")
+        if pos + dlen > len(chunk):
+            raise ValueError("truncated domain address")
+        address = chunk[pos:pos + dlen].decode("utf-8", errors="strict")
         pos += dlen
     elif addr_type == 3:  # IPv6
+        if pos + 16 > len(chunk):
+            raise ValueError("truncated IPv6 address")
         ab = chunk[pos:pos + 16]
         pos += 16
         address = ":".join(f"{ab[i]:02x}{ab[i + 1]:02x}" for i in range(0, 16, 2))
     else:
         raise ValueError(f"unknown addr type: {addr_type}")
 
+    if command not in (1, 2):
+        raise ValueError(f"unsupported VLESS command: {command}")
+    if not 1 <= port <= 65535:
+        raise ValueError("invalid destination port")
     return command, address, port, chunk[pos:]
 
 
@@ -258,7 +279,7 @@ async def websocket_tunnel(ws: WebSocket, uuid: str):
                 command, address, port, payload = await parse_trojan_header(first_chunk, uuid)
             except Exception:
                 # Fallback to VLESS unpack
-                command, address, port, payload = await parse_vless_header(first_chunk)
+                command, address, port, payload = await parse_vless_header(first_chunk, uuid)
                 is_trojan = False
         else:
             try:
