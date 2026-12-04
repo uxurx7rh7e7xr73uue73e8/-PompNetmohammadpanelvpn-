@@ -5,6 +5,17 @@ This repository's application base is **technamooz/Panel_Technamooz_VPN** (MIT).
 Upstream: https://github.com/technamooz/Panel_Technamooz_VPN
 Upstream default branch: main
 
+## Production build integration
+
+The production Dockerfile now clones the upstream repository at the immutable
+revision `ea66728bc6192579188a1d49993b990f444be2c9`, verifies the checked-out
+SHA, preserves its MIT license under `/usr/share/pompnet/UPSTREAM_LICENSE`,
+and copies the upstream source into the image before the repository's own
+`COPY . /app` overlay. The POMP NET source in this repository therefore takes
+precedence at runtime while the upstream application is the pinned build base.
+The upstream revision marker is stored at
+`/usr/share/pompnet/UPSTREAM_BASE_COMMIT`.
+
 ## Integration policy
 
 - Keep the upstream FastAPI application model, authentication flow, configuration/subscription endpoints, client export formats, and runtime integration as the foundation.
