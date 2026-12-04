@@ -18,7 +18,7 @@ RUN apt-get update \
     && test "$(git rev-parse HEAD)" = "${TECHNAMOOZ_BASE_COMMIT}" \
     && mkdir -p /usr/share/pompnet \
     && cp LICENSE /usr/share/pompnet/UPSTREAM_LICENSE \
-    && printf '%s\\n' "${TECHNAMOOZ_BASE_COMMIT}" > /usr/share/pompnet/UPSTREAM_BASE_COMMIT \
+    && printf '%s\n' "${TECHNAMOOZ_BASE_COMMIT}" > /usr/share/pompnet/UPSTREAM_BASE_COMMIT \
     && cp -a . /app/ \
     && rm -rf /app/.git /tmp/technamooz-base \
     && apt-get purge -y --auto-remove git \
