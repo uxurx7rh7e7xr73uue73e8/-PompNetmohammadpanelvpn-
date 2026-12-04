@@ -21,7 +21,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     
     :root, [data-theme="dark"] {
-      --bg: #07070a;
+      --bg: #050509;
       --bg-radial: radial-gradient(ellipse 90% 70% at 50% -10%, rgba(225, 29, 72, 0.18), transparent 70%), radial-gradient(ellipse 70% 50% at 10% 100%, rgba(159, 18, 57, 0.14), transparent 60%);
       --card-bg: rgba(18, 18, 25, 0.72);
       --card-border: rgba(255, 255, 255, 0.08);
@@ -29,8 +29,8 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --text-muted: #64748b;
-      --accent: #ef233c;
-      --accent-hover: #d90429;
+      --accent: #8b35ff;
+      --accent-hover: #6d28d9;
       --accent-soft: rgba(239, 35, 60, 0.12);
       --accent-glow: 0 0 25px rgba(239, 35, 60, 0.35);
       --input-bg: rgba(8, 8, 12, 0.6);
@@ -347,7 +347,7 @@ LOGIN_HTML = r"""<!DOCTYPE html>
       padding: 14px;
       border-radius: 12px;
       border: none;
-      background: linear-gradient(135deg, #ef233c, #d90429);
+      background: linear-gradient(135deg, #8b35ff, #5b21b6);
       color: #fff;
       font-family: inherit;
       font-size: 14.5px;
@@ -673,14 +673,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
-  --bg:#060f1d;--bg2:#0a1628;--bg3:#0e1e35;
+  --bg:#050509;--bg2:#0b0812;--bg3:#120d1c;
   --card:#0d1b2e;--card-b:rgba(139,53,255,0.13);--card-bh:rgba(139,53,255,0.28);
   --accent:#8B35FF;--accent2:#C59BFF;--accent-d:rgba(139,53,255,0.12);
   --green:#10B981;--green-bg:rgba(16,185,129,0.1);--green-t:#34D399;
   --red:#EF4444;--red-bg:rgba(239,68,68,0.1);--red-t:#F87171;
   --amber:#F59E0B;--amber-bg:rgba(245,158,11,0.1);--amber-t:#FCD34D;
   --purple:#8B5CF6;--purple-bg:rgba(139,92,246,0.1);
-  --t1:#E8F4FF;--t2:#7BAED4;--t3:#3D6B8E;
+  --t1:#F5F0FF;--t2:#C4B5FD;--t3:#8B7AAE;
   --sidebar-w:248px;--radius:16px;
   --shadow:0 4px 24px rgba(0,0,0,0.35);
 }
@@ -716,7 +716,7 @@ a{color:inherit;text-decoration:none}
 .nav-it.on{background:var(--accent-d);color:var(--t1);border-right-color:var(--accent);font-weight:600}
 .nav-badge{margin-right:auto;background:rgba(139,53,255,0.15);color:var(--accent2);font-size:9px;padding:1px 6px;border-radius:20px;font-weight:700}
 .sb-foot{padding:12px 14px;border-top:1px solid var(--card-b)}
-.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#0098e6,#0077bb);color:#fff;border-radius:9px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit;border:none;cursor:pointer;width:100%;transition:.15s}
+.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#8B35FF,#5B21B6);color:#fff;border-radius:9px;padding:10px;font-size:12.5px;font-weight:600;font-family:inherit;border:none;cursor:pointer;width:100%;transition:.15s}
 .tg-btn:hover{filter:brightness(1.1)}
 .theme-btn{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--accent-d);color:var(--t2);border-radius:9px;padding:8px;font-size:12px;font-weight:500;font-family:inherit;border:1px solid var(--card-b);cursor:pointer;width:100%;transition:.15s;margin-bottom:7px}
 .theme-btn:hover{background:var(--card-b);color:var(--t1)}
@@ -811,6 +811,10 @@ a{color:inherit;text-decoration:none}
 .btn{font-family:inherit;font-size:12px;font-weight:500;border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;border:none;transition:all .15s;white-space:nowrap}
 .btn i{font-size:13px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-success{background:linear-gradient(135deg,#16a34a,#047857);color:#fff;border:1px solid rgba(34,197,94,.35);box-shadow:0 3px 14px rgba(34,197,94,.22)}
+.btn-warning{background:linear-gradient(135deg,#d97706,#92400e);color:#fff;border:1px solid rgba(245,158,11,.35);box-shadow:0 3px 14px rgba(245,158,11,.2)}
+.btn-danger{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:1px solid rgba(239,68,68,.35);box-shadow:0 3px 14px rgba(239,68,68,.2)}
+.btn-success:hover,.btn-warning:hover,.btn-danger:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .btn-p{background:linear-gradient(135deg,#8B35FF,#8B5CF6);color:#fff;box-shadow:0 2px 14px rgba(139,92,246,.35)}
 .btn-p:hover{background:#782BFF;box-shadow:0 4px 18px rgba(139,53,255,.4)}
 .btn-o{background:transparent;border:1px solid var(--card-b);color:var(--t2)}
