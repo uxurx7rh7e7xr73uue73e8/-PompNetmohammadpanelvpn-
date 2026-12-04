@@ -13,19 +13,7 @@ ENV XRAY_ENABLED=true
 ENV SINGBOX_BINARY=/usr/local/bin/sing-box
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl unzip \
-    && arch="$(dpkg --print-architecture)" \
-    && if [ "$arch" = "amd64" ]; then asset="Xray-linux-64.zip"; \
-       elif [ "$arch" = "arm64" ]; then asset="Xray-linux-arm64-v8a.zip"; \
-       else echo "Unsupported Xray architecture: $arch" >&2; exit 1; fi \
-    && curl -fsSL "https://github.com/XTLS/Xray-core/releases/latest/download/$asset" -o /tmp/xray.zip \
-    && unzip -q /tmp/xray.zip xray -d /usr/local/bin \
-    && chmod 0755 /usr/local/bin/xray \
-    && /usr/local/bin/xray version \
-    && rm -f /tmp/xray.zip \
-    && apt-get purge -y --auto-remove curl unzip \
-    && rm -rf /var/lib/apt/lists/*
-
+    && apt-get install -y --no-install-recommends ca-certificates curl unzip git \
     && rm -rf /var/lib/apt/lists/*
 
 # Fetch the pinned Technamooz application as the build base.
@@ -45,6 +33,19 @@ RUN git clone https://github.com/technamooz/Panel_Technamooz_VPN.git /tmp/techna
     && test -f /app/speed_limit.py \
     && test -f /app/telegram_bot.py \
     && test -f /app/xhttp_siz10.py
+
+# Install the Xray executable used by the POMP NET overlay.
+RUN arch="$(dpkg --print-architecture)" \
+    && if [ "$arch" = "amd64" ]; then asset="Xray-linux-64.zip"; \
+       elif [ "$arch" = "arm64" ]; then asset="Xray-linux-arm64-v8a.zip"; \
+       else echo "Unsupported Xray architecture: $arch" >&2; exit 1; fi \
+    && curl -fsSL "https://github.com/XTLS/Xray-core/releases/latest/download/$asset" -o /tmp/xray.zip \
+    && unzip -q /tmp/xray.zip xray -d /usr/local/bin \
+    && chmod 0755 /usr/local/bin/xray \
+    && /usr/local/bin/xray version \
+    && rm -f /tmp/xray.zip \
+    && apt-get purge -y --auto-remove curl unzip git \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN cat > /tmp/pompnet-xray-transport-smoke.json <<'JSON'
 {
